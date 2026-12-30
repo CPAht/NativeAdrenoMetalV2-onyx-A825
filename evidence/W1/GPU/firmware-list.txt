@@ -1,0 +1,4 @@
+-rw-r--r-- 1 root root  12088 2009-01-01 08:00 /odm/firmware/gen80000_zap.mbn
+-rw-r--r-- 1 root root  25340 2009-01-01 08:00 /vendor/firmware/gen80000_aqe.fw
+-rw-r--r-- 1 root root  88896 2009-01-01 08:00 /vendor/firmware/gen80000_gmu.bin
+-rw-r--r-- 1 root root 111892 2009-01-01 08:00 /vendor/firmware/gen80000_sqe.fw

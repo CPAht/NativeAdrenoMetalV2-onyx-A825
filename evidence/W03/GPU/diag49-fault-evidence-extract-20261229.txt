@@ -1,0 +1,20 @@
+AnnibaleGPU[diag21]: fault 0x17f890800: held by rw BO 0x17f880000+0x34000 off=67584 pid=244 reserved_ms=4732 released_ms=4721 last=1391 retired=1391 mapped_ms=4732 tag=0
+AnnibaleGPU[diag21]: fault 0x17f890800: held by rw BO 0x17f880000+0x34000 off=67584 pid=244 reserved_ms=4823 released_ms=4819 last=1376 retired=1376 mapped_ms=4823 tag=0
+AnnibaleGPU[diag21]: words br_ib1_at 0x17e8b09a0: 00000001 00008837 00000000 00008909 0 fault 0x17f890800: held by rw BO 0x17f880000+0x34000 off=67584 pid=244 reserved_ms=27081 released_ms=4914 last=1356 retired=1356 mapped_ms=27081 tag=0x3
+AnnibaleGPU[diag21]: fault 0x17f890800: held by rw BO 0x17f890000+0x64000 off=2048 pid=244 reserved_ms=65656 released_ms=27573 last=369 retired=369 mapped_ms=65656 tag=0x2
+AnnibaleGPU[diag21]: fault 0x17f890800: held by rw BO 0x17f890000+0x64000 off=2048 pid=27 reserved_ms=88465 released_ms=68230 last=21 retired=21 mapped_ms=88465 tag=0x2
+AnnibaleGPU[diag21]: fault 0x17f890800: nearest live below: rw BO 0x17f884000+0xc000 off=51200 pid=244 reserved_ms=1993 released_ms=-1 last=0 retired=0 mapped_ms=1993 tag=0
+AnnibaleGPU[diag21]: fault 0x17f890800: nearest live above: rw BO 0x17f8b4000+0xc000 off=-145408 pid=244 reserved_ms=11510 released_ms=-1 last=0 retired=0 mapped_ms=11510 tag=0x1
+AnnibaleGPU[diag21]: fault 0x17f890800: page pte now 0x80000bfccc8f47 guard_pte=0xe00008d4970ec3 is_guard=0 is_external=0
+AnnibaleGPU[diag21]: bo_fault_ev L age_ms=963 addr=0x17gn_log2=14
+AnnibaleGPU[diag21]: bo_fault_ev R age_ms=23 addr=0x17f890000 size=144KB pid=244 last=0 retired=0 tag=0
+AnnibaleGPU[diag21]: bo_fault_ev C age_ms=23 addr=0x17f890000 size=144KB pid=244 last=0 retired=0 tag=0
+AnnibaleGPU[diag21]: bo_fault_ev T age_ms=23 addr=0x17f890000 size=144KB pid=244 last=0 retired=0 tag=0x1
+AnnibaleGPU[diag21]: bo_fault_ev L age_ms=3 addr=0x17f890000 size=144KB pid=244 last=1837 retired=1837 tag=0
+AnnibaleGPU[diag21]: bo_fault_ev R age_ms=2 addr=0x17f890000 size=112KB pid=244 last=0 retired=0 tag=0x2
+AnnibaleGPU[diag21]: bo_fault_ev C age_ms=2 addr=0x17f890000 size=116KB pid=244 last=0 retired=0 tag=0
+AnnibaleGPU[diag21]: bo_fault_ev T age_ms=2 addr=0x17f890000 size=116KB pid=244 last=0 retired=0 tag=0x1
+AnnibaleGPU[diag21]: smmu_fault ctx=0 fsr=0x8 far=0x17f890800 fsynr0=0x50013 fsynr1=0x4 sctlr=0x27 leaf_pte=0x80000bfccc8f47 guard_pte=0xe00008d4970ec3 is_guard=0 is_external=0
+AnnibaleGPU[diag21]: smmu_fault ctx=0 fsr=0x8 far=0x17f890800 fsynr0=0x50013 fsynr1=0x4 sctlr=0x27 leaf_pte=0x80000bfccc8f47 guard_pte=0xe00008d4970ec3 is_guard=0 is_external=0
+AnnibaleGPU[diag21]: smmu_fault ctx=0 fsr=0x8 far=0x17f890800 fsynr0=0x50013 fsynr1=0x4 sctlr=0x27 leaf_pte=0x80000bfccc8f47 guard_pte=0xe00008d4970ec3 is_guard=0 is_external=0
+AnnibaleGPU[diag21]: smmu_fault ctx=0 fsr=0x8 far=0x17f890800 fsynr0=0x50013 fsynr1=0x4 sctlr=0x27 leaf_pte=0x80000bfccc8f47 guard_pte=0xe00008d4970ec3 is_guard=0 is_external=0

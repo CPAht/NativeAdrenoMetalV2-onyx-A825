@@ -1,0 +1,50 @@
+你是 Adreno 8 / ARM SMMU-500 移植专家。请和主助手一起分析并给具体建议（中文，尽量控制在 1200 字内，先结论后依据）。
+
+# 背景
+REDMI Turbo 4 Pro (onyx/SM8735/Adreno 825) 跑 HackiOS/XNU iPhone18,2 iOS 26.6.2。驱动用 K90 hackios-xnu-kernel (onyx-port)，用户态 K90 annibalemetal + 自研 NativeMetal 825 分支（零 Vulkan/libLLVM）。现状：进桌面正常，点设置后白卡片卡死。diag48 第二次真机复测首次抓到 GPU 故障：
+- `[A8-SNAP] reason=wait_timeout fence=1299 done=0 last=1299 retired=1299 irqs=1302 faults=0 elapsed_ms=142`
+- `GPU_REPORT why=wait timeout last=1299 retired=1299 smmu_fault=1`
+- `BO_FAIL smmu gpu ctx=0 fsr=0x8 far=0x1:0xffe48280 fsynr0=0x50013 fsynr1=0x4 sctlr=0x27`
+- 随后 `GPU_REPORT why=faulted last=1299 retired=1298 smmu_fault=1`、`hfi_failed step=23`、`RECOVER_ABORT stage=hwsched_start`；13:04:09.95 起 backboardd 大量 `[Metal] Failed to allocate MTLTexture` / `MTLCommandBuffer ... nm_v2_batch_commit failed`（停摆连锁）。
+- 故障地址 VA 0x1ffe48280（页 0x1ffe48000 + 0x280），FSR=0x8 是 SMMU PF，FSYNR0=0x50013 含 W（写）。
+
+# BO/时序证据（describe_fault 时刻 T）
+- `fault 0x1ffe48280: held by rw BO 0x1ffe48000+0x8000 off=640 pid=227 reserved_ms=3 released_ms=-1 last=0 retired=0`
+- `held by rw BO 0x1ffe48000+0x8000 ... reserved_ms=1234 released_ms=276 last=1254 retired=1254`（旧 32KB）
+- `held by rw BO 0x1ffe40000+0x10000 ... released_ms=2095 last=937`
+- `nearest live below: rw BO 0x1ffe00000+0x48000 pid=227 reserved_ms=69 released_ms=-1`
+- `nearest live above: rw BO 0x1ffe50000+0x40000 pid=227 reserved_ms=3840`
+- `page pte now 0x80000beecf4f47`（低位 0xF47 = coherent RW，不是 guard RO）
+- submit：ts1299 pid=227 ctx1 `ib0 0x1fd1e0000+0x1fe3`；ts1298..1284 其它提交。
+- 关键：`reserved_ms`/`released_ms` 都相对 describe_fault 的 `now`（fault 被 1ms 节流体检首次发现时），不是故障发生时刻；gpuWait 与 napBoMap 争用 gGPULock。所以 handle 656 (288KB at 0x1ffe00000, 69ms 前 reserve) 和 handle 669 (32KB at 0x1ffe48000, 3ms 前 reserve) 都晚于 ts1299 提交；fault 实际可能发生在 handle 669 map/commit 之前或之中。
+- 旧代码注释（adreno8_bo.c:289-293）："G43 is a write permission fault on a page the tables map read-write when the report is printed. The pages of a buffer are mapped right after its reservation and under the same lock, so the newest record is the one being mapped."
+- 运行期 `printf` 不进 USB 日志（adreno8_gpu_hang_dump 的 `adreno8: hang ...` 一条都没有），所以 adreno8_space_faulted 的 leaf PTE 行缺失；只有 `annibale_gpu_diag21`(IOLog) 可见。
+
+# 关键源码（$K/xnu/files/bsd/dev/adreno8/）
+1. `adreno8_bo.c:13-17,96-103`：guard 页是独立物理页、只读 PTE（`kvtophys(bo_guard)|space_attributes(READ)|EXTERNAL`），用于容忍 GPU 读越界（render48）；写越界会 PF。
+2. `adreno8_bo.c:462-548 reserve_at(want,size)`：允许 want 起始页等于 `bo_guard_pte`（视为 free placeholder，509-511）；527-528 写 EXTERNAL；529-535 仅当 want+size 处 PTE==0 才装 guard 并更新 `bo_mapped_high=want+span`；536 `bo_mapped_low=min(low,want+size)`。
+3. `adreno8_bo.c:552-566 bo_map`：PTE=phys|attrs|EXTERNAL(RW 0xF47)；更新 low/high。
+4. `584-592 bo_commit`：publish_range(low, high-low) → clean PTE + `adreno8_smmu_tlb_invalidate_range`。
+5. `629-656 bo_unmap`：PTE=EXTERNAL + publish_range。`949-969 bo_release`：清 guard（若仍是 bo_guard_pte）和 BO PTE。
+6. `adreno8_smmu.c:1124-1152 space_faulted`：读 FSR/FAR/FSYNRA/FSYNR1/SCTLR，printf leaf PTE，调 `adreno8_bo_describe_fault(address)`（本文件唯一调用点）。
+7. `1209-1229 tlb_invalidate_range`：`start=va&~0xfff; end=align(va+size); if (!tlb_by_address || pages>64) return space_sync(space);` 否则逐页写 64-bit `CB_TLBIVA = (context&0xff)<<48 | addr>>12`，settle，`CB_TLBSYNC=1`，`wait_for(CB_TLBSTATUS, mask=1, value=0, 100ms)`。
+8. `607-618 space_sync`：`CB_TLBASID = context` + TLBSYNC + wait。
+9. `891`：TTBR0 = root|context<<48，context=0，ASID=0。`adreno8.c:107,430`：`adreno8_tlb_by_address` 默认 true，boot-arg `adreno8_tlbiva=0` 可回退全量 ASID 失效。
+10. `AnnibaleGPUNative.inc:350-428 napBoMap` 持 gGPULock：reserve_at→逐页 bo_map→bo_commit→返回 iova。
+11. `adreno8_context.c:690-693`：`adreno8_context_last()` 只读 slot0.last；ts1299 是 slot0 (id=1)，所以 last_at_release=1254 可信。
+
+# 待你定夺
+嫌疑：A) ts1299 的 PM4/着色器/UBWC 对 0x1ffe48280 写越界或 stale bindless 指针指向已释放 IOVA（该址 2.1s 前是 64KB BO 0x1ffe40000+0x10000，1.2s 前是旧 32KB BO 0x1ffe48000+0x8000）；B) handle 669 复用 handle 656 的 guard 槽位，map 后 commit/TLB 失效前旧 RO TLB 仍命中；C) 其它（fault 非 ts1299、CP/固件、TLBIVA 格式/时序问题）。
+
+请逐条回答：
+1) ARM SMMU-500 上我们的 64-bit TLBIVA 格式、TLBIVA/TLBSYNC/TLBSTATUS 时序、ASID=context 是否正确？`adreno8_bo_reserve_at` 的 guard 复用和 commit 范围有无真实 bug？
+2) A/B 先用 `adreno8_tlbiva=0` 跑 diag48 是否值得？能区分什么、不能区分什么？
+3) diag49 一次复测要能区分 fault 是野写还是槽位复用/TLB，请给最小字段清单（只能走 diag21/IOLog，避免刷屏）：
+   - 把 space_faulted 的 FSR/FAR/FSYNR0/1/SCTLR/leaf PTE 改 diag21；
+   - 记录 R/M/C/L 事件时间相对 fault 检出、bo_guard_pte、是否 guard 复用；
+   - 取 CP BR pipe 当前 IB1 base/rem/init + 执行点前后 PM4 words（diag21），在 ts1299 IB1/间接 IB 中搜 0x1ffe48000/0x1ffe48280；
+   - 还要什么？
+4) 有没有**现在就能做的低风险修复**（例如禁用 guard 槽位复用/复用前先失效、给写也留 guard 的替代方案、调整 reserve_at）？还是必须等 diag49？
+5) 若确认野写，最快定位 NativeMetal 825 PM4 生成 vs Metal 资源生命周期/UBWC 偏移的步骤。
+
+只给可执行建议，不要客套。

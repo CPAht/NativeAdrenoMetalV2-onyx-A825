@@ -1,0 +1,201 @@
+# Android live probe 2026-12-29 10:47-10:50 CST (adb root, device 8b882c23, build CP2A.260605.016)
+
+=== getprop (gpu/display/panel) ===
+[debug.sf.enable_hwc_vds]: [0]
+[debug.sf.predict_hwc_composition_strategy]: [0]
+[graphics.gpu.profiler.support]: [true]
+[init.svc.gpu]: [running]
+[init.svc.panel-info-sh]: [stopped]
+[init.svc_debug_pid.gpu]: [2167]
+[init.svc_debug_pid.panel-info-sh]: []
+[persist.miui.density_v2]: [520]
+[persist.miui.gpu.partition.enable]: [true]
+[persist.radio.skhwc_matchres]: [MATCH]
+[persist.sys.computility.gpulevel]: [5]
+[persist.sys.computilityV2.gpulevel]: [3]
+[persist.sys.resolutiontuner.enable]: [true]
+[persist.vendor.camera.3rdhighResolutionBlob.scenes]: [false]
+[ro.boot.hwc]: [CN]
+[ro.boot.panel_cell_id]: [AHC551P0DAAE4]
+[ro.boot.vendor.qspa.gpu]: [enabled]
+[ro.boottime.gpu]: [8897116975]
+[ro.boottime.panel-info-sh]: [8960702600]
+[ro.gfx.driver.1]: [com.qualcomm.qti.gpudrivers.sun.api35]
+[ro.hardware.egl]: [adreno]
+[ro.hardware.vulkan]: [adreno]
+[ro.sf.lcd_density]: [520]
+[ro.surface_flinger.force_hwc_copy_for_virtual_displays]: [true]
+[ro.vendor.seaaudio.model]: [/odm/etc/TcnRecordmodel_8735_w8a16pcq_qnn2_29_0_nhwc.minn]
+[vendor.display.enable_hdr10_gpu_target]: [0]
+[vendor.display.lcd_density]: [520]
+[vendor.display.panel.calibration.status]: [0]
+[vendor.display.vds_allow_hwc]: [1]
+[vendor.panel.color]: [BLACK]
+[vendor.panel.display]: [12]
+[vendor.panel.vendor]: [23]
+=== kgsl sysfs ===
+acd bcl bus_split clock_mhz clx dcvs_tuning_mingap dcvs_tuning_numbusy dcvs_tuning_penalty default_pwrlevel dev devfreq device dms force_bus_on force_clk_on force_no_nap force_rail_on freq_table_mhz ft_hang_intr_status ft_long_ib_detect ft_pagefault_policy ft_policy gmu_ab gpu_available_frequencies gpu_busy_percentage gpu_clock_stats gpu_llc_slice_enable gpu_model gpubusy gpuclk gpufault_procs gpufaults gpuhtw_llc_slice_enable hwcg idle_timer ifpc ifpc_count l3_vote lm lpac max_clock_mhz max_gpuclk max_pwrlevel min_clock_mhz min_pwrlevel minbw_timer num_pwrlevels pagefault_procs pagefaults perfcounter popp power preempt_count preemption pwrscale reset_count rt_bus_hint snapshot sptp_pc subsystem temp thermal_pwrlevel thermal_time throttling touch_wake uevent wake_nice wake_timeout 
+gpu_model: Adreno825
+gpu_busy_percentage: 0 % 
+gpu_available_frequencies: 1150000000 1100000000 1050000000 937000000 873000000 763000000 688000000 644000000 510000000 362000000 264000000  
+devfreq/cur_freq: 264000000 
+devfreq/max_freq: 763000000 
+devfreq/min_freq: 264000000 
+devfreq/governor: msm-adreno-tz 
+=== kgsl debugfs ===
+debug kgsl-3d0 mempools proc snapshot 
+acd_calibrate active_cnt bcl ctx events globals gmu_fault_policy ifpc_hyst nc_override preemption warmboot 
+=== drm ===
+card0 card0-DSI-1 card0-Virtual-1 card0-Virtual-2 card0-sde-crtc-0 card0-sde-crtc-1 card0-sde-crtc-2 card0-sde-crtc-3 renderD128 sde-conn-2-DSI-1 version 
+card: /sys/class/drm/card0-DSI-1
+  status: connected 
+  enabled: enabled 
+  modes: 1280x2772x120vid 1280x2772x90vid 1280x2772x60vid 1280x2772x30vid 
+=== fb0 ===
+=== panel dt nodes ===
+/proc/device-tree/soc/qcom,mdss_dsi_ctrl1@ae96000/reg-names
+/proc/device-tree/soc/qcom,mdss_dsi_ctrl1@ae96000/label
+/proc/device-tree/soc/qcom,mdss_dsi_ctrl1@ae96000/compatible
+/proc/device-tree/soc/qcom,mdss_dsi_ctrl1@ae96000/name
+/proc/device-tree/soc/dsi_pll_codes/label
+disp_rdump_region@FC800000
+display_panel_vddldo
+dsi_panel_pwr_supply
+dsi_panel_pwr_supply_O10U
+dsi_panel_pwr_supply_lcd
+dsi_panel_pwr_supply_sim
+dsi_pll_codes
+qcom,dp_display@af54000
+qcom,dsi-display-primary
+qcom,dsi-display-secondary
+
+=== DT top ===
+#address-cells #size-cells __symbols__ aliases chosen compatible cpus ddr-regions firmware hypervisor idle-states interrupt-parent memory model name qcom,board-id qcom,msm-id reserved-memory soc 
+=== panel-ish nodes ===
+=== dsi-display-primary ===
+clock-names clocks compatible label name phandle pinctrl-0 pinctrl-1 pinctrl-names qcom,demura-panel-id qcom,dsi-ctrl qcom,dsi-default-panel qcom,dsi-phy qcom,mdp qcom,panel-te-source qcom,platform-te-gpio vci-supply vdd-supply vddio-supply vddldo-supply 
+=== sde/display nodes ===
+dsi_panel_pwr_supply
+dsi_panel_pwr_supply_O10U
+dsi_panel_pwr_supply_lcd
+dsi_panel_pwr_supply_sim
+dsi_pll_codes
+qcom,dsi-display-primary
+qcom,dsi-display-secondary
+qcom,mdss_dsi_ctrl0@ae94000
+qcom,mdss_dsi_ctrl1@ae96000
+qcom,mdss_dsi_phy0@ae95500
+qcom,mdss_dsi_phy1@ae97500
+qcom,mdss_mdp@ae00000
+qcom,sde_cesta@0x0af30000
+qcom,smmu_sde_sec_cb
+qcom,smmu_sde_unsec_cb
+smmu_sde_iommu_region_partition
+=== panel timing from DT (hw mdss nodes) ===
+NODE /proc/device-tree/soc/qcom,smmu_sde_unsec_cb
+clock-names
+clocks
+compatible
+dma-coherent
+iommus
+memory-region
+name
+phandle
+qcom,iommu-earlymap
+qcom,iommu-faults
+NODE /proc/device-tree/soc/smmu_sde_iommu_region_partition
+iommu-addresses
+name
+phandle
+NODE /proc/device-tree/soc/qcom,smmu_sde_sec_cb
+clock-names
+clocks
+compatible
+iommus
+memory-region
+name
+phandle
+qcom,iommu-faults
+qcom,iommu-vmid
+NODE /proc/device-tree/soc/qcom,dsi-display-primary
+clock-names
+clocks
+compatible
+label
+name
+phandle
+pinctrl-0
+pinctrl-1
+pinctrl-names
+qcom,demura-panel-id
+qcom,dsi-ctrl
+qcom,dsi-default-panel
+NODE /proc/device-tree/soc/qcom,mdss_mdp@ae00000/qcom,sde-sspp-vig-blocks
+name
+vcm@0
+vcm@1
+NODE /proc/device-tree/soc/qcom,mdss_mdp@ae00000/qcom,sde-dspp-blocks
+name
+qcom,sde-dspp-dither
+qcom,sde-dspp-gamut
+qcom,sde-dspp-gc
+qcom,sde-dspp-hist
+qcom,sde-dspp-hsic
+qcom,sde-dspp-igc
+qcom,sde-dspp-memcolor
+qcom,sde-dspp-pcc
+qcom,sde-dspp-sixzone
+qcom,sde-dspp-vlut
+NODE /proc/device-tree/soc/qcom,mdss_mdp@ae00000/qcom,sde-sspp-dma-blocks
+dgm@0
+dgm@1
+name
+NODE /proc/device-tree/soc/qcom,sde_cesta@0x0af30000
+cell-index
+clock-max-rate
+clock-mmrm
+clock-names
+clock-rate
+clocks
+compatible
+interconnect-names
+interconnects
+name
+phandle
+power-domains
+=== SF display ===
+Build configuration: [sf PRESENT_TIME_OFFSET=0 FORCE_HWC_FOR_RBG_TO_YUV=1 MAX_VIRT_DISPLAY_DIM=4096 RUNNING_WITHOUT_SYNC_FRAMEWORK=0 NUM_FRAMEBUFFER_SURFACE_BUFFERS=3]
+Display identification data:
+Display 4630947258895476883 (HWC display 0): port=147 pnpId=QCM screenPartStatus=UNSUPPORTED displayName=""
+DisplayColorSetting: Unknown 257
+Display 4630947258895476883 color modes:
+    ColorMode::NATIVE (0)
+    ColorMode::SRGB (7)
+    ColorMode::DISPLAY_P3 (9)
+    Current color mode: ColorMode::DISPLAY_P3 (9)
+HDR events for display 4630947258895476883
+    pacesetterDisplayId=4630947258895476883
+    forcedPacesetterDisplayId=nullopt
+	displayArea=3548160
+		(uid, gameModeOverride, gameDefaultOverride)=
+Pacesetter Display 4630947258895476883
+    activeMode={id=0, hwcId=0, resolution=1280x2772, vsyncRate=120.00 Hz, dpi=447.21x447.04, group=0, {normal} vrrConfig=N/A, hdrOutputType=INVALID}
+    activeModeId=0
+    displayModes=
+        {id=0, hwcId=0, resolution=1280x2772, vsyncRate=120.00 Hz, dpi=447.21x447.04, group=0, {normal} vrrConfig=N/A, hdrOutputType=INVALID}
+        {id=1, hwcId=1, resolution=1280x2772, vsyncRate=90.00 Hz, dpi=447.21x447.04, group=0, {normal} vrrConfig=N/A, hdrOutputType=INVALID}
+        {id=2, hwcId=2, resolution=1280x2772, vsyncRate=60.00 Hz, dpi=447.21x447.04, group=0, {normal} vrrConfig=N/A, hdrOutputType=INVALID}
+    displayManagerPolicy={defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[120.00 Hz, 120.00 Hz], render=[120.00 Hz, 120.00 Hz]}, appRequestRanges={physical=[120.00 Hz, 120.00 Hz], render=[120.00 Hz, 120.00 Hz]} idleScreenConfig=nullptr}
+    mPrimaryFrameRates[0]=fps=120.00 Hz mode={id=0, hwcId=0, resolution=1280x2772, vsyncRate=120.00 Hz, dpi=447.21x447.04, group=0, {normal} vrrConfig=N/A, hdrOutputType=INVALID}
+    mAppRequestFrameRates[0]=fps=120.00 Hz mode={id=0, hwcId=0, resolution=1280x2772, vsyncRate=120.00 Hz, dpi=447.21x447.04, group=0, {normal} vrrConfig=N/A, hdrOutputType=INVALID}
+    isModeChangePending=false
+
+=== extra dt/kgsl reads ===
+sde-ubwc-swizzle: 00000006 (=6)
+sde-ubwc-version: 50000001
+sde-ubwc-static: 00000001
+sde-ubwc-bw-calc-version: 00000001
+dsi-display-primary qcom,demura-panel-id: 0122e70000000471
+dsi-display-primary qcom,panel-te-source: 00000000
+dsi-default-panel phandle: 00000652
+gpu available_frequencies: 1150000000 1100000000 1050000000 937000000 873000000 763000000 688000000 644000000 510000000 362000000 264000000

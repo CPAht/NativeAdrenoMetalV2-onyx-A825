@@ -1,0 +1,1109 @@
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8.c b/xnu/files/bsd/dev/adreno8/adreno8.c
+index dedf171..9b4e6e8 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8.c
++++ b/xnu/files/bsd/dev/adreno8/adreno8.c
+@@ -272,6 +272,7 @@ adreno8_wait_for(struct adreno8_block *b, uint32_t offset, uint32_t mask, uint32
+ /* ---- leaving --------------------------------------------------------------------------------------------- */
+ 
+ bool adreno8_gpu8_keep, adreno8_gpu8_ifpc, adreno8_gpu8_preempt, adreno8_gpu8_return;
++bool adreno8_hfi_trace;
+ bool adreno8_init_done;
+ uint32_t adreno8_gpu8_secure_mode;
+ bool adreno8_reset_required;
+@@ -401,6 +402,8 @@ adreno8_init(void)
+ 	one = 0;
+ 	adreno8_gpu8_preempt = PE_parse_boot_argn("adreno8_preempt", &one, sizeof(one)) && one != 0;
+ 	one = 0;
++	adreno8_hfi_trace = PE_parse_boot_argn("adreno8_hfi_trace", &one, sizeof(one)) && one != 0;
++	one = 0;
+ 	adreno8_gpu8_return = PE_parse_boot_argn("adreno8_return", &one, sizeof(one)) && one != 0;
+ 	one = 0;
+ 	if (PE_parse_boot_argn("adreno8_secure_preflight", &one, sizeof(one))) {
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_bo.c b/xnu/files/bsd/dev/adreno8/adreno8_bo.c
+index e1820eb..1f04e14 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_bo.c
++++ b/xnu/files/bsd/dev/adreno8/adreno8_bo.c
+@@ -18,6 +18,12 @@ static enum { BO_COLD, BO_ENABLED, BO_FAILED } bo_state;
+ static vm_offset_t bo_guard;
+ static uint64_t bo_guard_pte;
+ 
++uint64_t
++adreno8_bo_guard_pte(void)
++{
++	return bo_guard_pte;
++}
++
+ void
+ adreno8_bo_stop(void)
+ {
+@@ -219,19 +225,105 @@ static struct bo_record {
+ 	uint64_t address, size;
+ 	int pid;
+ 	uint64_t reserved, released;    /* mach_absolute_time; released is 0 while the BO is live */
++	uint64_t mapped;                /* first page's map time (diag49) */
++	uint32_t last_at_release;       /* context last submitted timestamp when released (diag46) */
++	uint32_t retired_at_release;    /* EOP timestamp the GPU had written when released (diag46) */
++	uint32_t tag;                   /* diag49: bit0 guard slot reused, bit1 guard installed */
+ 	bool read_only;                 /* the pages are mapped without ADRENO8_MEM_WRITE */
+ } bo_history[BO_HISTORY];
+ static uint32_t bo_history_next;
+ 
++/*
++ * diag48/49 (API Gemini 2026-12-29): keep the recent BO reserve/map/commit/release timeline
++ * in an in-memory ring with no IOLog in the hot path. Dumped only from the fault snapshot.
++ * Capacity 512 events covers the last few frames of BO traffic even with M/C/T events.
++ */
++#define BO_EVENT_COUNT 512
++static struct bo_event {
++	char op;                        /* 'R' reserve, 'C' commit start, 'T' TLB done, 'L' release */
++	int pid;
++	uint64_t address, size;
++	uint64_t when;                  /* mach_absolute_time() */
++	uint32_t last, retired;         /* context timestamps sampled at release */
++	uint32_t tag;                   /* R: bit0 guard reused, bit1 guard installed; T: bit0 synced */
++} bo_events[BO_EVENT_COUNT];
++static uint32_t bo_event_next;
++
++static long long
++bo_age_ms(uint64_t when, uint64_t now)
++{
++	uint64_t ns = 0;
++
++	if (!when)
++		return -1;
++	if (now >= when) {
++		absolutetime_to_nanoseconds(now - when, &ns);
++		return (long long)(ns / NSEC_PER_MSEC);
++	}
++	absolutetime_to_nanoseconds(when - now, &ns);
++	return -(long long)(ns / NSEC_PER_MSEC);
++}
++
++static void
++bo_note_event(char op, uint64_t address, uint64_t size, int pid, uint32_t last, uint32_t retired,
++    uint32_t tag)
++{
++	struct bo_event *e = &bo_events[bo_event_next++ % BO_EVENT_COUNT];
++
++	e->op = op;
++	e->address = address;
++	e->size = size;
++	e->pid = pid;
++	e->when = mach_absolute_time();
++	e->last = last;
++	e->retired = retired;
++	e->tag = tag;
++}
++
++void
++adreno8_bo_dump_recent(unsigned max_n)
++{
++	static bool dumped;
++	unsigned total;
++	uint64_t now = adreno8_fault_time ? adreno8_fault_time : mach_absolute_time();
++
++	if (dumped)
++		return;
++	dumped = true;
++	total = bo_event_next < BO_EVENT_COUNT ? bo_event_next : BO_EVENT_COUNT;
++	if (max_n > total)
++		max_n = total;
++	annibale_gpu_diag21("bo_recent total=%u shown=%u ring=%u", bo_event_next, max_n,
++	    BO_EVENT_COUNT);
++	for (unsigned i = max_n; i > 0; i--) {
++		const struct bo_event *e = &bo_events[(bo_event_next - i) % BO_EVENT_COUNT];
++
++		annibale_gpu_diag21("bo_recent %c age_ms=%lld addr=%#llx size=%lluKB pid=%d last=%u retired=%u tag=%#x",
++		    e->op, bo_age_ms(e->when, now), e->address,
++		    (unsigned long long)(e->size >> 10), e->pid, e->last, e->retired, e->tag);
++	}
++}
++
+ static void
+-bo_note_reserve(uint64_t address, uint64_t size)
++bo_note_reserve(uint64_t address, uint64_t size, uint32_t tag)
+ {
++	bo_note_event('R', address, size, proc_selfpid(), 0, 0, tag);
+ 	bo_history[bo_history_next++ % BO_HISTORY] = (struct bo_record){
+ 		.address = address, .size = size, .pid = proc_selfpid(),
+-		.reserved = mach_absolute_time(),
++		.reserved = mach_absolute_time(), .tag = tag,
+ 	};
+ }
+ 
++/* diag49: first successful page map timestamp, attributed to the newest reservation. */
++static void
++bo_note_mapped(uint64_t address)
++{
++	struct bo_record *r = &bo_history[(bo_history_next - 1) % BO_HISTORY];
++
++	if (r->reserved != 0 && !r->mapped && address >= r->address && address - r->address < r->size)
++		r->mapped = mach_absolute_time();
++}
++
+ /*
+  * Whether a holder's pages were mapped read-only, for the fault report: G43 is a write permission
+  * fault on a page the tables map read-write when the report is printed. The pages of a buffer are
+@@ -255,6 +347,10 @@ bo_note_release(uint64_t address, uint64_t size)
+ 
+ 		if (r->reserved != 0 && r->released == 0 && r->address == address && r->size == size) {
+ 			r->released = mach_absolute_time();
++			r->last_at_release = adreno8_context_last();
++			r->retired_at_release = adreno8_context_retired();
++			bo_note_event('L', address, size, r->pid, r->last_at_release,
++			    r->retired_at_release, 0);
+ 			return;
+ 		}
+ 	}
+@@ -264,19 +360,22 @@ static void
+ bo_say_record(uint64_t fault, const char *what, const struct bo_record *r, uint64_t now)
+ {
+ 	uint64_t reserved, released = 0;
++	long long mapped_ms = r->mapped ? bo_age_ms(r->mapped, now) : -1ll;
+ 
+ 	absolutetime_to_nanoseconds(now - r->reserved, &reserved);
+ 	if (r->released != 0)
+ 		absolutetime_to_nanoseconds(now - r->released, &released);
+ 	printf("adreno8: fault %#llx: %s %s BO %#llx+%#llx (fault at offset %lld), pid %d, reserved %llu ms ago, "
+-	    "released %lld ms ago (-1: live)\n", fault, what, r->read_only ? "read-only" : "read-write",
++	    "released %lld ms ago (-1: live), last %u retired %u\n", fault, what, r->read_only ? "read-only" : "read-write",
+ 	    r->address, r->size,
+ 	    (long long)fault - (long long)r->address, r->pid, reserved / NSEC_PER_MSEC,
+-	    r->released != 0 ? (long long)(released / NSEC_PER_MSEC) : -1ll);
+-	annibale_gpu_diag21("fault %#llx: %s %s BO %#llx+%#llx off=%lld pid=%d reserved_ms=%llu released_ms=%lld",
++	    r->released != 0 ? (long long)(released / NSEC_PER_MSEC) : -1ll,
++	    r->last_at_release, r->retired_at_release);
++	annibale_gpu_diag21("fault %#llx: %s %s BO %#llx+%#llx off=%lld pid=%d reserved_ms=%llu released_ms=%lld last=%u retired=%u mapped_ms=%lld tag=%#x",
+ 	    fault, what, r->read_only ? "ro" : "rw", r->address, r->size,
+ 	    (long long)fault - (long long)r->address, r->pid, reserved / NSEC_PER_MSEC,
+-	    r->released != 0 ? (long long)(released / NSEC_PER_MSEC) : -1ll);
++	    r->released != 0 ? (long long)(released / NSEC_PER_MSEC) : -1ll,
++	    r->last_at_release, r->retired_at_release, mapped_ms, r->tag);
+ }
+ 
+ void
+@@ -284,7 +383,7 @@ adreno8_bo_describe_fault(uint64_t fault)
+ {
+ 	static bool described;
+ 	const struct bo_record *below = NULL, *above = NULL;
+-	uint64_t now = mach_absolute_time();
++	uint64_t now = adreno8_fault_time ? adreno8_fault_time : mach_absolute_time();
+ 	unsigned holders = 0;
+ 
+ 	if (described)
+@@ -319,7 +418,26 @@ adreno8_bo_describe_fault(uint64_t fault)
+ 	{
+ 		uint64_t *entry = adreno8_space_entry(&adreno8_gpu_space, fault & ~(uint64_t)SMMU_GRANULE_MASK);
+ 		if (entry != NULL) {
+-			annibale_gpu_diag21("fault %#llx: page pte now %#llx", fault, *entry);
++			annibale_gpu_diag21("fault %#llx: page pte now %#llx guard_pte=%#llx is_guard=%u is_external=%u",
++			    fault, *entry, bo_guard_pte, *entry == bo_guard_pte ? 1u : 0u,
++			    *entry == ADRENO8_PTE_EXTERNAL ? 1u : 0u);
++		}
++	}
++	{
++		/* diag49: every M/C/T/R/L event in the ring that touched the faulting page, oldest first;
++		 * age_ms is signed relative to the first fault detection time (negative = before it). */
++		unsigned total = bo_event_next < BO_EVENT_COUNT ? bo_event_next : BO_EVENT_COUNT;
++		unsigned shown = 0;
++
++		for (unsigned k = 0; k < total && shown < 24; k++) {
++			const struct bo_event *e = &bo_events[(bo_event_next - total + k) % BO_EVENT_COUNT];
++
++			if (!e->size || fault < e->address || fault - e->address >= e->size)
++				continue;
++			annibale_gpu_diag21("bo_fault_ev %c age_ms=%lld addr=%#llx size=%lluKB pid=%d last=%u retired=%u tag=%#x",
++			    e->op, bo_age_ms(e->when, now), e->address,
++			    (unsigned long long)(e->size >> 10), e->pid, e->last, e->retired, e->tag);
++			shown++;
+ 		}
+ 	}
+ 	adreno8_gpu_hang_dump();
+@@ -387,7 +505,7 @@ adreno8_bo_reserve(uint64_t size, uint32_t *refusal)
+ 	*adreno8_space_entry(&adreno8_gpu_space, address + size) = bo_guard_pte;
+ 	if (address + size < bo_mapped_low) bo_mapped_low = address + size;
+ 	if (address + span > bo_mapped_high) bo_mapped_high = address + span;
+-	bo_note_reserve(address, size);
++	bo_note_reserve(address, size, 2u);   /* diag49: guard installed */
+ 	bo_held_bytes += span;
+ 	bo_held_count++;
+ 	bo_free_from = address + span < ADRENO8_GPU_BO_START + BO_WINDOW ? address + span : ADRENO8_GPU_BO_START;
+@@ -403,6 +521,7 @@ uint64_t
+ adreno8_bo_reserve_at(uint64_t want, uint64_t size, uint32_t *refusal)
+ {
+ 	uint64_t span = size + SMMU_GRANULE;
++	bool guard_reuse = false;
+ 
+ 	if (!adreno8_bo_ready()) {
+ 		*refusal = ADRENO8_BO_REFUSE_NOT_READY;
+@@ -461,20 +580,24 @@ adreno8_bo_reserve_at(uint64_t want, uint64_t size, uint32_t *refusal)
+ 				*refusal = ADRENO8_BO_REFUSE_NO_RANGE;
+ 				return 0;
+ 			}
++			if (e != NULL && *e == bo_guard_pte)
++				guard_reuse = true;   /* diag49: this BO takes a previous BO's guard page slot */
+ 		}
+ 		at = stop - want;
+ 	}
+ 	for (uint64_t at = 0; at < size; at += SMMU_GRANULE)
+ 		*adreno8_space_entry(&adreno8_gpu_space, want + at) = ADRENO8_PTE_EXTERNAL;
++	uint32_t tag = guard_reuse ? 1u : 0u;
+ 	if (want + size < ADRENO8_GPU_BO_END && adreno8_space_prepare_page(&adreno8_gpu_space, want + size)) {
+ 		uint64_t *guard = adreno8_space_entry(&adreno8_gpu_space, want + size);
+ 		if (guard != NULL && *guard == 0) {
+ 			*guard = bo_guard_pte;
++			tag |= 2u;
+ 			if (want + span > bo_mapped_high) bo_mapped_high = want + span;
+ 		}
+ 	}
+ 	if (want + size < bo_mapped_low) bo_mapped_low = want + size;
+-	bo_note_reserve(want, size);
++	bo_note_reserve(want, size, tag);
+ 	bo_held_bytes += span;
+ 	bo_held_count++;
+ 	{
+@@ -498,6 +621,7 @@ adreno8_bo_map(uint64_t address, uint64_t phys, bool read_only)
+ 		return bo_fail("physical page");
+ 	uint32_t prot = ADRENO8_MEM_READ | ADRENO8_MEM_EXEC | (read_only ? 0 : ADRENO8_MEM_WRITE);
+ 	*entry = phys | adreno8_bo_attributes(prot) | ADRENO8_PTE_EXTERNAL;
++	bo_note_mapped(address);
+ 	if (read_only)
+ 		bo_note_read_only(address);
+ 	if (address < bo_mapped_low) bo_mapped_low = address;
+@@ -508,11 +632,26 @@ adreno8_bo_map(uint64_t address, uint64_t phys, bool read_only)
+ bool
+ adreno8_bo_mapped(uint64_t address, uint64_t size)
+ {
+-	/* IB byte lengths need not be 4 KiB aligned; check every page the range touches. */
+-	size = (size + SMMU_GRANULE - 1) & ~(uint64_t)SMMU_GRANULE_MASK;
+-	if (bo_state != BO_ENABLED || !bo_range(address, size)) return false;
+-	for (uint64_t at = 0; at < size; at += SMMU_GRANULE) {
+-		uint64_t *entry = adreno8_space_entry(&adreno8_gpu_space, address + at);
++	/* Neither the IB start nor its length need be 4 KiB aligned; check every page the range
++	 * touches. bo_range() demands page alignment for reservations and must not be used here:
++	 * a pooled IB that starts inside a BO used to be refused as "IB unmapped" even though
++	 * its pages were mapped. */
++	uint64_t first, last;
++
++	if (size == 0 || size > ADRENO8_GPU_BO_END - ADRENO8_GPU_BO_START) return false;
++	first = address & ~(uint64_t)SMMU_GRANULE_MASK;
++	if (size > UINT64_MAX - address - (SMMU_GRANULE - 1)) return false;
++	last = (address + size + SMMU_GRANULE - 1) & ~(uint64_t)SMMU_GRANULE_MASK;
++	if (bo_state != BO_ENABLED || first < ADRENO8_GPU_BO_START || last > ADRENO8_GPU_BO_END) return false;
++	if (first != address) {
++		static uint32_t unaligned_logs;
++		if (unaligned_logs++ < 8) {
++			annibale_gpu_diag21("IB unaligned start ib=%#llx words=%u ok",
++			    address, (uint32_t)(size / 4));
++		}
++	}
++	for (uint64_t at = first; at < last; at += SMMU_GRANULE) {
++		uint64_t *entry = adreno8_space_entry(&adreno8_gpu_space, at);
+ 
+ 		if (entry == NULL || *entry == 0 || *entry == ADRENO8_PTE_EXTERNAL ||
+ 		    *entry == bo_guard_pte || (*entry & 1) == 0) return false;
+@@ -524,11 +663,17 @@ bool
+ adreno8_bo_commit(void)
+ {
+ 	uint64_t low = bo_mapped_low, high = bo_mapped_high;
++	bool published;
++
+ 	if (!adreno8_bo_ready()) return false;
+ 	bo_mapped_low = UINT64_MAX;
+ 	bo_mapped_high = 0;
+-	return adreno8_space_publish_range(&adreno8_gpu_space, low < high ? low : 0, low < high ? high - low : 0) ||
+-	    bo_fail("map TLB synchronization");
++	if (low < high)
++		bo_note_event('C', low, high - low, proc_selfpid(), 0, 0, 0);
++	published = adreno8_space_publish_range(&adreno8_gpu_space, low < high ? low : 0, low < high ? high - low : 0);
++	if (low < high)
++		bo_note_event('T', low, high - low, proc_selfpid(), 0, 0, published ? 1u : 0u);
++	return published || bo_fail("map TLB synchronization");
+ }
+ 
+ static bool
+@@ -628,6 +773,63 @@ adreno8_bo_dump_words(const char *what, uint64_t address, uint32_t count)
+ 	}
+ }
+ 
++/* diag49: the same word dump over diag21 (IOLog), because printf is not on the USB log. */
++void
++adreno8_bo_dump_words_log(const char *what, uint64_t address, uint32_t count)
++{
++	address &= ~3ull;
++	for (uint32_t i = 0; i < count; i += 8) {
++		char line[160];
++		int used = snprintf(line, sizeof(line), "%#llx:", (unsigned long long)(address + 4ull * i));
++
++		for (uint32_t j = i; j < count && j < i + 8 && used < (int)sizeof(line) - 10; j++) {
++			uint32_t word;
++
++			used += bo_word(address + 4ull * j, &word) ?
++			    snprintf(line + used, sizeof(line) - used, " %08x", word) :
++			    snprintf(line + used, sizeof(line) - used, " xxxxxxxx");
++		}
++		annibale_gpu_diag21("words %s %s", what, line);
++	}
++}
++
++/* diag49: search `count` dwords at GPU address `address` for the faulting VA or its page low word. */
++void
++adreno8_bo_scan_words(const char *what, uint64_t address, uint32_t count, uint64_t target)
++{
++	uint32_t lo = (uint32_t)target, page = (uint32_t)(target & ~(uint64_t)SMMU_GRANULE_MASK);
++	uint32_t scanned = 0, hits = 0;
++
++	for (uint32_t i = 0; i < count; i++) {
++		uint32_t word;
++
++		if (!bo_word(address + 4ull * i, &word))
++			continue;
++		scanned++;
++		if (word != lo && word != page)
++			continue;
++		hits++;
++		if (hits <= 16) {
++			char near[128];
++			int used = 0;
++
++			for (int d = -2; d <= 2; d++) {
++				uint32_t nw = 0;
++
++				if ((int)i + d < 0 || (uint32_t)((int)i + d) >= count ||
++				    !bo_word(address + 4ull * (uint32_t)((int)i + d), &nw))
++					used += snprintf(near + used, sizeof(near) - used, " xxxxxxxx");
++				else
++					used += snprintf(near + used, sizeof(near) - used, " %08x", nw);
++			}
++			annibale_gpu_diag21("ib_hit %s dword=%u at=%#llx word=%#x near:%s",
++			    what, i, (unsigned long long)(address + 4ull * i), word, near);
++		}
++	}
++	annibale_gpu_diag21("ib_scan %s addr=%#llx dwords=%u scanned=%u hits=%u target=%#llx",
++	    what, (unsigned long long)address, count, scanned, hits, (unsigned long long)target);
++}
++
+ /* Packet opcodes and registers the walk follows (Mesa adreno_pm4.xml and a6xx.xml, A8XX). */
+ #define PM4_LOAD_STATE6 0x30
+ #define PM4_LOAD_STATE6_GEOM 0x32
+@@ -896,9 +1098,12 @@ adreno8_bo_release(uint64_t address, uint64_t size)
+ 	}
+ 	uint64_t *guard = adreno8_space_entry(&adreno8_gpu_space, address + size);
+ 	/* A guard that a neighbouring client-chosen BO claimed is left alone; one that is the
+-	 * zero page is cleared here. */
++	 * zero page is cleared and invalidated here, before the VA can be reused by a writable
++	 * BO (K90 v0.3.9): a stale read-only guard translation would fault with FSR=0x8. */
+ 	if (guard != NULL && *guard == bo_guard_pte) {
+ 		*guard = 0;
++		if (!adreno8_space_publish_range(&adreno8_gpu_space, address + size, SMMU_GRANULE))
++			return bo_fail("release TLB synchronization");
+ 	}
+ 	for (uint64_t at = 0; at < size; at += SMMU_GRANULE)
+ 		*adreno8_space_entry(&adreno8_gpu_space, address + at) = 0;
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_bo_private.h b/xnu/files/bsd/dev/adreno8/adreno8_bo_private.h
+index bed8486..1ca60c1 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_bo_private.h
++++ b/xnu/files/bsd/dev/adreno8/adreno8_bo_private.h
+@@ -50,5 +50,12 @@ void adreno8_bo_dump_tree(uint64_t base, uint32_t count);
+ void adreno8_bo_describe_fault(uint64_t fault);
+ /* Look up the owning BO (live or recently released) for a GPU VA such as CP IB1/IB2. */
+ void adreno8_bo_describe_owner(const char *what, uint64_t address);
++/* diag48: print the last `max_n` reserve/release events kept in memory, once per boot. */
++void adreno8_bo_dump_recent(unsigned max_n);
++/* diag49: the read-only guard PTE value, for the fault-time SMMU diag line. */
++uint64_t adreno8_bo_guard_pte(void);
++/* diag49: dump words over the reliable diag21 channel, and search an IB for a fault address. */
++void adreno8_bo_dump_words_log(const char *what, uint64_t address, uint32_t count);
++void adreno8_bo_scan_words(const char *what, uint64_t address, uint32_t count, uint64_t target);
+ 
+ #endif
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_context.c b/xnu/files/bsd/dev/adreno8/adreno8_context.c
+index d073684..ae1226a 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_context.c
++++ b/xnu/files/bsd/dev/adreno8/adreno8_context.c
+@@ -6,6 +6,7 @@
+  * and slot 1 (CONTEXT_ID=2, RB1) and lazily prepares/registers slots 2..15
+  * (CONTEXT_ID=3..16, RB1) on acquire with per-slot fault isolation. */
+ #include "adreno8_private.h"
++#include "adreno8_smmu_private.h"
+ #include "adreno8_memory_private.h"
+ #include "adreno8_hwsched_private.h"
+ #include "adreno8_gpu_private.h"
+@@ -613,6 +614,28 @@ adreno8_context_submit_slot(uint32_t slot, const uint64_t *addresses, const uint
+ 		}
+ 		if (addresses[i] >= ADRENO8_GPU_BO_START &&
+ 		    !adreno8_bo_mapped(addresses[i], (uint64_t)words[i] * 4)) {
++			uint64_t bytes = (uint64_t)words[i] * 4;
++			uint64_t first = addresses[i] & ~(uint64_t)SMMU_GRANULE_MASK;
++			uint64_t last = (addresses[i] + bytes + SMMU_GRANULE - 1) & ~(uint64_t)SMMU_GRANULE_MASK;
++			uint64_t guard = adreno8_bo_guard_pte();
++			uint64_t bad_page = first, bad_pte = 0;
++			uint32_t bad_why = 0;
++
++			for (uint64_t at = first; at < last; at += SMMU_GRANULE) {
++				uint64_t *entry = adreno8_space_entry(&adreno8_gpu_space, at);
++
++				if (entry == NULL) { bad_page = at; bad_why = 1; break; }
++				bad_pte = *entry;
++				if (bad_pte == 0) { bad_page = at; bad_why = 2; break; }
++				if (bad_pte == ADRENO8_PTE_EXTERNAL) { bad_page = at; bad_why = 3; break; }
++				if (bad_pte == guard) { bad_page = at; bad_why = 4; break; }
++				if ((bad_pte & 1) == 0) { bad_page = at; bad_why = 5; break; }
++			}
++			annibale_gpu_diag21("IB-CHECK reject slot=%u pid=%d i=%u/%u ib=%#llx words=%u bytes=%llu aligned=%u bo_enabled=%d bad_page=%#llx pte=%#llx guard=%#llx why=%u",
++			    slot, proc_selfpid(), i, count, addresses[i], words[i], bytes,
++			    (addresses[i] & SMMU_GRANULE_MASK) == 0 ? 1u : 0u, (int)adreno8_bo_enabled(),
++			    bad_page, bad_pte, guard, bad_why);
++			if (bad_why != 0) adreno8_bo_describe_fault(bad_page);
+ 			printf("[A8-IB-CHECK] reject unmapped IB ib=%#llx words=%u\n", addresses[i], words[i]);
+ 			context_slot_fail(slot, "IB unmapped");
+ 			return 0;
+@@ -747,6 +770,13 @@ adreno8_context_describe_inflight(void)
+ 		    r->context_id, r->timestamp, r->pid, r->count, r->ib0_addr, r->ib0_words, r->ib_last_addr);
+ 		annibale_gpu_diag21("submit ctx %u ts %u pid %d count %u ib0 %#llx+%#x ib_last %#llx",
+ 		    r->context_id, r->timestamp, r->pid, r->count, r->ib0_addr, r->ib0_words, r->ib_last_addr);
++		if (adreno8_fault_address != 0 && i <= 4 && r->ib0_addr != 0 && r->ib0_words != 0) {
++			char what[32];
++			uint32_t words = r->ib0_words < 16384u ? r->ib0_words : 16384u;
++
++			snprintf(what, sizeof(what), "ts%u_ib0", r->timestamp);
++			adreno8_bo_scan_words(what, r->ib0_addr, words, adreno8_fault_address);
++		}
+ 	}
+ }
+ 
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_gpu.c b/xnu/files/bsd/dev/adreno8/adreno8_gpu.c
+index b608748..0c51a89 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_gpu.c
++++ b/xnu/files/bsd/dev/adreno8/adreno8_gpu.c
+@@ -469,11 +469,38 @@ gpu_register_config(void)
+ 	/* Polling owns error handling during this cold-reset experiment. */
+ 	gpu_write(GEN8_RBBM_INT_0_MASK, 0);
+ 	gpu_write(GEN8_RBBM_PERFCTR_GPU_BUSY_MASKED, 0xffffffff);
+-	/* Adreno 825: 2432 KiB GMEM, aligned to the catalog's 64 MiB UCHE base alignment (hakios onyx). */
+-	gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_LO, 0x04000000);
+-	gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_HI, 0);
+-	gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_LO, 0x04000000);
+-	gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_HI, 0);
++	/* Adreno 825: 2432 KiB GMEM, aligned to the catalog's 64 MiB UCHE base alignment (hakios onyx).
++	 * S1 probe: read the incoming (pre-programming) GMEM window registers first. Gen8 has
++	 * only UCHE_CCHE_GC/LPAC_GMEM_RANGE_MIN + SP_HLSQ_GC/LPAC_GMEM_RANGE_MIN (Mesa a6xx.xml
++	 * lines 1226-1227, 4427-4428); there is no A8XX *_RANGE_MAX register. If the window
++	 * left by the boot firmware is a sane 64 MiB-aligned base we adopt it, else keep the
++	 * KGSL-verified 0x04000000. */
++	{
++		uint32_t pre_lo = gpu_read(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_LO);
++		uint32_t pre_hi = gpu_read(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_HI);
++		uint32_t pre_lpac = gpu_read(GEN8_UCHE_CCHE_LPAC_GMEM_RANGE_MIN_LO);
++		uint32_t pre_sp = gpu_read(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_LO);
++		uint32_t pre_sp_lpac = gpu_read(GEN8_SP_HLSQ_LPAC_GMEM_RANGE_MIN_LO);
++		uint64_t pre = ((uint64_t)pre_hi << 32) | pre_lo;
++
++		adreno8_say("adreno8: GMEM probe pre: uche_min=%#llx (lo=%#x hi=%#x) lpac_min=%#x "
++		    "sp_min=%#x sp_lpac_min=%#x\n",
++		    (unsigned long long)pre, pre_lo, pre_hi, pre_lpac, pre_sp, pre_sp_lpac);
++		if (pre >= 0x04000000ULL && pre < 0x10000000ULL && (pre & 0xfffffULL) == 0) {
++			adreno8_say("adreno8: GMEM probe adopt pre-existing base %#llx\n",
++			    (unsigned long long)pre);
++			gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_LO, (uint32_t)pre);
++			gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_HI, (uint32_t)(pre >> 32));
++			gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_LO, (uint32_t)pre);
++			gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_HI, (uint32_t)(pre >> 32));
++		} else {
++			adreno8_say("adreno8: GMEM probe use KGSL-verified base 0x04000000 (size 0x260000)\n");
++			gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_LO, 0x04000000);
++			gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_HI, 0);
++			gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_LO, 0x04000000);
++			gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_HI, 0);
++		}
++	}
+ 	gpu_write(GEN8_UCHE_TRAP_BASE_LO, 0xfffff000);
+ 	gpu_write(GEN8_UCHE_TRAP_BASE_HI, 0x1ffff);
+ 	gpu_write(GEN8_UCHE_WRITE_THRU_BASE_LO, 0xfffff000);
+@@ -677,11 +704,11 @@ adreno8_gpu_hang_dump(void)
+ 	}
+ 	/* Dump BR's command tree first so the compact register/pipe summary sits at the ring tail. */
+ 	uint64_t br_ib1_base = 0;
+-	uint32_t br_ib1_init = 0;
++	uint32_t br_ib1_init = 0, br_ib1_rem = 0;
+ 	if (gpu_aperture(A8_PIPE_BR)) {
+ 		br_ib1_base = gpu_read(GEN8_CP_IB1_BASE_PIPE) |
+ 		    ((uint64_t)gpu_read(GEN8_CP_IB1_BASE_PIPE + 1) << 32);
+-		uint32_t br_ib1_rem = gpu_read(GEN8_CP_IB1_BASE_PIPE + 2);
++		br_ib1_rem = gpu_read(GEN8_CP_IB1_BASE_PIPE + 2);
+ 		br_ib1_init = gpu_read(GEN8_CP_IB1_BASE_PIPE + 3);
+ 		(void)gpu_aperture(0);
+ 		if (br_ib1_base != 0 && br_ib1_rem <= br_ib1_init)
+@@ -690,6 +717,15 @@ adreno8_gpu_hang_dump(void)
+ 			br_ib1_base = 0;
+ 	}
+ 	(void)gpu_aperture(0);
++	if (br_ib1_base != 0) {
++		uint32_t done = br_ib1_init - br_ib1_rem;
++		uint32_t before = done < 32 ? done : 32, after = br_ib1_rem < 16 ? br_ib1_rem : 16;
++
++		annibale_gpu_diag21("hang_br ib1_base=%#llx rem=%u init=%u done=%u",
++		    (unsigned long long)br_ib1_base, br_ib1_rem, br_ib1_init, done);
++		adreno8_bo_dump_words_log("br_ib1_at", br_ib1_base + 4ull * (done - before),
++		    before + after);
++	}
+ 	for (unsigned i = 0; i < A8_COUNT(global); i++)
+ 		printf("adreno8: hang reg %#x = %#x\n", global[i], gpu_read(global[i]));
+ 	uint32_t uche_pf = gpu_read(GEN8_UCHE_CLIENT_PF);
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_hfi.c b/xnu/files/bsd/dev/adreno8/adreno8_hfi.c
+index 94eaf61..fd3eacf 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_hfi.c
++++ b/xnu/files/bsd/dev/adreno8/adreno8_hfi.c
+@@ -4,6 +4,7 @@
+ #include "adreno8_memory_private.h"
+ #include "adreno8_clock_private.h"
+ #include "adreno8_context_private.h"
++#include "adreno8_bo_private.h"
+ #include <sys/annibale_input.h>
+ #include <kern/sched_prim.h>
+ 
+@@ -13,12 +14,76 @@ static unsigned adreno8_hfi_seq;
+ static bool adreno8_ordinary_attempted, adreno8_ordinary_started;
+ bool adreno8_hfi_tables_sent;
+ 
++/*
++ * diag46 (API gpt-6.1-sol 2026-12-29, docs/external-api/2026-12-29-api-p3-diag45b-hfi-failure.md):
++ * the HFI failure reasons only went to printf (screen); mirror a compact copy to diag21 so the
++ * exact branch survives a serial/log capture. Read-only instrumentation, bounded to 32 lines each.
++ */
++static void
++adreno8_hfi_why(const char *why, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
++{
++	static uint32_t why_logs;
++
++	if (why_logs++ < 32)
++		annibale_gpu_diag21("hfi_why %s a=%#x b=%#x c=%#x d=%#x", why, a, b, c, d);
++}
++
++static void
++adreno8_hfi_why_send(const char *why, uint32_t id, const char *what, uint32_t seq, uint32_t x)
++{
++	static uint32_t send_logs;
++
++	if (send_logs++ < 32)
++		annibale_gpu_diag21("hfi_send %s id=%u what=%s seq=%u x=%#x", why, id, what, seq, x);
++}
++
+ static vm_offset_t
+ adreno8_queue_header(unsigned queue)
+ {
+ 	return adreno8_hfi_view_table + ADRENO8_HFI_HEADER(queue) * 4;
+ }
+ 
++/*
++ * diag47: read-only snapshot at an HFI failure. Reads GMU status words and the three queue
++ * headers; writes no GMU or queue memory, does not advance any read pointer.
++ */
++static void
++adreno8_hfi_snapshot(const char *tag)
++{
++	static uint32_t snapshot_logs;
++	vm_offset_t b = adreno8_gmu.base;
++	vm_offset_t t = adreno8_hfi_view_table;
++
++	if (snapshot_logs++ >= 4)
++		return;
++	if (b != 0) {
++		annibale_gpu_diag21("hfi_snap %s info=%#x init=%#x ctrl=%#x mask=%#x pwr=%#x rpmh=%#x busy=%#x ao=%#x fence=%#x",
++		    tag, adreno8_rd(b + GMU_GMU2HOST_INFO), adreno8_rd(b + GMU_FW_INIT_RESULT),
++		    adreno8_rd(b + GMU_HFI_CTRL_STATUS), adreno8_rd(b + GMU_GMU2HOST_MASK),
++		    adreno8_rd(b + GMU_PWR_CLK_STATUS), adreno8_rd(b + GMU_RPMH_POWER_STATE),
++		    adreno8_rd(b + GMU_CX_BUSY_STATUS), adreno8_rd(b + GMU_AO_INTERRUPT_STATUS),
++		    adreno8_rd(b + GMU_AHB_FENCE_STATUS));
++	}
++	if (t != 0) {
++		for (unsigned q = 0; q < ADRENO8_HFI_QUEUE_COUNT; q++) {
++			vm_offset_t h = adreno8_queue_header(q);
++			annibale_gpu_diag21("hfi_snapq %s q=%u st=%#x cap=%u rd=%u wr=%u",
++			    tag, q, adreno8_rd(h), adreno8_rd(h + 12),
++			    adreno8_rd(h + 40), adreno8_rd(h + 44));
++		}
++	}
++	annibale_gpu_diag21("hfi_snap_sw %s seq=%u step=%u fault_bits=%#x secure=%u direct=%u",
++	    tag, adreno8_hfi_seq, adreno8_step, adreno8_memory_fault_bits(),
++	    adreno8_gpu8_secure_mode, (unsigned)(adreno8_direct_ring ? 1 : 0));
++	adreno8_bo_dump_recent(64);
++}
++
++void
++adreno8_hfi_diag_snapshot(const char *tag)
++{
++	adreno8_hfi_snapshot(tag);
++}
++
+ static bool
+ adreno8_queue_indices(vm_offset_t header, uint32_t *read, uint32_t *write)
+ {
+@@ -71,6 +136,9 @@ adreno8_queue_read(unsigned queue, uint32_t *msg)
+ 	uint32_t read, write, dwords, aligned, used;
+ 
+ 	if (!adreno8_queue_indices(header, &read, &write)) {
++		adreno8_hfi_why("q_idx", queue, adreno8_rd(header),
++		    (adreno8_rd(header + 40) & 0xffffu) | (adreno8_rd(header + 44) << 16),
++		    adreno8_rd(header + 12));
+ 		return -1;
+ 	}
+ 	if (read == write) {
+@@ -83,6 +151,7 @@ adreno8_queue_read(unsigned queue, uint32_t *msg)
+ 	aligned = (dwords + 3) & ~3u;
+ 	used = (write + ADRENO8_HFI_QUEUE_DWORDS - read) % ADRENO8_HFI_QUEUE_DWORDS;
+ 	if (dwords == 0 || aligned > used) {
++		adreno8_hfi_why("q_len", queue, msg[0], dwords, used);
+ 		return -1;
+ 	}
+ 	for (uint32_t i = 1; i < dwords; i++) {
+@@ -115,6 +184,7 @@ adreno8_hfi_failed(void)
+ 
+ 	if (diag21_hfi_fail_logs++ < 8) {
+ 		annibale_gpu_diag21("hfi_failed step=%u", adreno8_step);
++		adreno8_hfi_snapshot("fail");
+ 	}
+ 	if (adreno8_direct_ring) adreno8_ordinary_attempted = true;
+ 	adreno8_ordinary_started = false;
+@@ -130,10 +200,12 @@ adreno8_hfi_health(void)
+ 
+ 	adreno8_wr(adreno8_gmu.base + GMU_GMU2HOST_CLR, irq & 5u);
+ 	if ((irq & (1u << 15)) || (init & GMU_FW_FAILED)) {
++		adreno8_hfi_why("gmu_fault", irq, init, adreno8_rd(adreno8_gmu.base + GMU_HFI_CTRL_STATUS), adreno8_step);
+ 		printf("adreno8: %u: GMU fault during HFI: interrupt %#x init %#x\n", adreno8_step, irq, init);
+ 		return false;
+ 	}
+ 	if ((adreno8_direct_ring || adreno8_gpu8_secure_mode == SECURE_MODE_TRANSLATION_B) && adreno8_gpu_faulted()) {
++		adreno8_hfi_why("space_fault", adreno8_memory_fault_bits(), adreno8_gpu8_secure_mode, adreno8_direct_ring, 0);
+ 		printf("adreno8: HFI stopped after an address-space fault\n");
+ 		return false;
+ 	}
+@@ -386,6 +458,7 @@ adreno8_hfi_pump(uint32_t request, bool *ack, unsigned *notices)
+ 
+ 			if (words == 0) break;
+ 			if (words < 0) {
++				adreno8_hfi_why("pump_qcorrupt", queue, request, resp[0], 0);
+ 				printf("adreno8: %u: HFI queue %u has invalid indices or message length\n", adreno8_step, queue);
+ 				return false;
+ 			}
+@@ -393,6 +466,7 @@ adreno8_hfi_pump(uint32_t request, bool *ack, unsigned *notices)
+ 			received_id = resp[0] & 0xff;
+ 			if (type == 1) {
+ 				if (words < 3) {
++					adreno8_hfi_why("pump_short_ack", queue, resp[0], words, request);
+ 					printf("adreno8: %u: short HFI ACK (%d words)\n", adreno8_step, words);
+ 					return false;
+ 				}
+@@ -405,11 +479,15 @@ adreno8_hfi_pump(uint32_t request, bool *ack, unsigned *notices)
+ 				/* FEATURE_CTRL uses the v5 data/error ACK; startup requires both to be zero. */
+ 				if (id == 11) {
+ 					if (words < 4) {
++						adreno8_hfi_why("pump_short_fc", resp[0], words, request, 0);
+ 						printf("adreno8: %u: short FEATURE_CTRL ACK (%d words)\n", adreno8_step, words);
+ 						return false;
+ 					}
+ 					printf("adreno8: %u: HFI 11 ACK: data %#x error %#x\n", adreno8_step, resp[2], resp[3]);
+-					if (resp[3] != 0) return false;
++					if (resp[3] != 0) {
++						adreno8_hfi_why("pump_fc_err", resp[0], resp[2], resp[3], request);
++						return false;
++					}
+ 				}
+ 				if (id == 30)
+ 					printf("adreno8: %u: HFI 30 ACK: data %#x error %#x (%d words)\n", adreno8_step, resp[2], words > 3 ? resp[3] : 0, words);
+@@ -417,6 +495,7 @@ adreno8_hfi_pump(uint32_t request, bool *ack, unsigned *notices)
+ 				bool hwsched = !adreno8_direct_ring &&
+ 				    (id == 10 || id == 128 || id == 129 || id == 131 || id == 134);
+ 				if (hwsched ? resp[2] == 0xffffffffu : resp[2] != 0) {
++					adreno8_hfi_why("pump_ack_err", id, resp[2], resp[3], resp[0]);
+ 					printf("adreno8: %u: HFI %u failed: %#x\n", adreno8_step, id, resp[2]);
+ 					return false;
+ 				}
+@@ -463,6 +542,7 @@ adreno8_hfi_pump(uint32_t request, bool *ack, unsigned *notices)
+ 							continue;
+ 					}
+ 					adreno8_gpu_hang_dump();
++					adreno8_hfi_why("pump_150", resp[1], resp[8], resp[2], words);
+ 					return false;
+ 				}
+ 				if (received_id == 150)
+@@ -477,10 +557,14 @@ adreno8_hfi_pump(uint32_t request, bool *ack, unsigned *notices)
+ 				 * GX is still up, so the CP state is read now. */
+ 				if (received_id == 150)
+ 					adreno8_gpu_hang_dump();
++				adreno8_hfi_why("pump_150_legacy", received_id, ctx, ts, err);
+ 				return false;
+ 			} else if (type == 0 && received_id == 133) {
+ 				/* EOP memory remains the completion check; this packet is a notification. */
+-				if (queue != 1 || words != 15) return false;
++				if (queue != 1 || words != 15) {
++					adreno8_hfi_why("pump_133", queue, words, resp[0], request);
++					return false;
++				}
+ 				adreno8_retire_note(resp);
+ 			} else if (type == 0 && received_id == 101 && words >= 4) {
+ 				if ((*notices)++ < 8)
+@@ -490,11 +574,13 @@ adreno8_hfi_pump(uint32_t request, bool *ack, unsigned *notices)
+ 				if (adreno8_direct_ring || id != 10 || queue != 1 ||
+ 				    !adreno8_hwsched_request(resp, (uint32_t)words, reply, &reply_words) ||
+ 				    !adreno8_hfi_reply(received_id, reply, reply_words)) {
++					adreno8_hfi_why("pump_start_req", received_id, words, reply_words, id);
+ 					printf("adreno8: START resource request %u failed (%d words)\n", received_id, words);
+ 					return false;
+ 				}
+ 			} else {
+ 				if (id == 10 && queue == 1) {
++					adreno8_hfi_why("pump_start_resp", resp[0], words, queue, id);
+ 					printf("adreno8: unexpected START response %#x (%d words)\n", resp[0], words);
+ 					return false;
+ 				}
+@@ -511,11 +597,20 @@ adreno8_hfi_poll(void)
+ {
+ 	unsigned notices = 0;
+ 	bool ack = false;
+-	if (adreno8_direct_ring && adreno8_ordinary_attempted && !adreno8_ordinary_started)
++	if (adreno8_direct_ring && adreno8_ordinary_attempted && !adreno8_ordinary_started) {
++		adreno8_hfi_why("poll_ordinary", adreno8_step, adreno8_hfi_seq, 0, 0);
+ 		return adreno8_hfi_failed();
++	}
+ 	if (adreno8_gmu.base == 0 || adreno8_hfi_view_table == 0 ||
+-	    adreno8_hfi_view_resp == 0 || adreno8_hfi_view_debug == 0 ||
+-	    !adreno8_hfi_pump(0, &ack, &notices)) {
++	    adreno8_hfi_view_resp == 0 || adreno8_hfi_view_debug == 0) {
++		adreno8_hfi_why("poll_views", adreno8_gmu.base, adreno8_hfi_view_table,
++		    adreno8_hfi_view_resp, adreno8_hfi_view_debug);
++		adreno8_hfi_failed();
++		adreno8_gmu_post_mortem();
++		return false;
++	}
++	if (!adreno8_hfi_pump(0, &ack, &notices)) {
++		adreno8_hfi_why("poll_pump", adreno8_step, ack, notices, adreno8_hfi_seq);
+ 		adreno8_hfi_failed();
+ 		adreno8_gmu_post_mortem();
+ 		return false;
+@@ -530,16 +625,33 @@ adreno8_hfi_send(uint32_t id, const uint32_t *payload, uint32_t count, const cha
+ 	uint64_t start, elapsed = 0;
+ 	unsigned notices = 0;
+ 
+-	if (adreno8_direct_ring && adreno8_ordinary_attempted && !adreno8_ordinary_started)
++	if (adreno8_direct_ring && adreno8_ordinary_attempted && !adreno8_ordinary_started) {
++		adreno8_hfi_why_send("ordinary", id, what, adreno8_hfi_seq, 0);
+ 		return adreno8_hfi_failed();
+-	if (id > 0xff || count >= ADRENO8_HFI_MAX_DWORDS || (count != 0 && payload == NULL) ||
+-	    ((adreno8_direct_ring || adreno8_gpu8_secure_mode == SECURE_MODE_TRANSLATION_B) && adreno8_gpu_faulted())) {
++	}
++	if (id > 0xff || count >= ADRENO8_HFI_MAX_DWORDS || (count != 0 && payload == NULL)) {
++		adreno8_hfi_why_send("arg", id, what, count, 0);
++		return adreno8_hfi_failed();
++	}
++	if ((adreno8_direct_ring || adreno8_gpu8_secure_mode == SECURE_MODE_TRANSLATION_B) && adreno8_gpu_faulted()) {
++		adreno8_hfi_why_send("faulted", id, what, adreno8_memory_fault_bits(), adreno8_step);
+ 		return adreno8_hfi_failed();
+ 	}
+ 	adreno8_hfi_seq = (adreno8_hfi_seq + 1) & 0xfff;
+ 	msg[0] = (adreno8_hfi_seq << 20) | ((count + 1) << 8) | id;
+ 	for (uint32_t i = 0; i < count; i++) msg[i + 1] = payload[i];
++	{
++		static uint32_t tx_logs;
++		if (adreno8_hfi_trace && (id == 3 || id == 10 || id == 11 || id == 14 ||
++		    id == 15) && tx_logs++ < 28)
++			annibale_gpu_diag21("hfi_tx id=%u what=%s seq=%u n=%u p0=%#x p1=%#x",
++			    id, what, msg[0] >> 20, count + 1, count > 0 ? msg[1] : 0,
++			    count > 1 ? msg[2] : 0);
++	}
+ 	if (!adreno8_queue_write(msg, count + 1)) {
++		adreno8_hfi_why_send("qwrite", id, what, msg[0] >> 20,
++		    (adreno8_rd(adreno8_queue_header(0) + 40) & 0xffffu) |
++		    (adreno8_rd(adreno8_queue_header(0) + 44) << 16));
+ 		printf("adreno8: %u: could not queue HFI %u (%s)\n", adreno8_step, id, what);
+ 		return adreno8_hfi_failed();
+ 	}
+@@ -550,13 +662,18 @@ adreno8_hfi_send(uint32_t id, const uint32_t *payload, uint32_t count, const cha
+ 		absolutetime_to_nanoseconds(mach_absolute_time() - start, &elapsed);
+ 		/* START includes synchronous memory mapping work; its total budget is five seconds. */
+ 		if (elapsed >= (id == 10 ? 5000000000ULL : 1000000000ULL)) {
++			adreno8_hfi_why_send("timeout", id, what, msg[0] >> 20, (uint32_t)elapsed);
+ 			printf("adreno8: %u: HFI %u (%s) sequence %u timed out\n", adreno8_step, id, what, msg[0] >> 20);
+ 			break;
+ 		}
+-		if (!adreno8_hfi_pump(msg[0], &ack, &notices)) break;
++		if (!adreno8_hfi_pump(msg[0], &ack, &notices)) {
++			adreno8_hfi_why_send("pumpfail", id, what, msg[0] >> 20, ack);
++			break;
++		}
+ 		if (ack) return true;
+ 		adreno8_sleep_us(100);
+ 	}
++	adreno8_hfi_why_send("fail", id, what, msg[0] >> 20, (uint32_t)elapsed);
+ 	adreno8_hfi_failed();
+ 	adreno8_gmu_post_mortem();
+ 	return false;
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_hwsched_private.h b/xnu/files/bsd/dev/adreno8/adreno8_hwsched_private.h
+index 13f27ee..55407bf 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_hwsched_private.h
++++ b/xnu/files/bsd/dev/adreno8/adreno8_hwsched_private.h
+@@ -38,6 +38,8 @@ extern bool adreno8_hfi_tables_sent;
+ bool adreno8_hfi_send(uint32_t id, const uint32_t *payload, uint32_t count, const char *what);
+ /* Drain response/debug queues and stop allocations on transport or device faults. */
+ bool adreno8_hfi_poll(void);
++/* diag48: read-only GMU/queue/BO snapshot for fault reports; bounded and side-effect free. */
++void adreno8_hfi_diag_snapshot(const char *tag);
+ void adreno8_hfi_worked(uint64_t *microseconds, uint32_t *count, uint32_t by[7]);
+ /* Waits for the GPU between two looks: on the GMU's message interrupt (boot-arg gpu_irq). */
+ void adreno8_hfi_irq_attach(void);
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_private.h b/xnu/files/bsd/dev/adreno8/adreno8_private.h
+index b5d1f2f..63c58c3 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_private.h
++++ b/xnu/files/bsd/dev/adreno8/adreno8_private.h
+@@ -301,6 +301,7 @@ extern struct adreno8_gpu_space adreno8_gmu_space;
+ extern struct adreno8_gpu_space adreno8_secure_space;
+ extern bool adreno8_gpu8_keep;
+ extern bool adreno8_gpu8_ifpc;
++extern bool adreno8_hfi_trace;   /* diag48: opt-in HFI transmit trace, default off */
+ extern bool adreno8_gpu8_preempt;
+ extern bool adreno8_reset_required;
+ extern bool adreno8_gpu8_return;
+@@ -447,6 +448,9 @@ adreno8_speed_tick(void);
+ void
+ adreno8_speed_idle_tick(void);
+ extern uint64_t adreno8_retired_total;
++/* diag49: first GPU-space SMMU fault seen and its VA, for BO/IB correlation after the fact. */
++extern uint64_t adreno8_fault_address;
++extern uint64_t adreno8_fault_time;
+ void
+ adreno8_speed_state(uint32_t *mhz, uint32_t *changes);
+ bool
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_smmu.c b/xnu/files/bsd/dev/adreno8/adreno8_smmu.c
+index cfaec67..f9d1cbd 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_smmu.c
++++ b/xnu/files/bsd/dev/adreno8/adreno8_smmu.c
+@@ -20,6 +20,10 @@ struct adreno8_block adreno8_smmu = { "smmu", 0x03da0000, 0x40000 };
+ uint32_t adreno8_smmu_page, adreno8_smmu_pages;
+ static uint32_t adreno8_smmu_contexts, adreno8_smmu_matches;
+ 
++/* diag49: first GPU-space SMMU fault seen and its VA (zero until then). */
++uint64_t adreno8_fault_address;
++uint64_t adreno8_fault_time;
++
+ /* The layout of the register space from the ID registers: printed; only the context's room is required. */
+ 
+ static bool
+@@ -1142,12 +1146,24 @@ adreno8_space_faulted(struct adreno8_gpu_space *space)
+ 	}
+ 	uint64_t address = adreno8_rd(adreno8_smmu.base + cb + SMMU_CB_FAR_LO) |
+ 	    (uint64_t)adreno8_rd(adreno8_smmu.base + cb + SMMU_CB_FAR_HI) << 32;
++	uint32_t fsynr0 = adreno8_rd(adreno8_smmu.base + cb + SMMU_CB_FSYNR0);
++	uint32_t fsynr1 = adreno8_rd(adreno8_smmu.base + cb + SMMU_CB_FSYNR1);
++	uint32_t sctlr = adreno8_rd(adreno8_smmu.base + cb + SMMU_CB_SCTLR);
+ 	const uint64_t *pte = adreno8_space_entry(space, address);
++	uint64_t leaf = pte != NULL ? *pte : 0;
+ 	printf("adreno8: %u: fault context SCTLR %#x, leaf PTE %#llx, global FSR %#x\n", adreno8_step,
+-	    adreno8_rd(adreno8_smmu.base + cb + SMMU_CB_SCTLR), pte != NULL ? *pte : 0,
+-	    adreno8_rd(adreno8_smmu.base + SMMU_SGFSR));
+-	if (space == &adreno8_gpu_space)
++	    sctlr, leaf, adreno8_rd(adreno8_smmu.base + SMMU_SGFSR));
++	if (space == &adreno8_gpu_space) {
++		if (!adreno8_fault_address) {
++			adreno8_fault_address = address;
++			adreno8_fault_time = mach_absolute_time();
++		}
++		annibale_gpu_diag21("smmu_fault ctx=%u fsr=%#x far=%#llx fsynr0=%#x fsynr1=%#x sctlr=%#x leaf_pte=%#llx guard_pte=%#llx is_guard=%u is_external=%u",
++		    space->context, fsr, address, fsynr0, fsynr1, sctlr, leaf,
++		    adreno8_bo_guard_pte(), leaf == adreno8_bo_guard_pte() ? 1u : 0u,
++		    leaf == ADRENO8_PTE_EXTERNAL ? 1u : 0u);
+ 		adreno8_bo_describe_fault(address);
++	}
+ 	return true;
+ }
+ 
+@@ -1209,10 +1225,18 @@ bool
+ adreno8_smmu_tlb_invalidate_range(struct adreno8_gpu_space *space, uint64_t va, uint64_t size)
+ {
+ 	if (!space || !space->is_on || size == 0) return true;
+-	uint64_t start = va & ~SMMU_GRANULE_MASK;
+-	uint64_t end = (va + size + SMMU_GRANULE - 1) & ~SMMU_GRANULE_MASK;
++	/* diag50/K90 v0.3.9: SMMU_GRANULE_MASK is 32-bit, so ~SMMU_GRANULE_MASK must be widened
++	 * before the AND; otherwise TLBIVA for VAs >= 0x1_00000000 loses its upper 32 bits. */
++	uint64_t start = va & ~(uint64_t)SMMU_GRANULE_MASK;
++	uint64_t end = (va + size + SMMU_GRANULE - 1) & ~(uint64_t)SMMU_GRANULE_MASK;
++	static unsigned tlb_range_logs;
+ 	if (!adreno8_tlb_by_address || (end - start) / SMMU_GRANULE > 64)
+ 		return adreno8_space_sync(space);
++	if (tlb_range_logs < 3 && start >= (1ULL << 32)) {
++		tlb_range_logs++;
++		annibale_gpu_diag21("tlbiva range va=%#llx start=%#llx end=%#llx pages=%llu",
++		    va, start, end, (end - start) / SMMU_GRANULE);
++	}
+ 	uint32_t cb = (adreno8_smmu_pages + space->context) * adreno8_smmu_page;
+ 	for (uint64_t addr = start; addr < end; addr += SMMU_GRANULE) {
+ 		uint64_t tlbiva = (((uint64_t)space->context & 0xffULL) << 48) | ((addr >> 12) & 0xfffffffffULL);
+diff --git a/xnu/files/bsd/dev/annibale/annibale_gpu_dispatch.c b/xnu/files/bsd/dev/annibale/annibale_gpu_dispatch.c
+index dc12a3f..a257a46 100644
+--- a/xnu/files/bsd/dev/annibale/annibale_gpu_dispatch.c
++++ b/xnu/files/bsd/dev/annibale/annibale_gpu_dispatch.c
+@@ -366,6 +366,7 @@ annibale_gpu_report(const char *why)
+ 		annibale_gpu_diag21("GPU_REPORT why=%s last=%u retired=%u smmu_fault=%u",
+ 		    why, adreno8_context_last(), adreno8_context_retired(), adreno8_gpu_faulted());
+ 	}
++	adreno8_hfi_diag_snapshot("report");
+ 	adreno8_say("adreno8: AnnibaleGPU %s; last timestamp %u, retired %u; SMMU fault %u\n",
+ 	    why, adreno8_context_last(), adreno8_context_retired(), adreno8_gpu_faulted());
+ 	for (unsigned i = 0; i < 30 && adreno8_hfi_poll(); i++) {
+diff --git a/xnu/files/iokit/Kernel/AnnibaleGPUMemory.inc b/xnu/files/iokit/Kernel/AnnibaleGPUMemory.inc
+index 9c7fa90..6e67ede 100644
+--- a/xnu/files/iokit/Kernel/AnnibaleGPUMemory.inc
++++ b/xnu/files/iokit/Kernel/AnnibaleGPUMemory.inc
+@@ -122,8 +122,11 @@ AnnibaleGPUUserClient::freeBuffer(struct gpu_buffer * b, struct gpu_garbage * ga
+ 			return;
+ 		}
+ 		if (b->address == 0) {
+-			IOLog("[NAP-FREE] handle=%u iova=0 bytes=%llu action=release-unmapped\n",
+-			    (uint32_t)(b - fBuffers) + 1, b->size);
++			static uint32_t freeLogs;
++			if (freeLogs++ < 16) {
++				IOLog("[NAP-FREE] handle=%u iova=0 bytes=%llu action=release-unmapped\n",
++				    (uint32_t)(b - fBuffers) + 1, b->size);
++			}
+ 		}
+ 		gpuGarbageReleaseMemory(garbage, b->memory);
+ 		gpuGarbageDropSurface(garbage, b->surface);
+diff --git a/xnu/files/iokit/Kernel/AnnibaleGPUNative.inc b/xnu/files/iokit/Kernel/AnnibaleGPUNative.inc
+index 1e1547e..863812c 100644
+--- a/xnu/files/iokit/Kernel/AnnibaleGPUNative.inc
++++ b/xnu/files/iokit/Kernel/AnnibaleGPUNative.inc
+@@ -419,8 +419,10 @@ AnnibaleGPUUserClient::nativeAdrenoMethod(IOExternalMethodArguments * args)
+ 		b->seen = true;
+ 		rep.iova = address;
+ 		uint64_t mappedSize = b->size;
++		static uint32_t readonlyMapLogs;
+ 		IOLockUnlock(gGPULock);
+-		if (fNativeAllocs <= 8 || mappedSize >= (4u << 20) || readOnly) {
++		if (fNativeAllocs <= 8 || mappedSize >= (4u << 20) ||
++		    (readOnly && readonlyMapLogs++ < 8)) {
+ 			IOLog("AnnibaleGPU[native]: bo map handle %llu %llu bytes at %#llx ro=%u\n",
+ 			    req->handle, mappedSize, address, readOnly ? 1u : 0u);
+ 		}
+@@ -778,8 +780,11 @@ AnnibaleGPUUserClient::nativeAdrenoMethod(IOExternalMethodArguments * args)
+ 			memory->release();
+ 			return kIOReturnNoResources;
+ 		}
+-		IOLog("AnnibaleGPU[native]: bo import %llu bytes at %#llx -> handle %llu%s\n",
+-		    size, req->address, rep.handle, readOnly ? " (ro)" : "");
++		static uint32_t importLogs;
++		if (importLogs++ < 16 || size >= (4u << 20)) {
++			IOLog("AnnibaleGPU[native]: bo import %llu bytes at %#llx -> handle %llu%s\n",
++			    size, req->address, rep.handle, readOnly ? " (ro)" : "");
++		}
+ 		NAP_OUT_STRUCT(nap_bo_alloc_reply, rep);
+ 		return kIOReturnSuccess;
+ 	}
+diff --git a/xnu/files/iokit/Kernel/MiniIOMobileFramebuffer.cpp b/xnu/files/iokit/Kernel/MiniIOMobileFramebuffer.cpp
+index 1d71df8..3f42bf5 100644
+--- a/xnu/files/iokit/Kernel/MiniIOMobileFramebuffer.cpp
++++ b/xnu/files/iokit/Kernel/MiniIOMobileFramebuffer.cpp
+@@ -1133,3 +1133,105 @@ public:
+ #include "MiniFramebufferUserClient.inc"
+ 
+ #include "MiniFramebufferSysctls.inc"
++
++/*
++ * diag51: draw ASCII hex text (0-9 A-F, space, newline) straight into the framebuffer that the
++ * display controller is scanning out. Called from a watchdog thread on another CPU when the boot
++ * CPU stops answering IPIs and USB logging is gone; no IOKit locks, no console, no allocation.
++ */
++extern "C" void
++MiniFramebufferDiagText(const char *text)
++{
++	static const uint8_t font[16][7] = {
++		{ 0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E }, /* 0 */
++		{ 0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E }, /* 1 */
++		{ 0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F }, /* 2 */
++		{ 0x1F, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0E }, /* 3 */
++		{ 0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02 }, /* 4 */
++		{ 0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E }, /* 5 */
++		{ 0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E }, /* 6 */
++		{ 0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08 }, /* 7 */
++		{ 0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E }, /* 8 */
++		{ 0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C }, /* 9 */
++		{ 0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11 }, /* A */
++		{ 0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E }, /* B */
++		{ 0x0E, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0E }, /* C */
++		{ 0x1C, 0x12, 0x11, 0x11, 0x11, 0x12, 0x1C }, /* D */
++		{ 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F }, /* E */
++		{ 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10 }, /* F */
++	};
++	const unsigned scale = 5;
++	const unsigned cell_w = 6 * scale, cell_h = 8 * scale;
++	uint8_t *base;
++	unsigned lines = 0, cols = 0, max_cols = 0;
++	unsigned x0 = 16, y0 = 16;
++
++	if (vinfo.v_baseaddr == 0 || vinfo.v_width == 0 || vinfo.v_height == 0 ||
++	    vinfo.v_depth != 32 || vinfo.v_rowbytes < vinfo.v_width * 4) {
++		return;
++	}
++	base = flip.ready ? flip.va[flip.shown] : (uint8_t *)(uintptr_t)vinfo.v_baseaddr;
++	if (base == NULL) {
++		return;
++	}
++	for (const char *p = text; *p != '\0'; p++) {
++		if (*p == '\n') {
++			lines++;
++			if (cols > max_cols) max_cols = cols;
++			cols = 0;
++		} else if (*p != ' ') {
++			cols++;
++		}
++	}
++	if (cols > max_cols) max_cols = cols;
++	if (lines == 0) return;
++	lines++;
++	unsigned box_w = max_cols * cell_w + 16;
++	unsigned box_h = lines * cell_h + 16;
++	if (x0 + box_w > vinfo.v_width) box_w = vinfo.v_width - x0;
++	if (y0 + box_h > vinfo.v_height) box_h = vinfo.v_height - y0;
++
++	for (unsigned y = 0; y < box_h; y++) {
++		uint32_t *row = (uint32_t *)(uintptr_t)(base + (uintptr_t)(y0 + y) * vinfo.v_rowbytes);
++		for (unsigned x = 0; x < box_w; x++) {
++			row[x0 + x] = 0xFF000000u;
++		}
++	}
++	unsigned rowi = 0, coli = 0;
++	for (const char *p = text; *p != '\0' && rowi < lines; p++) {
++		unsigned gi;
++		if (*p == '\n') {
++			rowi++;
++			coli = 0;
++			continue;
++		}
++		if (*p >= '0' && *p <= '9') gi = (unsigned)(*p - '0');
++		else if (*p >= 'A' && *p <= 'F') gi = 10 + (unsigned)(*p - 'A');
++		else if (*p >= 'a' && *p <= 'f') gi = 10 + (unsigned)(*p - 'a');
++		else { coli++; continue; }
++		for (unsigned gy = 0; gy < 7; gy++) {
++			uint8_t bits = font[gi][gy];
++			for (unsigned gx = 0; gx < 5; gx++) {
++				if ((bits & (uint8_t)(1u << (4 - gx))) == 0) continue;
++				for (unsigned sy = 0; sy < scale; sy++) {
++					uint32_t *row = (uint32_t *)(uintptr_t)(base +
++					    (uintptr_t)(y0 + 8 + rowi * cell_h + (gy + 1) * scale + sy) * vinfo.v_rowbytes);
++					unsigned px = x0 + 8 + coli * cell_w + gx * scale;
++					for (unsigned sx = 0; sx < scale; sx++) {
++						row[px + sx] = 0xFFFFFFFFu;
++					}
++				}
++			}
++		}
++		coli++;
++	}
++	/* Make sure the writes reach DRAM where the display controller reads them. */
++	for (unsigned y = 0; y < box_h; y++) {
++		uintptr_t a = (uintptr_t)(base + (uintptr_t)(y0 + y) * vinfo.v_rowbytes + x0 * 4);
++		uintptr_t e = a + (uintptr_t)box_w * 4;
++		for (uintptr_t c = a & ~(uintptr_t)63; c < e; c += 64) {
++			__asm__ volatile("dc cvac, %0" :: "r"(c) : "memory");
++		}
++	}
++	__asm__ volatile("dsb ish" ::: "memory");
++}

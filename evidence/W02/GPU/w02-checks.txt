@@ -1,0 +1,14 @@
+=== W02 verify_schemas.py ===
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: All cross-language schema contract checks green
+EXIT=0
+
+=== W02 verify_mesa_pin.py ===
+PASS: all 11 Mesa XML headers bit-exact reproduced from pinned commit 85fda3b36405bcaea8bffc64aa4f2651dc90770d
+EXIT=0
+PASS: pm4_a825_hw live truth + A740/A830 leak rejection + GMEM tile budget
+[2026-12-29 10:52] pm4-a825 GOP timing + UBWC_SWIZZLE=6 constants added; test PASS

@@ -1,0 +1,285 @@
+build-macos.sh: usbcdc sources changed since libOnyxUsbCdc.a; rerun usbcdc/scripts/build_usbcdc_onyx.py if the module changed
+       GENASSYM /Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/osfmk/arm64/genassym.c
+             AS WKdmData.o
+             AS WKdmCompress_4k.o
+             AS WKdmCompress_16k.o
+             AS lz4_decode_arm64.o
+             AS WKdmDecompress_4k.o
+             AS WKdmDecompress_16k.o
+             AS bcopy.o
+             AS caches_asm.o
+             AS bzero.o
+             AS data.o
+             AS lz4_encode_arm64.o
+             AS locore.o
+             AS iofilter_asm.o
+             AS start.o
+             AS gxf_exceptions.o
+             AS pinst.o
+             AS machine_routines_asm.o
+             AS cswitch.o
+             AS strnlen.o
+             AS memcmp_zero.o
+             AS strncmp.o
+             AS platform_tests_asm.o
+             AS alternate_debugger_asm.o
+             AS sha256_compress_arm64.o
+     LDFILELIST osfmk
+             CC annibale_gpu_dispatch.o
+             CC adreno8_cx.o
+             CC adreno8_clock.o
+             CC adreno8.o
+             CC adreno8_rpmh.o
+             CC adreno8_hfi.o
+             CC adreno8_translation.o
+             CC adreno8_gmu.o
+             CC adreno8_smmu.o
+             CC adreno8_memory.o
+             CC adreno8_hwsched.o
+             CC adreno8_gpu.o
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clangwarning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+: clangwarning: : no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+warning: clangno such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+: warning: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+
+             CC adreno8_context.o
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:17:65: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+   17 | struct adreno8_block adreno8_gcc = { "gcc", 0x00100/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:18:67: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+   18 | struct adreno8_block adreno8_smmu = { "smmu", 0x03da0000, 0x40000 };
+      |                                                                   ^
+000, 0x80000 };
+      |                                                                 ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:53:46: warning: cast from 'const uint8_t *' (aka 'const unsigned char *') to 'const struct adreno8_cmd_db_entry *' increases required alignment from 1 to 4 [-Wcast-align]
+   53 |                 const struct adreno8_cmd_db_entry *entry = (const struct adreno8_cmd_db_entry *)(db->data + slave->header_offset);
+      |                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_rpmh.c:32:78: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+   32 | static struct adreno8_block arc_rsc = { "apps-rsc-drv2", 0x16520000, 0x10000 };
+      |                                                                              ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:109:77: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+  109 | static struct adreno8_block adreno8_qfprom = { "qfprom", 0x221c8000, 0x1000 };
+      |                                                                             ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:320:75: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+  320 |         static struct adreno8_block rsc = { "apps-rsc-drv2", 0x17a20000, 0x10000 };
+      |                                                                                  ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_translation.c:50:27: warning: implicit conversion loses integer precision: 'uint64_t' (aka 'unsigned long long') to 'uint32_t' (aka 'unsigned int') [-Wshorten-64-to-32]
+   50 |                 uint32_t address = iova + at;
+      |                          ~~~~~~~   ~~~~~^~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:424:69: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+  424 | struct adreno8_block adreno8_gpucc = { "gpucc", 0x03d90000, 0x10000 };
+      |                                                                     ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:252:67: warning: missing field 'tables' initializer [-Wmissing-field-initializers]
+  252 | struct adreno8_gpu_space adreno8_gmu_space = { "gmu", GMU_CONTEXT };
+      |                                                                   ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:253:57: warning: missing field 'tables' initializer [-Wmissing-field-initializers]
+  253 | struct adreno8_gpu_space adreno8_gpu_space = { "gpu", 0 };
+      |                                                         ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:254:76: warning: missing field 'tables' initializer [-Wmissing-field-initializers]
+  254 | struct adreno8_gpu_space adreno8_secure_space = { "secure", SECURE_CONTEXT };
+      |                                                                            ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/annibale/annibale_gpu_dispatch.c:56:1: warning: no previous prototype for function 'annibale_gpu_accepting' [-Wmissing-prototypes]
+   56 | annibale_gpu_accepting(void)
+      | ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/annibale/annibale_gpu_dispatch.c:55:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   55 | bool
+      | ^
+      | static 
+/Users/ht/Desktop/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/17/include/stdbool.h:24:14: note: expanded from macro 'bool'
+   24 | #define bool _Bool
+      |              ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:363:27: warning: declaration shadows a variable in the global scope [-Wshadow]
+  363 |         uint64_t span, cleaning, total;
+      |                                  ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/annibale/annibale_gpu_dispatch.c/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/sys/vmmeter.h:139:25:/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_gmu.c/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:553:16::15 warning: declaration shadows a variable in the global scope [-Wshadow]
+  553 |         ui:65: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+   15 | struct note: previous declaration is here
+  139 | extern struct    vmtotal total;
+      |                         ^
+adreno8_block adreno8_gmu = { "gmu", 0x:101:1: warning: no previous prototype for function 'annibale_gpu_address_at' [-Wmissing-prototypes]
+  101 | annibale_gpu_address_at(uint64_t want, uint64_t size, uint32_t *refusa03d37000, 0x68000 }l)
+      | ^
+;
+      |                                                                 ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/annibale/annibale_gpu_dispatch.c:100:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  100 | uint64_t
+      | ^
+      | static 
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8.c:124:32: warning: format string is not a string literal [-Wformat-nonliteral]
+  124 |         vsnprintf(line, sizeof(line), format, list);
+      |                                       ^~~~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_gmu.c:18:65: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+   18 | struct adreno8_block adreno8_gpu = { "gpu", 0x03d00000, 0x40000 };
+      |                                                                 ^
+nt32_t cxo, adreno8_gmu;
+      |                       ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:588:33: warning: implicit conversion loses integer precision: 'uint64_t' (aka 'unsigned long long') to 'uint32_t' (aka 'unsigned int') [-Wshorten-64-to-32]
+  588 |                 uint32_t address = b->address + at;
+      |                          ~~~~~~~   ~~~~~~~~~~~^~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:597:44: warning: implicit conversion loses integer precision: 'uint64_t' (aka 'unsigned long long') to 'uint32_t' (aka 'unsigned int') [-Wshorten-64-to-32]
+  597 |                 if (!adreno8_space_map(space, b->address + at, kvtophys(b->memory + at))) {
+      |                      ~~~~~~~~~~~~~~~~~        ~~~~~~~~~~~^~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/annibale/annibale_gpu_dispatch.c:328:11: warning: declaration shadows a variable in the global scope [-Wshadow]
+  328 |         uint64_t total = annibale_platform_is_anni/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_private.h:283:29: note: previous declaration is here
+  283 | extern struct adrenbale() ?
+      |                  ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/sys/vmmeter.h:139:25: note: previous declaration is here
+  139 | extern struct   vmtotal total;
+      |                         ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:872:1: warning: no previous prototype for function 'adreno8_secure_preflight' [-Wmissing-prototypes]
+  872 | adreno8_secure_preflight(ovoid)
+      | ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/annibale/annibale_gpu_dispatch.c:334:1: warning: no previous prototype for function 'annibale_gpu_speed_idle' [-Wmissing-prototypes]
+  334 | annibale_gpu_speed_idle(void)
+      | ^
+8_b/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_smmu.c:871:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  871 | bool
+      | ^
+      | static 
+/Users/ht/Desktop/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/17/include/stdbool.h:24:14: note: expanded from macro 'bool'
+   24 | #define bool _Bool
+      |              ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/annibale/annibale_gpu_dispatch.c:333:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  333 | void
+      | ^
+      | static 
+lock adreno8_gmu;
+      |                             ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8.c:207:32: warning: format string is not a string literal [-Wformat-nonliteral]
+  207 |         vsnprintf(line, sizeof(line), format, list);
+      |                                       ^~~~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:630:72: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+  630 | struct adreno8_block adreno8_cx_misc = { "cx_misc", 0x03d9e000, 0x2000 };
+      |                                                                        ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:632:67: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+  632 | struct adreno8_block adreno8_rscc = { "rscc", 0x03d50000, 0x10000 };
+      |                                                                   ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_cx.c:634:73: warning: missing field 'base' initializer [-Wmissing-field-initializers]
+  634 | static struct adreno8_block adreno8_gbif = { "gbif", 0x03d0f000, 0x1000 };
+      |                                                                         ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_hfi.c:607:30: warning: implicit conversion loses integer precision: 'vm_offset_t' (aka 'unsigned long') to 'uint32_t' (aka 'unsigned int') [-Wshorten-64-to-32]
+  606 |                 adreno8_hfi_why("poll_views", adreno8_gmu.base, adreno8_hfi_view_table,
+      |                 ~~~~~~~~~~~~~~~
+  607 |                     adreno8_hfi_view_resp, adreno8_hfi_view_debug);
+      |                                            ^~~~~~~~~~~~~~~~~~~~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_hfi.c:607:7: warning: implicit conversion loses integer precision: 'vm_offset_t' (aka 'unsigned long') to 'uint32_t' (aka 'unsigned int') [-Wshorten-64-to-32]
+  606 |                 adreno8_hfi_why("poll_views", adreno8_gmu.base, adreno8_hfi_view_table,
+      |                 ~~~~~~~~~~~~~~~
+  607 |                     adreno8_hfi_view_resp, adreno8_hfi_view_debug);
+      |                     ^~~~~~~~~~~~~~~~~~~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_hfi.c:606:51: warning: implicit conversion loses integer precision: 'vm_offset_t' (aka 'unsigned long') to 'uint32_t' (aka 'unsigned int') [-Wshorten-64-to-32]
+  606 |                 adreno8_hfi_why("poll_views", adreno8_gmu.base, adreno8_hfi_view_table,
+      |                 ~~~~~~~~~~~~~~~                                 ^~~~~~~~~~~~~~~~~~~~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_hfi.c:606:45: warning: implicit conversion loses integer precision: 'vm_offset_t' (aka 'unsigned long') to 'uint32_t' (aka 'unsigned int') [-Wshorten-64-to-32]
+  606 |                 adreno8_hfi_why("poll_views", adreno8_gmu.base, adreno8_hfi_view_table,
+      |                 ~~~~~~~~~~~~~~~               ~~~~~~~~~~~~^~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_hfi.c:715:12: warning: declaration shadows a variable in the global scope [-Wshadow]
+  715 |                 uint32_t version = adreno8_get(&adreno8_gmu, "DTCM HFI version", GMU_DTCM_VERSIONS + 16);
+      |                          ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/sys/systm.h:120:13: note: previous declaration is here
+  120 | extern char version[__null_terminated]; /* system version */
+      |             ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8.c:372:1: warning: no previous prototype for function 'adreno8_init' [-Wmissing-prototypes]
+  372 | adreno8_init(void)
+      | ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_hfi.c:776:12: warning: cast from 'const uint8_t *' (aka 'const unsigned char *') to 'const struct adreno8_bcm_db *' increases required alignment from 1 to 4 [-Wcast-align]
+  776 |                 aux[i] = (const struct adreno8_bcm_db *)data;   /* little endian both sides */
+      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8.c:371:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  371 | void
+      | ^
+      | static 
+1 warning generated.
+             CC adreno8_bo.o
+4 warnings generated.
+             CC adreno8_zap.o
+             CC adreno8_secure.o
+3 warnings generated.
+1 warning generated.
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+9 warnings generated.
+2 warnings generated.
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_bo.c:260:11: warning: declaration shadows a variable in the global scope [-Wshadow]
+  260 |         unsigned total;
+      |                  ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/sys/vmmeter.h:139:25: note: previous declaration is here
+  139 | extern struct   vmtotal total;
+      |                         ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_zap.c:20:24: warning: implicit conversion loses integer precision: 'int' to 'uint16_t' (aka 'unsigned short') [-Wimplicit-int-conversion]
+   20 |         return (uint16_t)p[0] | (uint16_t)p[1] << 8;
+      |         ~~~~~~ ~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/dev/adreno8/adreno8_zap.c:24:21: warning: declaration shadows a variable in the global scope [-Wshadow]
+   24 | zap_contains(size_t total, uint32_t offset, uint32_t length)
+      |                     ^
+/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/bsd/sys/vmmeter.h:139:25: note: previous declaration is here
+  139 | extern struct   vmtotal total;
+      |                         ^
+8 warnings generated.
+2 warnings generated.
+6 warnings generated.
+1 warning generated.
+     LDFILELIST bsd
+             LD mach.development.bcm2837.unstripped.noctf
+ld: warning: search path '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/lib/kernel/platform' not found
+ld: warning: -segment_order should list all segments, __PRELINK_TEXT is missing
+ld: warning: -segment_order should list all segments, __PRELINK_INFO is missing
+ld: warning: -segment_order should list all segments, __PLK_TEXT_EXEC is missing
+ld: warning: -segment_order should list all segments, __PRELINK_DATA is missing
+ld: warning: -segment_order should list all segments, __PLK_DATA_CONST is missing
+ld: warning: -segment_order should list all segments, __PLK_LLVM_COV is missing
+ld: warning: -segment_order should list all segments, __PLK_LINKEDIT is missing
+ld: warning: -segment_order should list all segments, __LINKINFO is missing
+ld: warning: -segment_order of __LINKEDIT is ignored, the segment must be ordered last
+ld: warning: -sectalign reduces alignment of __DATA,__bss from 16384 to 4096
+          STRIP mach.development.bcm2837
+        LIBTOOL mach.development.bcm2837.a
+built kernel at /Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/BUILD/obj/DEVELOPMENT_ARM64_BCM2837//mach.development.bcm2837
+         SYMSET MACFramework (arm64)
+         SYMSET BSDKernel (arm64)
+         SYMSET Unsupported (arm64)
+         SYMSET Libkern (arm64)
+         SYMSET Private (arm64)
+         SYMSET IOKit (arm64)
+         SYMSET Mach (arm64)
+         SYMSET Kasan (arm64, development )
+         SYMSET Kcov (arm64, development )

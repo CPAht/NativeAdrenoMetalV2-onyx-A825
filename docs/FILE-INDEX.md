@@ -1,0 +1,860 @@
+# 全量文件索引（逐项可查来源）
+
+> 本索引由目录实扫生成，覆盖本仓库每一个文件。所有文件均来自本机以下原始位置，未删改原始证据：
+
+| 本仓目录 | 本机原始来源 | 说明 |
+|---|---|---|
+| `source/nativemetal-825/` | `/Users/ht/WorkBuddy/nativemetal-825` | A825 原生 Metal fork 全源码（含未提交 S5 发射器、面板真值），排除 `.git`/`target`/`linux-busybox` |
+| `source/kernel-gpu/` | `/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu/files/` | 当前内核 GPU 源码快照（含 diag46–56 未提交修复） |
+| `source/tools/` | `/Users/ht/WorkBuddy/onyx-ios26/tools/` | 构建/抓包/判据/重打包/控制脚本 |
+| `source/legacy-adrenometal-plugin/` | `/Users/ht/WorkBuddy/ios-onyx-build/ext/m2v/AdrenoMetal` | **已弃用 m2v/Turnip 插件**，仅作对照，不是 NativeAdrenoMetalV2 |
+| `patches/` | 内核树 + `onyx-ios26/patches/kernel/` | `0036` GPU 修复补丁 + `9901` diag46–56 未提交内核差异 |
+| `evidence/W0`,`W1`,`W02`,`W03` | `/Users/ht/Desktop/适配ios26/evidence/` | 全部 GPU 取证文本、日志、脚本、补丁、DT 文本 |
+| `evidence/onyx-ios26-docs/` | `/Users/ht/WorkBuddy/onyx-ios26/docs/` | 全量进展/分析/计划/外脑文档 |
+| `evidence/binary-manifest.sha256` | 同上原始树 | **408 个未上传厂商二进制/大日志**的路径、大小与 SHA-256（合规与体积原因） |
+| `docs/source-reports/` | `/Users/ht/Desktop/适配ios26/*.md` | 9 份桌面原始总报告全文 |
+
+## `.` (1 个文件)
+
+- `README.md` — 6,065 B
+
+## `docs` (6 个文件)
+
+- `AI-PROMPTS.md` — 7,460 B
+- `BENCHMARKS.md` — 6,468 B
+- `FILE-INDEX.md` — 29,967 B
+- `GAP-ANALYSIS.md` — 11,462 B
+- `STATUS.md` — 14,901 B
+- `TRUTH.md` — 6,639 B
+
+## `docs/source-reports` (9 个文件)
+
+- `K90-v0.3.9-iOS26适配与编译全景.md` — 13,733 B
+- `K90-v0.3.9-全代码逆向分析报告.md` — 25,665 B
+- `Turbo4Pro-CPU与DTB现场裁决报告.md` — 6,824 B
+- `Turbo4Pro-NativeMetal-GPU驱动适配分析.md` — 19,995 B
+- `Turbo4Pro-NativeMetal-移植工程攻略与进展.md` — 48,281 B
+- `Turbo4Pro-三遍验收报告.md` — 15,212 B
+- `Turbo4Pro-全硬件与短焦指纹优化方案.md` — 28,373 B
+- `Turbo4Pro-混合路线逐项映射与AI提示词.md` — 48,926 B
+- `Turbo4Pro-硬件对照表与证据路径清单.md` — 21,355 B
+
+## `evidence` (1 个文件)
+
+- `binary-manifest.sha256` — 73,471 B
+
+## `evidence/W0/GPU` (1 个文件)
+
+- `m0-baseline.txt` — 8,456 B
+
+## `evidence/W02/GPU` (7 个文件)
+
+- `S0-S7-STATUS.md` — 8,003 B
+- `S1-gmem-probe.md` — 5,029 B
+- `S7-panel-gop-truth.md` — 3,694 B
+- `android-probe-20261229.txt` — 8,246 B
+- `diag45-build.log` — 3,378 B
+- `w02-cargo-test.txt` — 1,316 B
+- `w02-checks.txt` — 512 B
+
+## `evidence/W03/GPU` (37 个文件)
+
+- `API-2026-12-29-p3-diag45b-hfi-failure.md` — 14,530 B
+- `API-2026-12-29-p3-diag46-android-gen860-hfi.md` — 16,518 B
+- `API-2026-12-29-p3-diag47-gemini.md` — 9,352 B
+- `API-2026-12-29-p3-diag48-fault-gemini.txt` — 6,383 B
+- `API-2026-12-29-p3-diag48-live-gemini-p2.md` — 6,850 B
+- `API-2026-12-29-p3-diag48-live-gemini.md` — 5,064 B
+- `API-2026-12-29-p3-diag48-review-gemini.md` — 3,960 B
+- `API-2026-12-29-p3-diag49-fault-gemini.txt` — 12,681 B
+- `P3-diag45b-rootcause-and-diag46.md` — 8,010 B
+- `P3-diag47-live-no-repro-and-diag48.md` — 10,748 B
+- `P3-diag47-readonly-snapshot.md` — 5,266 B
+- `P3-diag48-live-20261229.md` — 7,858 B
+- `P3-diag48-smmu-fault-20261229.md` — 4,072 B
+- `P3-diag49-build-20261229.md` — 4,128 B
+- `P3-diag49-smmu-permission-fault-20261229.md` — 3,403 B
+- `P3-diag50-tlbiva-fix-20261229.md` — 4,985 B
+- `P3-diag56-ib-unaligned-fix-20261229.md` — 4,180 B
+- `S5-pm4-a825-emitter.md` — 5,016 B
+- `S5-w03-tests.log` — 1,791 B
+- `android-fw-msm_kgsl-gen860-truth-20261229.md` — 15,618 B
+- `android-gpu-live-20261229.txt` — 5,433 B
+- `cmdline-diag48-tlbiva0.txt` — 682 B
+- `cmdline-diag48.txt` — 665 B
+- `diag46-build.log` — 6,500 B
+- `diag47-build.log` — 6,489 B
+- `diag48-build.log` — 31,472 B
+- `diag48-patch.py` — 8,192 B
+- `diag49-20261229.log` — 1,269,140 B
+- `diag49-build-20261229.log` — 143,914 B
+- `diag49-capture-20261229.out` — 413 B
+- `diag49-fault-evidence-extract-20261229.txt` — 2,906 B
+- `diag50-20261229.log` — 697,941 B
+- `diag50-build-20261229.log` — 120,661 B
+- `diag50-capture-20261229.out` — 411 B
+- `diag50-key-evidence-extract-20261229.txt` — 1,966 B
+- `prompt-2026-12-29-p3-diag48-fault.txt` — 6,080 B
+- `prompt-2026-12-29-p3-diag49-fault.txt` — 3,676 B
+
+## `evidence/W03/GPU/fw-extract/dtbo` (2 个文件)
+
+- `dtbo.dts` — 787,562 B
+- `dtbo_0_id0_rev0.dtb` — 440,477 B
+
+## `evidence/W03/GPU/fw-extract/vendor_boot` (2 个文件)
+
+- `bootconfig.txt` — 204 B
+- `vendor_boot.dts` — 643,428 B
+
+## `evidence/W1/GPU` (13 个文件)
+
+- `.DS_Store` — 6,148 B
+- `P-GAP-825-寄存器真值报告.md` — 6,095 B
+- `dmesg.txt` — 2,116,810 B
+- `firmware-list.txt` — 319 B
+- `firmware-sha256.txt` — 395 B
+- `freedreno_devices.py` — 65,320 B
+- `getprop.txt` — 138,752 B
+- `kgsl-properties.txt` — 3,841 B
+- `kgsl_probe.S` — 1,731 B
+- `kgsl_probe_result.bin` — 6,048 B
+- `m1-adreno825-kernel.patch` — 6,000 B
+- `m2-m6-build-validation.txt` — 3,726 B
+- `msm_kgsl.h.dl` — 72,645 B
+
+## `evidence/W1/GPU/debugfs` (2 个文件)
+
+- `events.txt` — 1,072 B
+- `globals.txt` — 1,487 B
+
+## `evidence/W1/GPU/sysfs` (2 个文件)
+
+- `all-sysfs.txt` — 3,555 B
+- `list.txt` — 4,033 B
+
+## `evidence/W1/GPU/vendor-libs` (4 个文件)
+
+- `libEGL_adreno.so` — 83,960 B
+- `libadreno_utils.so` — 134,224 B
+- `libar-gsl.so` — 284,472 B
+- `libgsl.so` — 2,284,152 B
+
+## `evidence/onyx-ios26-docs` (3 个文件)
+
+- `README.md` — 9,252 B
+- `development.md` — 4,366 B
+- `user-guide.md` — 4,816 B
+
+## `evidence/onyx-ios26-docs/analysis` (29 个文件)
+
+- `2026-12-20-reference-project-mechanism.md` — 17,642 B
+- `2026-12-21-abc-three-routes.md` — 6,561 B
+- `2026-12-21-adaptation-plan.md` — 9,095 B
+- `2026-12-21-display-chain.md` — 12,697 B
+- `2026-12-21-dual-kernel-decision.md` — 11,193 B
+- `2026-12-21-gpu-first-frame-stop.md` — 9,263 B
+- `2026-12-21-gpu-step1-wild-address.md` — 9,508 B
+- `2026-12-21-hardware-audit.md` — 14,636 B
+- `2026-12-21-source-pixel-compositing.md` — 10,566 B
+- `2026-12-28-16k-page-bo-map.md` — 6,046 B
+- `2026-12-28-a8xx-descriptor-layout.md` — 3,562 B
+- `2026-12-28-b3-audio-sia-aw882-truth.md` — 2,840 B
+- `2026-12-28-b4-sensors-onyx-plan.md` — 4,199 B
+- `2026-12-28-b4-sensors-onyx-truth.md` — 13,015 B
+- `2026-12-28-b5-gf-auth-payload-template.md` — 11,229 B
+- `2026-12-28-b5-gf-template-binary-layout.md` — 8,495 B
+- `2026-12-28-b5-gfonyx-keystore-signing.md` — 9,478 B
+- `2026-12-28-b5-gfonyx-ta-protocol.md` — 11,861 B
+- `2026-12-28-b5-ios-uid122-apploader-chain.md` — 7,465 B
+- `2026-12-28-b5-qtee-apploader-spi-truth.md` — 11,193 B
+- `2026-12-28-b6-wcn7750-truth-gaps.md` — 7,220 B
+- `2026-12-28-b8-camera-register-truth.md` — 10,451 B
+- `2026-12-28-b8-camera-sensormodule-truth.md` — 2,911 B
+- `2026-12-28-k90-v039-codebase-review.md` — 11,227 B
+- `2026-12-28-live-android-capture-truth.md` — 8,433 B
+- `2026-12-28-lrz-base.md` — 1,910 B
+- `2026-12-29-aw8697-i2c-step-diagnosis-and-screen.md` — 9,385 B
+- `2026-12-29-gpu-unmap-range-rootcause.md` — 6,495 B
+- `2026-12-30-onyx-goodix-fod-forensics.md` — 5,853 B
+
+## `evidence/onyx-ios26-docs/backlog` (1 个文件)
+
+- `README.md` — 4,100 B
+
+## `evidence/onyx-ios26-docs/contracts` (2 个文件)
+
+- `README.md` — 1,805 B
+- `numbers.toml` — 1,105 B
+
+## `evidence/onyx-ios26-docs/external-api` (43 个文件)
+
+- `2026-12-29-api-b3-b2-analysis.md` — 5,317 B
+- `2026-12-29-api-diag37-zero-bytes-confounding.md` — 14,087 B
+- `2026-12-29-api-gpu-rootcause-plan.md` — 7,675 B
+- `2026-12-29-api-merged-arm-zero-bytes.md` — 15,279 B
+- `2026-12-29-api-p3-diag45b-hfi-failure.md` — 14,530 B
+- `2026-12-29-api-p3-diag46-android-gen860-hfi.md` — 16,518 B
+- `2026-12-29-api-p3-diag47-gemini.md` — 9,352 B
+- `2026-12-29-api-p3-diag48-review-gemini.md` — 3,960 B
+- `2026-12-29-api-p3-whitecard.md` — 13,418 B
+- `2026-12-29-api-sensors-onyx-reset-and-modem-gate.md` — 16,339 B
+- `2026-12-29-b3-b2-evidence-packet.txt` — 9,745 B
+- `2026-12-29-diag36-cmdline.txt` — 715 B
+- `2026-12-29-diag36a-cmdline.txt` — 681 B
+- `2026-12-29-diag36b-cmdline.txt` — 692 B
+- `2026-12-29-diag36c-cmdline.txt` — 674 B
+- `2026-12-29-diag36d-cmdline.txt` — 681 B
+- `2026-12-29-diag36e-cmdline.txt` — 595 B
+- `2026-12-29-diag36g-cmdline.txt` — 674 B
+- `2026-12-29-diag37e-cmdline.txt` — 665 B
+- `2026-12-29-diag37f-cmdline.txt` — 681 B
+- `2026-12-29-diag37g-cmdline.txt` — 680 B
+- `2026-12-29-diag37h-cmdline.txt` — 646 B
+- `2026-12-29-diag37i-cmdline.txt` — 665 B
+- `2026-12-29-diag37j-cmdline.txt` — 653 B
+- `2026-12-29-diag37k-cmdline.txt` — 664 B
+- `2026-12-29-diag37l-cmdline.txt` — 646 B
+- `2026-12-29-diag37m-cmdline.txt` — 687 B
+- `2026-12-29-diag38a-cmdline.txt` — 710 B
+- `2026-12-29-diag38b-cmdline.txt` — 707 B
+- `2026-12-29-diag38c-cmdline.txt` — 673 B
+- `2026-12-29-diag39a-cmdline.txt` — 710 B
+- `2026-12-29-diag39b-cmdline.txt` — 707 B
+- `2026-12-29-diag39c-cmdline.txt` — 673 B
+- `2026-12-29-diag39d-cmdline.txt` — 688 B
+- `2026-12-29-diag40a-cmdline.txt` — 710 B
+- `2026-12-29-diag41a-cmdline.txt` — 710 B
+- `2026-12-29-diag42a-cmdline.txt` — 710 B
+- `2026-12-29-diag43a-cmdline.txt` — 700 B
+- `2026-12-29-diag44a-cmdline.txt` — 700 B
+- `2026-12-29-diag44b-cmdline.txt` — 700 B
+- `2026-12-29-diag44c-cmdline.txt` — 700 B
+- `2026-12-29-github-gpu-research.md` — 7,968 B
+- `2026-12-29-gpu-evidence-packet.txt` — 24,270 B
+
+## `evidence/onyx-ios26-docs/plan` (12 个文件)
+
+- `2026-12-28-b5-ios-uid122-implementation-plan.md` — 18,370 B
+- `2026-12-28-k90-route-peripheral-plan.md` — 12,852 B
+- `2026-12-28-roadmap.md` — 3,040 B
+- `2026-12-29-unixnu-adaptation-ai-prompts.md` — 8,566 B
+- `2026-12-29-unixnu-native-metal-adaptation-plan.md` — 23,756 B
+- `2026-12-30-onyx-fingerprint-keymint-plan.md` — 4,621 B
+- `architecture.md` — 7,824 B
+- `bringup-playbook.md` — 16,852 B
+- `debugging-and-collaboration.md` — 3,462 B
+- `device-test-playbook.md` — 2,753 B
+- `dual-boot-setup.md` — 3,161 B
+- `uboot-boot-shell.md` — 22,959 B
+
+## `evidence/onyx-ios26-docs/progress` (28 个文件)
+
+- `2026-12-21-ram-only-bringup.md` — 2,147 B
+- `2026-12-21-signature-bypass.md` — 7,315 B
+- `2026-12-21-status-snapshot.md` — 4,465 B
+- `2026-12-24-partition-and-userland.md` — 2,387 B
+- `2026-12-28-b1-b9-offline-audit.md` — 6,028 B
+- `2026-12-28-b2-backlight-onyx-range.md` — 2,789 B
+- `2026-12-28-b2-torch-onyx-truth.md` — 3,477 B
+- `2026-12-28-b3-aw8697-driver.md` — 4,087 B
+- `2026-12-28-b3-aw8697-ios-actuator-contract.md` — 2,826 B
+- `2026-12-28-b4-sensors-onyx-driver.md` — 7,025 B
+- `2026-12-28-b5-fingerprint-onyx-abi.md` — 15,482 B
+- `2026-12-28-b6-bt-firmware-correction.md` — 3,243 B
+- `2026-12-28-b7-modem-onyx-pas.md` — 3,984 B
+- `2026-12-28-diag14-16-springboard-draw.md` — 2,470 B
+- `2026-12-28-diag17-16k-page-fix.md` — 4,065 B
+- `2026-12-28-diag17-ondevice-verification.md` — 4,538 B
+- `2026-12-28-diag18-gpu-stop-rootcause.md` — 3,579 B
+- `2026-12-28-diag19-diag20-metal-unblocked.md` — 6,729 B
+- `2026-12-28-diag20b-diag21-fault-chain.md` — 8,317 B
+- `2026-12-28-diag23-usb-control-shell.md` — 5,564 B
+- `2026-12-28-diag23a-smmu-pf-diag24.md` — 6,344 B
+- `2026-12-28-diag24-smmu-pf-bo-attribution-diag25.md` — 12,099 B
+- `2026-12-29-b3-step-diagnosis-and-diag26-rerun.md` — 6,196 B
+- `2026-12-29-github-merge-and-desktop-bundle.md` — 3,289 B
+- `2026-12-29-gpu-ab-and-b2-b3-ondevice.md` — 5,856 B
+- `2026-12-29-gpu-fix-api-github-merged-test.md` — 10,190 B
+- `2026-12-29-unmap-range-and-b3-probe.md` — 5,451 B
+- `2026-12-30-persistent-dualboot-v7-and-peripheral-status.md` — 9,171 B
+
+## `patches` (2 个文件)
+
+- `0036-onyx-stop-zero-address-reap-unmap-from-killing-BO-st.patch` — 4,029 B
+- `9901-onyx-gpu-diag46-56-uncommitted.patch` — 49,722 B
+
+## `source` (1 个文件)
+
+- `NOTICE.md` — 1,367 B
+
+## `source/kernel-gpu/bsd/dev/adreno8` (27 个文件)
+
+- `adreno8.c` — 24,441 B
+- `adreno8_bo.c` — 41,497 B
+- `adreno8_bo_private.h` — 4,152 B
+- `adreno8_clock.c` — 12,467 B
+- `adreno8_clock_private.h` — 754 B
+- `adreno8_context.c` — 31,902 B
+- `adreno8_context_private.h` — 2,704 B
+- `adreno8_cx.c` — 32,694 B
+- `adreno8_gmu.c` — 32,007 B
+- `adreno8_gpu.c` — 44,870 B
+- `adreno8_gpu_private.h` — 23,593 B
+- `adreno8_hfi.c` — 53,168 B
+- `adreno8_hwsched.c` — 7,425 B
+- `adreno8_hwsched_private.h` — 2,692 B
+- `adreno8_memory.c` — 20,641 B
+- `adreno8_memory_private.h` — 2,869 B
+- `adreno8_private.h` — 21,835 B
+- `adreno8_rpmh.c` — 13,943 B
+- `adreno8_rpmh_private.h` — 1,041 B
+- `adreno8_secure.c` — 18,558 B
+- `adreno8_secure_private.h` — 2,275 B
+- `adreno8_smmu.c` — 51,909 B
+- `adreno8_smmu_private.h` — 3,071 B
+- `adreno8_translation.c` — 11,609 B
+- `adreno8_wire_private.h` — 4,554 B
+- `adreno8_zap.c` — 5,976 B
+- `adreno8_zap_private.h` — 733 B
+
+## `source/kernel-gpu/bsd/dev/annibale` (1 个文件)
+
+- `annibale_gpu_dispatch.c` — 13,374 B
+
+## `source/kernel-gpu/iokit/Kernel` (3 个文件)
+
+- `AnnibaleGPUMemory.inc` — 38,904 B
+- `AnnibaleGPUNative.inc` — 24,560 B
+- `MiniIOMobileFramebuffer.cpp` — 53,315 B
+
+## `source/legacy-adrenometal-plugin` (45 个文件)
+
+- `AGENTS.md` — 2,144 B
+- `CacheExport.h` — 17,362 B
+- `ExceptionDiag.h` — 2,295 B
+- `GpuScanoutClient.h` — 7,956 B
+- `GpuScanoutPresenter.h` — 12,636 B
+- `HostMetalCommandServer.h` — 223 B
+- `HostMetalCommandServer.mm` — 59,947 B
+- `IOGPUMetalDeviceShim.h` — 13,746 B
+- `LICENSE` — 1,081 B
+- `NativeAdrenoMetalPlugin.mm` — 63,747 B
+- `NativeAdrenoProbeDaemon.cpp` — 1,436 B
+- `NativeAdrenoUserTest.h` — 35,158 B
+- `NativeBridgeMetalFrontend.h` — 4,774 B
+- `NativeBridgeMetalFrontend.mm` — 593,910 B
+- `NativeGpuLatency.h` — 1,885 B
+- `NativeGpuTrace.h` — 1,808 B
+- `NativeIOGPUProviderProbe.cpp` — 3,793 B
+- `NativeMetalBridgePhase.h` — 10,579 B
+- `NativeOfflineAccelerator.cpp` — 753 B
+- `NativeOfflineGPU.cpp` — 21,143 B
+- `NativeOsLogExport.mm` — 5,044 B
+- `NativeRenderServer.h` — 751 B
+- `NativeTurnipSmoke.h` — 35,369 B
+- `NativeTurnipSwapTest.h` — 23,676 B
+- `OfflineMetalCommandWire.h` — 546 B
+- `OfflineMetalDepthStencilWire.h` — 1,191 B
+- `OfflineMetalEventWire.h` — 516 B
+- `OfflineMetalFenceWire.h` — 663 B
+- `OfflineMetalFrontend.mm` — 75,688 B
+- `OfflineMetalFunctionWire.h` — 1,362 B
+- `OfflineMetalPlugin.mm` — 1,987 B
+- `OfflineMetalQueueWire.h` — 420 B
+- `OfflineMetalSessionWire.h` — 461 B
+- `OfflineMetalSharedEventWire.h` — 893 B
+- `OfflineMetalTextureWire.h` — 551 B
+- `OfflineMetalVertexWire.h` — 1,848 B
+- `OfflineMetalWire.h` — 2,781 B
+- `OriginalAcceleratorABI.h` — 1,022 B
+- `OriginalGPUProviderABI.h` — 2,698 B
+- `PrimeShaders.h` — 32,314 B
+- `QueuePriority.h` — 878 B
+- `README.md` — 4,673 B
+- `RenderWorkerScheduling.h` — 1,540 B
+- `SharedShaderCache.h` — 4,612 B
+- `ios16-compat-bfb49d4.h` — 722 B
+
+## `source/legacy-adrenometal-plugin/ShaderCache` (5 个文件)
+
+- `ShaderCacheActivity.h` — 1,582 B
+- `ShaderCacheApp.mm` — 8,610 B
+- `ShaderCacheRegister.mm` — 2,358 B
+- `ShaderCacheState.h` — 2,302 B
+- `ShaderCacheWorker.mm` — 5,091 B
+
+## `source/legacy-adrenometal-plugin/bridge` (64 个文件)
+
+- `FrontendChecks.h` — 29,844 B
+- `NativeMetalArchive.rs` — 35,264 B
+- `NativeMetalBridge.h` — 1,145 B
+- `NativeMetalBridge.rs` — 22,624 B
+- `NativeMetalBufferArena.rs` — 3,070 B
+- `NativeMetalCacheStore.rs` — 9,081 B
+- `NativeMetalCapabilities.rs` — 14,134 B
+- `NativeMetalHeap.rs` — 11,350 B
+- `NativeMetalHostMapping.rs` — 14,522 B
+- `NativeMetalLibrary.rs` — 4,449 B
+- `NativeMetalObjects.h` — 44,260 B
+- `NativeMetalObjects.rs` — 202,930 B
+- `NativeMetalOwnership.rs` — 2,488 B
+- `NativeMetalPipelines.rs` — 5,629 B
+- `NativeMetalPurge.rs` — 26,700 B
+- `NativeMetalResources.rs` — 15,742 B
+- `NativeMetalSystemCache.rs` — 12,267 B
+- `NativeMetalTexture.rs` — 22,031 B
+- `NativeMetalTrace.rs` — 2,473 B
+- `NativeMetalWait.rs` — 1,575 B
+- `NativeMetalYCbCr.rs` — 29,176 B
+- `RustPacBoundary.c` — 6,612 B
+- `archive_host.mm` — 3,875 B
+- `bridge_smoke.cpp` — 1,215 B
+- `cache_export_host.cpp` — 4,974 B
+- `carenderer_host.mm` — 9,609 B
+- `compute_archive_host.mm` — 6,025 B
+- `coreimage_host.mm` — 5,441 B
+- `dawn_metal_selectors_host.mm` — 44,406 B
+- `driver_cache_host.cpp` — 4,163 B
+- `frontend_host.mm` — 2,074 B
+- `graphics_cache_loader.cpp` — 7,724 B
+- `import_count_loader.cpp` — 2,990 B
+- `interface_regressions_host.mm` — 20,811 B
+- `m48_wave1_host.mm` — 43,333 B
+- `nil_args_host.mm` — 2,756 B
+- `no_copy_import_host.mm` — 8,365 B
+- `pipeline_timing_host.mm` — 7,731 B
+- `plugin_sequence_host.mm` — 1,723 B
+- `present_host.mm` — 3,727 B
+- `priming_cache_host.cpp` — 2,730 B
+- `priming_cache_ios.cpp` — 4,008 B
+- `priming_cache_loader.cpp` — 4,666 B
+- `purge_host.mm` — 40,384 B
+- `quartzcore_blur_host.mm` — 15,628 B
+- `quartzcore_cache.mm` — 8,984 B
+- `quartzcore_cache_ios.cpp` — 9,520 B
+- `quartzcore_cache_provisioned_ios.cpp` — 2,288 B
+- `queue_priority_host.cpp` — 814 B
+- `register_host.mm` — 1,610 B
+- `render_worker_scheduling_host.cpp` — 1,416 B
+- `resource_lifetime_host.mm` — 12,692 B
+- `resource_wait_host.mm` — 8,553 B
+- `scanout_host.mm` — 5,103 B
+- `scheduled_host.mm` — 8,395 B
+- `selector_coverage_host.mm` — 5,167 B
+- `surface_flush_host.mm` — 6,329 B
+- `surface_import_host.mm` — 11,059 B
+- `surface_use_cmdbuf_host.mm` — 50,452 B
+- `system_cache_host.mm` — 5,216 B
+- `telemetry_host.mm` — 5,418 B
+- `uber_diff_host.mm` — 11,951 B
+- `wallpaper_freeze_host.mm` — 5,550 B
+- `ycbcr_planes_host.mm` — 14,887 B
+
+## `source/legacy-adrenometal-plugin/bridge/licenses/metal2vulkan` (4 个文件)
+
+- `LICENSE` — 1,114 B
+- `LICENSE-GPL-2.0` — 17,984 B
+- `LICENSE-GPL-3.0` — 35,149 B
+- `LICENSE-LGPL-3.0` — 7,652 B
+
+## `source/legacy-adrenometal-plugin/bridge/patches` (15 个文件)
+
+- `0001-runtime-phase1-observation.patch` — 11,414 B
+- `0002-runtime-obs5-correlation-and-fusion.patch` — 40,031 B
+- `0003-runtime-opt-b1-dynamic-feedback-loop.patch` — 18,809 B
+- `0004-runtime-obs3-manifest-and-inv-im.patch` — 81,730 B
+- `0005-runtime-opt-fe-state-dedup.patch` — 6,415 B
+- `0006-runtime-opt-pf-pass-fusion.patch` — 58,527 B
+- `0007-runtime-opt-fb-inpass.patch` — 25,757 B
+- `0008-runtime-m4-6-safety-cpuprof-ic3.patch` — 82,860 B
+- `0009-runtime-m4-7-cpu-ic3-dontcare.patch` — 78,783 B
+- `0010-runtime-m4-8-impw-seed-skip-and-over-gpu-gen.patch` — 30,295 B
+- `0011-runtime-m4-8-obs3-fast-reject.patch` — 12,445 B
+- `0012-runtime-m6-wired-memory-reclaim.patch` — 33,041 B
+- `0013-runtime-m49-over-seed-audit-fixes.patch` — 20,028 B
+- `0014-runtime-m65-compact-descriptor-pool-and-slabs.patch` — 8,236 B
+- `0096-consumer-worker-start.patch` — 6,206 B
+
+## `source/legacy-adrenometal-plugin/shaders` (8 个文件)
+
+- `scanout_convert.ll` — 7,943 B
+- `smoke_fill.comp` — 366 B
+- `smoke_swap.vert` — 249 B
+- `smoke_swap_fetch.frag` — 363 B
+- `smoke_triangle.frag` — 134 B
+- `smoke_triangle.vert` — 242 B
+- `ycbcr_convert.ll` — 78,291 B
+- `ycbcr_convert.metal` — 7,612 B
+
+## `source/legacy-adrenometal-plugin/tools` (11 个文件)
+
+- `MetalVulkanProbe.rs` — 6,504 B
+- `audit-runtime-fast-paths.py` — 12,276 B
+- `build-shader-cache-app.py` — 3,291 B
+- `decode-command-buffer-log.py` — 3,431 B
+- `metal-vulkan-probe.lock` — 5,122 B
+- `probe-coverage-attachment.json` — 18 B
+- `probe-vertex-layout.json` — 306 B
+- `replay-renderbox-alpha.mm` — 4,653 B
+- `test-command-buffer-monitor.py` — 5,569 B
+- `test-shader-cache-activity.mm` — 3,690 B
+- `test-surface-retirement-monitor.py` — 4,913 B
+
+## `source/legacy-adrenometal-plugin/tools/gpu-acceptance` (3 个文件)
+
+- `build.py` — 14,776 B
+- `lib.rs` — 32,176 B
+- `main.c` — 2,354 B
+
+## `source/nativemetal-825` (6 个文件)
+
+- `.gitattributes` — 160 B
+- `.gitignore` — 139 B
+- `Cargo.lock` — 876 B
+- `Cargo.toml` — 364 B
+- `LICENSE` — 2,673 B
+- `README.md` — 817 B
+
+## `source/nativemetal-825/.cargo` (1 个文件)
+
+- `config.toml` — 118 B
+
+## `source/nativemetal-825/.github/scripts` (1 个文件)
+
+- `pr_guard.py` — 11,368 B
+
+## `source/nativemetal-825/.github/workflows` (1 个文件)
+
+- `pr-checks.yml` — 2,353 B
+
+## `source/nativemetal-825/cpp/air-to-nir` (1 个文件)
+
+- `README.md` — 10,534 B
+
+## `source/nativemetal-825/cpp/air-to-nir/include/air_to_nir` (6 个文件)
+
+- `air_cache_cabi.h` — 5,452 B
+- `air_module.hpp` — 12,079 B
+- `air_to_nir.hpp` — 8,643 B
+- `air_to_nir_cabi.h` — 35,298 B
+- `bitcode_reader.hpp` — 760 B
+- `mtlb_parser.hpp` — 2,124 B
+
+## `source/nativemetal-825/cpp/air-to-nir/src` (9 个文件)
+
+- `air_cache.cpp` — 61,510 B
+- `air_imageblock.inc` — 13,075 B
+- `air_metadata.cpp` — 29,093 B
+- `air_to_nir.cpp` — 889,586 B
+- `air_to_nir_cabi.cpp` — 150,498 B
+- `air_to_nir_internal.hpp` — 1,843 B
+- `bitcode_reader.cpp` — 102,399 B
+- `ir3_pipeline.cpp` — 660,804 B
+- `mtlb_parser.cpp` — 18,790 B
+
+## `source/nativemetal-825/cpp/air-to-nir/tests` (6 个文件)
+
+- `cleanroom_sibling_mtlb_fixture.hpp` — 79,550 B
+- `reflection_fixture.hpp` — 22,126 B
+- `test_air_cache.cpp` — 44,536 B
+- `test_air_to_ir3.cpp` — 100,260 B
+- `test_air_v6_unit.cpp` — 483,855 B
+- `test_corpus_parse.cpp` — 3,604 B
+
+## `source/nativemetal-825/cpp/air-to-nir/tools` (5 个文件)
+
+- `check_arm64e_vm.py` — 4,661 B
+- `nm_air_precompile.cpp` — 23,748 B
+- `pack_air_cache.py` — 2,856 B
+- `precompile_corpus.py` — 12,011 B
+- `run_air_tests.py` — 19,122 B
+
+## `source/nativemetal-825/cpp/compiler-shim` (1 个文件)
+
+- `README.md` — 325 B
+
+## `source/nativemetal-825/cpp/compiler-shim/include/compiler_shim` (1 个文件)
+
+- `compiler_shim_cabi.h` — 4,160 B
+
+## `source/nativemetal-825/cpp/compiler-shim/src` (1 个文件)
+
+- `compiler_shim.cpp` — 19,697 B
+
+## `source/nativemetal-825/cpp/compiler-shim/tests` (1 个文件)
+
+- `compiler_shim_test.cpp` — 4,164 B
+
+## `source/nativemetal-825/cpp/pm4-a740` (1 个文件)
+
+- `README.md` — 655 B
+
+## `source/nativemetal-825/cpp/pm4-a740/include/pm4_a740` (7 个文件)
+
+- `descriptors_a740.h` — 10,533 B
+- `fail_site.hpp` — 1,485 B
+- `gmem_a740.h` — 8,339 B
+- `ib_writer.hpp` — 63,895 B
+- `mesa_a740_regs.hpp` — 1,532 B
+- `pm4_a740_cabi.h` — 14,527 B
+- `ubwc_a740.h` — 8,927 B
+
+## `source/nativemetal-825/cpp/pm4-a740/src` (6 个文件)
+
+- `descriptors_a740.cpp` — 64,395 B
+- `emitter.cpp` — 714,556 B
+- `gmem_a740.cpp` — 183,725 B
+- `ib_writer.cpp` — 132,672 B
+- `sysmem_3d.cpp` — 255,969 B
+- `ubwc_a740.cpp` — 37,368 B
+
+## `source/nativemetal-825/cpp/pm4-a740/tests` (2 个文件)
+
+- `pm4_a740_test.cpp` — 930,368 B
+- `pm4_batch_to_rd.cpp` — 1,712 B
+
+## `source/nativemetal-825/cpp/pm4-a740/third_party/mesa-registers/generated` (12 个文件)
+
+- `a6xx-pack.xml.h` — 1,867,570 B
+- `a6xx.xml.h` — 623,896 B
+- `a6xx_descriptors.xml.h` — 17,962 B
+- `a6xx_enums.xml.h` — 8,411 B
+- `a7xx_enums.xml.h` — 6,146 B
+- `a7xx_perfcntrs.xml.h` — 39,321 B
+- `adreno-pm4-pack.xml.h` — 212,604 B
+- `adreno_common.xml.h` — 17,759 B
+- `adreno_control_regs.xml.h` — 37,478 B
+- `adreno_pipe_regs.xml.h` — 5,928 B
+- `adreno_pm4.xml.h` — 113,241 B
+- `freedreno_pm4.h` — 3,739 B
+
+## `source/nativemetal-825/cpp/pm4-a740/third_party/mesa-registers/xml` (4 个文件)
+
+- `adreno.xml` — 604 B
+- `freedreno_copyright.xml` — 1,582 B
+- `gen_header.py` — 42,047 B
+- `rules-fd.xsd` — 12,463 B
+
+## `source/nativemetal-825/cpp/pm4-a740/third_party/mesa-registers/xml/adreno` (15 个文件)
+
+- `a6xx.xml` — 281,090 B
+- `a6xx_descriptors.xml` — 8,874 B
+- `a6xx_enums.xml` — 17,237 B
+- `a6xx_gmu.xml` — 14,766 B
+- `a6xx_perfcntrs.xml` — 31,055 B
+- `a7xx_enums.xml` — 10,053 B
+- `a7xx_perfcntrs.xml` — 59,576 B
+- `a8xx_descriptors.xml` — 8,703 B
+- `a8xx_enums.xml` — 15,388 B
+- `a8xx_perfcntrs.xml` — 115,927 B
+- `adreno_common.xml` — 17,188 B
+- `adreno_control_regs.xml` — 21,969 B
+- `adreno_pipe_regs.xml` — 5,490 B
+- `adreno_pm4.xml` — 94,755 B
+- `ocmem.xml` — 1,783 B
+
+## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (4 个文件)
+
+- `emitter_a825.hpp` — 2,696 B
+- `ib_writer_a825.hpp` — 4,759 B
+- `mesa_a825_regs.hpp` — 2,640 B
+- `pm4_a825_hw.h` — 4,120 B
+
+## `source/nativemetal-825/cpp/pm4-a825/src` (3 个文件)
+
+- `emitter_a825.cpp` — 7,286 B
+- `ib_writer_a825.cpp` — 10,866 B
+- `pm4_a825_chip.cpp` — 1,629 B
+
+## `source/nativemetal-825/cpp/pm4-a825/tests` (2 个文件)
+
+- `pm4_a825_emitter_test.cpp` — 18,143 B
+- `pm4_a825_test.cpp` — 2,707 B
+
+## `source/nativemetal-825/manifests` (3 个文件)
+
+- `mesa_pin.json` — 6,162 B
+- `rd_170_manifest.json` — 240,750 B
+- `xnu_mesa_audit.json` — 5,571 B
+
+## `source/nativemetal-825/objc/NativeAdrenoMetalV2` (6 个文件)
+
+- `NativeAdrenoMetalV2.mm` — 2,750,345 B
+- `NativeMetalPsoCache.hpp` — 35,530 B
+- `NativeMetalV2FFI.h` — 78,293 B
+- `NativeMetalXR10.h` — 1,898 B
+- `README.md` — 513 B
+- `RustPacBoundary.c` — 3,717 B
+
+## `source/nativemetal-825/objc/NativeAdrenoMetalV2/tests` (2 个文件)
+
+- `nmv2_objc_runtime_test.mm` — 485,247 B
+- `nmv2_round2_perf_host_test.mm` — 27,408 B
+
+## `source/nativemetal-825/rust/backend-linux-msm` (1 个文件)
+
+- `Cargo.toml` — 308 B
+
+## `source/nativemetal-825/rust/backend-linux-msm/src` (3 个文件)
+
+- `ioctl.rs` — 9,560 B
+- `lib.rs` — 36,657 B
+- `sysfs.rs` — 3,782 B
+
+## `source/nativemetal-825/rust/backend-xnu-adreno` (1 个文件)
+
+- `Cargo.toml` — 322 B
+
+## `source/nativemetal-825/rust/backend-xnu-adreno/src` (4 个文件)
+
+- `abi.rs` — 20,294 B
+- `annibale.rs` — 5,999 B
+- `lib.rs` — 386,281 B
+- `transport.rs` — 104,355 B
+
+## `source/nativemetal-825/rust/harness-host` (2 个文件)
+
+- `Cargo.toml` — 351 B
+- `build.rs` — 3,069 B
+
+## `source/nativemetal-825/rust/harness-host/assets/frame2_v6` (5 个文件)
+
+- `f2_cs_long_instrlen_gt127.ir3.bin` — 24,704 B
+- `f2_fs_full16_thread64.ir3.bin` — 1,280 B
+- `f2_fs_pvtmem_spill.ir3.bin` — 1,152 B
+- `f2_v6_fs_pntc.ir3.bin` — 128 B
+- `f2_v6_vs_pntc.ir3.bin` — 128 B
+
+## `source/nativemetal-825/rust/harness-host/assets/frame2_v8` (2 个文件)
+
+- `f2_v8_fs_half4_io.ir3.bin` — 128 B
+- `f2_v8_vs_half4_io.ir3.bin` — 128 B
+
+## `source/nativemetal-825/rust/harness-host/assets/frame2_v9` (1 个文件)
+
+- `f2_v9_cs_ssbo8.ir3.bin` — 640 B
+
+## `source/nativemetal-825/rust/harness-host/src` (8 个文件)
+
+- `lib.rs` — 7,761 B
+- `main.rs` — 5,246 B
+- `report.rs` — 5,373 B
+- `rpc_client.rs` — 19,303 B
+- `sha256.rs` — 5,902 B
+- `smoke_3d.rs` — 73,096 B
+- `smoke_frame2.rs` — 105,852 B
+- `tiers.rs` — 14,710 B
+
+## `source/nativemetal-825/rust/metal-plan` (1 个文件)
+
+- `Cargo.toml` — 281 B
+
+## `source/nativemetal-825/rust/metal-plan/examples` (7 个文件)
+
+- `emit_gmem_3d_batch.rs` — 8,336 B
+- `emit_layer6_7_batch.rs` — 12,133 B
+- `emit_layer8a_batch.rs` — 11,293 B
+- `emit_msaa4x_vp16_batch.rs` — 11,808 B
+- `emit_sample_batch.rs` — 5,477 B
+- `emit_sysmem_3d_batch.rs` — 7,381 B
+- `emit_ubwc4_batch.rs` — 9,824 B
+
+## `source/nativemetal-825/rust/metal-plan/src` (6 个文件)
+
+- `batch_builder.rs` — 591,543 B
+- `layout.rs` — 74,598 B
+- `lib.rs` — 278,810 B
+- `render_pass.rs` — 17,006 B
+- `resource.rs` — 94,403 B
+- `sync.rs` — 56,446 B
+
+## `source/nativemetal-825/rust/native-metal-v2-ffi` (1 个文件)
+
+- `Cargo.toml` — 752 B
+
+## `source/nativemetal-825/rust/native-metal-v2-ffi/src` (1 个文件)
+
+- `lib.rs` — 926,494 B
+
+## `source/nativemetal-825/rust/runner-tablet` (1 个文件)
+
+- `Cargo.toml` — 419 B
+
+## `source/nativemetal-825/rust/runner-tablet/src` (1 个文件)
+
+- `main.rs` — 57,955 B
+
+## `source/nativemetal-825/schema` (4 个文件)
+
+- `command_batch.schema` — 22,265 B
+- `fence_contract.schema` — 2,075 B
+- `resource_contract.schema` — 8,512 B
+- `rpc_protocol.schema` — 6,972 B
+
+## `source/nativemetal-825/schema/include/native_metal` (4 个文件)
+
+- `command_batch.h` — 44,633 B
+- `fence_contract.h` — 2,403 B
+- `resource_contract.h` — 12,638 B
+- `rpc_protocol.h` — 7,474 B
+
+## `source/nativemetal-825/schema/rust` (1 个文件)
+
+- `Cargo.toml` — 224 B
+
+## `source/nativemetal-825/schema/rust/src` (5 个文件)
+
+- `command_batch.rs` — 47,580 B
+- `fence.rs` — 2,631 B
+- `lib.rs` — 1,729 B
+- `resource.rs` — 9,835 B
+- `rpc.rs` — 9,502 B
+
+## `source/nativemetal-825/schema/tests` (1 个文件)
+
+- `schema_layout_test.cpp` — 14,690 B
+
+## `source/nativemetal-825/tools` (7 个文件)
+
+- `generate_rd_manifest.py` — 16,146 B
+- `run_cpp_tests.py` — 32,126 B
+- `run_objc_tests.py` — 7,688 B
+- `rust_arm64e_pac.cpp` — 5,798 B
+- `verify_mesa_pin.py` — 4,587 B
+- `verify_rust_cpp_e2e.py` — 17,435 B
+- `verify_schemas.py` — 4,926 B
+
+## `source/nativemetal-825/tools/nm-a740-vsc-smoke` (2 个文件)
+
+- `build.sh` — 733 B
+- `nm_a740_vsc_smoke.mm` — 48,521 B
+
+## `source/nativemetal-825/tools/nm-emit-replay` (3 个文件)
+
+- `.gitignore` — 6 B
+- `build.sh` — 755 B
+- `replay_emit_dump.cpp` — 3,482 B
+
+## `source/nativemetal-825/tools/nm-gpubench` (6 个文件)
+
+- `.gitignore` — 6 B
+- `README.md` — 6,021 B
+- `build.sh` — 800 B
+- `compare.py` — 5,243 B
+- `nm_gpubench.mm` — 70,330 B
+- `remote_gpubench_runner.sh` — 1,160 B
+
+## `source/tools` (7 个文件)
+
+- `build-nativemetal.sh` — 1,748 B
+- `capture_boot.py` — 4,026 B
+- `check_capture.py` — 4,867 B
+- `diag_p3_live.py` — 8,742 B
+- `p3_watch.py` — 11,034 B
+- `repack_boot.py` — 5,522 B
+- `sxnu_control.py` — 4,014 B
+
+---
+
+**合计：586 个文件**（不含 `.git`）。

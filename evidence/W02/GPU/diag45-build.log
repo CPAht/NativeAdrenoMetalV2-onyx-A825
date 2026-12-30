@@ -1,0 +1,56 @@
+build-macos.sh: usbcdc sources changed since libOnyxUsbCdc.a; rerun usbcdc/scripts/build_usbcdc_onyx.py if the module changed
+       GENASSYM /Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/osfmk/arm64/genassym.c
+             AS WKdmCompress_16k.o
+             AS WKdmCompress_4k.o
+             AS WKdmData.o
+             AS WKdmDecompress_4k.o
+             AS lz4_decode_arm64.o
+             AS WKdmDecompress_16k.o
+             AS lz4_encode_arm64.o
+             AS caches_asm.o
+             AS bcopy.o
+             AS locore.o
+             AS data.o
+             AS bzero.o
+             AS gxf_exceptions.o
+             AS pinst.o
+             AS start.o
+             AS iofilter_asm.o
+             AS cswitch.o
+             AS machine_routines_asm.o
+             AS memcmp_zero.o
+             AS strncmp.o
+             AS strnlen.o
+             AS platform_tests_asm.o
+             AS alternate_debugger_asm.o
+             AS sha256_compress_arm64.o
+     LDFILELIST osfmk
+             CC adreno8_gpu.o
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/include/iBoot' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/AppleFeatures' [-Wmissing-include-dirs]
+clang: warning: no such include directory: '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk//System/Library/Frameworks/Kernel.framework/Versions/A/PrivateHeaders/platform' [-Wmissing-include-dirs]
+     LDFILELIST bsd
+             LD mach.development.bcm2837.unstripped.noctf
+ld: warning: search path '/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-deps/26/sdk/iPhoneOS.sdk/usr/local/lib/kernel/platform' not found
+ld: warning: -segment_order should list all segments, __PRELINK_TEXT is missing
+ld: warning: -segment_order should list all segments, __PRELINK_INFO is missing
+ld: warning: -segment_order should list all segments, __PLK_TEXT_EXEC is missing
+ld: warning: -segment_order should list all segments, __PRELINK_DATA is missing
+ld: warning: -segment_order should list all segments, __PLK_DATA_CONST is missing
+ld: warning: -segment_order should list all segments, __PLK_LLVM_COV is missing
+ld: warning: -segment_order should list all segments, __PLK_LINKEDIT is missing
+ld: warning: -segment_order should list all segments, __LINKINFO is missing
+ld: warning: -segment_order of __LINKEDIT is ignored, the segment must be ordered last
+ld: warning: -sectalign reduces alignment of __DATA,__bss from 16384 to 4096
+          STRIP mach.development.bcm2837
+        LIBTOOL mach.development.bcm2837.a
+built kernel at /Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu-src/xnu-12377.121.6/BUILD/obj/DEVELOPMENT_ARM64_BCM2837//mach.development.bcm2837
+         SYMSET Libkern (arm64)
+         SYMSET IOKit (arm64)
+         SYMSET Mach (arm64)
+         SYMSET BSDKernel (arm64)
+         SYMSET Private (arm64)
+         SYMSET Unsupported (arm64)
+         SYMSET MACFramework (arm64)
+         SYMSET Kcov (arm64, development )
+         SYMSET Kasan (arm64, development )

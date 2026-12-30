@@ -1,0 +1,82 @@
+# GitHub 最成功 `NativeAdrenoMetalV2` 项目对标与差距清单（2026-12-30）
+
+> 数据来源：[`BENCHMARKS.md`](BENCHMARKS.md)（GitHub API + 一手 README/patch 快照）。
+> 本文件只写**可复核事实**与**由事实推出的差距**；不把别人的 GPU 常量或性能数字当成 onyx 的目标值。
+
+---
+
+## 0. 先给结论：谁最成功，跟谁比
+
+| 维度 | 最成功 / 最值得对标的仓库 | 为什么是它 |
+|---|---|---|
+| **总体最成功（原生 NativeAdrenoMetalV2 全栈）** | **`breezeczz/UniXNU-caihong`**（77 stars，7 forks） | 唯一同时具备 **NativeMetal Route 3（零 Vulkan / Cross-Language LLVM LTO / PAC 审计）+ 9/9 项真机硬件验收 + 第三方大型游戏/基准实测 + 持久化 UFS 双系统 + 整机外设全通** 的项目。CP2077 `44.57 FPS`、Geekbench Metal 8/8、144 Hz 桌面 `144.8 fps`、`239,286` GPU jobs 零 fault |
+| **工程体系与上游闭环最规范** | `zus12873/unixnu-huanmeng`（71 stars，25 forks） | 22 个 fork 统一钉住 `cd88dp6-16k`；硬件验证与 Host-only 严格分离；8 Ready + 5 Draft PR 回灌上游（含 `NativeMetal#81` / `Adreno740#34`） |
+| **构建/CI 工程化最先进** | `TongHuaQWQ/UniXNU-uke-macOS`（27 stars，42 forks） | 独立 `NativeAdrenoMetalV2.bundle` workflow，与内核解耦；8 分钟零队列 Linux CI + OTA；Metal `10,561` |
+| **与本机最可比的 Gen8 + iOS 26 方案** | **`chashaochang/NativeMetal-Adreno830`** | 同为 **iOS 26.6.2 + Gen8 (A830 `0x44050001`)**；93 提交 / `NativeMetal.patch` 49 文件 / `Mesa.patch` 22 文件；真机 120 帧游戏、Stage-3 Test1..Test6 `FAULTS_AFTER=0`；直接给出 A8xx 原生化所需补丁边界 |
+| **同 GPU（A825）但不同路线** | `insen01/yupei-adreno825-metal-build` | 同样 SM8735 / A825 / iPadOS 27，但走 `metal2vulkan` + Turnip（上游弃用路径），**不是**零 Vulkan 原生栈；仅作板级/固件交叉参照 |
+
+**一句话定位本机**：在「A825 原生零 Vulkan Metal」这条具体分支上，本机（本仓库）**目前是最靠前的公开尝试之一**，但相对于 `caihong`（A750 成熟态）和 `NativeMetal-Adreno830`（Gen8 iOS 26 成熟态），差距集中在 **编译器后端、PM4 全量发射、内核 ABI 与工程验收闭环** 四处，而不是硬件真值采集。
+
+---
+
+## 1. 分维度差距总表（本机 vs 最成功项目）
+
+| 维度 | `breezeczz/UniXNU-caihong`（最成功） | `chashaochang/NativeMetal-Adreno830`（最可比 Gen8） | **本机 onyx A825** | 差距判定 |
+|---|---|---|---|---|
+| **GPU 代际 / chip_id** | A750v2 `0x43051401`（与上游主线同代） | A830 `0x44050001`（Gen8） | A825 `0x44030000`（Gen8.6.0） | 与 caihong 差 **一整代架构**；与 A830 同 Gen8 但 GMEM/CCU/UBWC 不同，需独立真值 |
+| **原生编译链 AIR→NIR→IR3** | 上游 pin Mesa `85fda3b3` 直接用 + Cross-Language LTO（60+ 跨语言 FFI 内联，零 `blr`/`xpaci`） | `Mesa.patch` 22 文件改 gen8 IR3（`ir3_a6xx/ir3_nir/ir3_ra/ir3_sched/ir3_preamble/ir3_merge_regs` + `freedreno_devices.py`）+ 49 文件 NativeMetal 补丁 | **S3 拒绝 `NM_AIR_CHIP_ADRENO_825`**；pin Mesa 无 gen8 IR3；无 Mesa gen8 构建树 | 🔴 **最大硬阻塞**：本机没有可编译 A825 IR3 的编译器 |
+| **PM4 发射器** | `cpp/pm4-a740` 全功能 + HW-VSC tile binning / 并发 binning | `cpp/pm4-a740` 改 Gen8 A8XX 描述符 + `VPC_ATTR_BUF` 状态缓存 + 4 项 A830 A/B 开关 | `cpp/pm4-a825` **仅真值壳 + IBWriter + 39 dword sysmem A2D clear**；gmem/UBWC5/descriptors/sysmem_3d/MSAA/MRT 全空 | 🔴 无法承担完整渲染，必须依赖既有 A740/K90 路径 |
+| **内核后端 / ABI** | 自维护 `PadA750*` KMD/DCVS/Coherence/SlabPool + `AGXAccelerator` 对接 | `GIT-LINCC/nx789j-hakios-ios26` 内核态 `RedwoodGPU` UAPI + `MiniIOSurface` | K90 `adreno8` + `AnnibaleGPU`（真机已验证）；`rust/backend-xnu-adreno` 只有 `annibale.rs` 157 行映射，**`AnnibaleTransport` 未实现** | 🟠 内核能力已有，但原生 Metal V2 的 ABI 桥未闭合 |
+| **扫描输出 / 显示** | DPU 10.0 全特性、144 Hz DFPS、Display P3/XR10、UBWC4 companion publisher 保护、外接 DP | 横竖屏控制中心、120 帧游戏实机渲染 | 面板/GOP/DSC 真值已取（`htotal 1370/vtotal 2848/pclk 468.2112 MHz/stride 5120/UBWC swizzle 6`），**未接 XNU 显示路径** | 🟠 真值到位、对接未做；UBWC5 伴随面生命周期未验证 |
+| **缓存与性能叠层** | `air-v3` + `pso-v1` 持久缓存、Metal HUD（`FrameInfo`/`RelbufInfo` 1:1）、DCVS 903 MHz + IFPC | 统一 `air-v3` / `pso-v1` 缓存、`BB_ASYNC_POLICY`、P0-3 `newTexIOS 1087.6→97.1 us/f` | 上游缓存组件随源码保留，但 A825 侧无实测性能数据，无 Metal HUD / DCVS 验收 | 🟠 差距在实测与调优，非代码缺失 |
+| **真机验收** | **9/9 项**，CP2077 44.57 FPS、3DMark SNL 12.47/WLE 26.63、GB6 Metal 8/8、llama.cpp 15.00/9.00 t/s、144 Hz `144.8 fps`、`UBWC data_errors=0`、`gpu_fault_reset=0` | Stage-3 `Test1..Test6` 真机通过、`FAULTS_AFTER=0`、0 崩溃、120 FPS 游戏截图 | `diag35`/`diag36g`/`diag45a`/`diag50`/`diag56` 内核与部分 App 提交 PASS；`[NM-V2]` 1039 条 + `FENCE-DONE` 78 条；**无 FPS/p99/GPU ms/温度/长时间 soak** | 🟠 有功能实证，缺系统性能与稳定性验收 |
+| **持久化 / 双系统** | 直连 UFS 4.0 MCQ + ICE 零拷贝，持久化 APFS + 双系统在线共存已验证 | 持久化系统（Y700 A840 方案亦有 UFS 4.1 持久化 + 锁 BL 回退） | 所有 GPU 真机验证仍是 **RAM-only `fastboot boot`**（另有 v7 双系统记录，但不含原生栈验收） | 🟠 持久化验收缺口 |
+| **工程化 / 构建可复现** | 完整 `scripts/build_pad_native_metal_r3.py` + Cross-LTO + 明确 SHA/CDHash | `tools/build_gpu_clean.sh` + 清晰上游基线 `9ab2d5a` / Mesa `85fda3b` + `SOURCES.json` + `inventory.json` | `tools/build-nativemetal.sh` 依赖的 `build-stage2-ios26-arm64e.sh` **本机不存在**；无独立 bundle 构建产物/CI | 🔴 不可一键重建，影响协作与回归 |
+| **上游 PR 回灌 / 合规** | 多项特性回灌上游 `NativeMetal` PR #145 等 | 53 个 A830 提交 + 22 文件 Mesa 补丁、完整许可与来源清单 | 无上游 PR；本仓刚完成首次归档；已剔除 408 个厂商二进制并留 SHA-256 索引 | 🟡 起步阶段 |
+
+---
+
+## 2. 与 `NativeMetal-Adreno830` 的逐层技术差距（最可操作对照）
+
+1. **编译器层（差距最大）**
+   - A830 方案：基于 `NativeMetal@9ab2d5a` + Mesa `85fda3b`，对 22 个 Mesa 文件打补丁，覆盖 A830 设备参数与 IR3 `preamble`/`waves32`/`ldga`/调度/寄存器分配/合并寄存器，从而让 `air-to-nir` 真正产出 Gen8 IR3。
+   - 本机：`air_to_nir_cabi.cpp` 只识别不编译。缺的是**同一层 Mesa gen8 IR3 构建与 patch 集**，需要按 A825（`freedreno_devices.py` 已有 `FD825` 参数：gmem 2432 KiB / 4 CCU / 2 slice / tile 64×32 / 32 VSC pipes / CS shared mem 32 KiB）生成，而不是套 A830 参数。
+2. **PM4 / 描述符层**
+   - A830 方案：在 `descriptors_a740.cpp` 编译期直出 Gen8 A8XX 描述符，`ib_writer.cpp` 补 `VPC_ATTR_BUF` 状态缓存；主机测试 `test_a830_wave6_opt_host.cpp` 做 2,149 组逐比特一致。
+   - 本机：`evidence/W03/GPU/S5-pm4-a825-emitter.md` 已证明可用 Mesa 85fda3b3 生成头里的 `A8XX_*` VARIANT 模板产出正确 A825 A2D clear（39 dword、`0x85xx` bank、拒 `0x8400`），但只覆盖单一 clear pass；需要按同样方法补齐 gmem/UBWC5/descriptor/sysmem_3d 与 2,000+ 组逐比特主机测试。
+3. **内核传输层**
+   - A830 方案：`RedwoodGPU` kernel UAPI + `MiniIOSurface` 已由伴生仓提供。
+   - 本机：K90 `adreno8` + `AnnibaleGPU` 已在真机证明可用，甚至 `NativeAdrenoMetalV2` 已通过既有用户态链路发出 `[NM-V2]` 提交；缺 `AnnibaleTransport` 21 方法把 `NativeAdrenoABI v2` / `Method 21` 接到 AnnibaleGPU。
+4. **验证回路与性能**
+   - A830 方案：`tests/check_gpu.py` + Stage-3 Test1..Test6 + 实机截图；有明确 `newTexIOS`/FPS/Watt/温度 A/B 数据。
+   - 本机：`check_capture.py` 针对内核日志判据，diag50/56 证明故障链修复；缺统一帧时间线与 A825 自身 FPS/p99 基线。
+5. **构建可复现**
+   - A830 方案：`tools/build_gpu_clean.sh` + Linux `arm64e` 交叉模板，干净构建二进制尺寸/符号与真机在用版一致。
+   - 本机：构建入口脚本缺失（见 `STATUS.md` §4）。
+
+---
+
+## 3. 差距的结构性根因（不是「少写几行代码」）
+
+1. **上游主线只服务 A740/A750**：`UniXNU/NativeMetal` HEAD `2ff51c48d9`（2026-12-29）仍在修 A740 barrier 与 serial-order，Mesa pin 只有 A740 IR3。所有 Gen8（A830/A840）成功方案都是**下游自维护 Mesa patch + NativeMetal patch**，不是 `git pull` 上游即得。
+2. **A825 比 A830 更「冷门」**：公开仓库中同 GPU 的 `insen01/yupei-adreno825-metal-build` 走弃用 Turnip 路线；A830/A840 反而有 93 提交级原生 Metal 成果。因此本机必须自行承担 A825 gen8 IR3 的最后一公里。
+3. **OS / 页表栈不同**：`caihong`/`huanmeng`/`uke` 是 **macOS 27.3 + 原生 16 KiB 页 + UniXNU 完整组件栈**；本机是 **iOS 26.6.2 + K90 Annibale GP 内核栈 + 16 KiB CPU / 4 KiB GPU 混合页表**，外设与引导栈来自不同谱系，不可整仓套用。
+4. **工程组织差距**：成功项目均有「上游基线 SHA + patch 清单 + CI 构建 + 硬件验收矩阵 + 回灌 PR」五件套；本机此前以多会话取证和 RAM-only 单变量上机为主，补丁尚未提交内核 git，构建入口也缺。
+
+---
+
+## 4. 追赶路线与门禁（分层，不切栈）
+
+| 优先级 | 动作 | 复用谁 | 门禁（不可回退） |
+|---|---|---|---|
+| **T0** | 把本仓 `patches/9901` diag46–56 内核修复与 `nativemetal-825` S5 改动正式提交到各自上游分支；补 `build-stage2-ios26-arm64e.sh` 或等价 Linux `arm64e` 交叉构建 | `chashaochang/tools/build_gpu_clean.sh` | `diag35`/`diag50`/`diag56` 判据不回退 |
+| **T1** | 建 Mesa gen8（A825 `FD825`）静态构建树 + 22 类 IR3 补丁，参数化 `ir3_pipeline.cpp` 到 `0x44030000` | `chashaochang/patches/Mesa.patch` 清单 + 本机 `evidence/W1/GPU/freedreno_devices.py` | `run_air_tests.py` + `verify_mesa_pin.py` 全 PASS |
+| **T2** | `cpp/pm4-a825` 全量补齐（gmem/UBWC5/descriptors/sysmem_3d/MSAA/MRT），做 `cffdump` 等价校验 | 本机 `S5-pm4-a825-emitter.md` 方法 + `docs/analysis/2026-12-28-a8xx-descriptor-layout.md` | `run_cpp_tests.py` + `cargo test --workspace` + `verify_rust_cpp_e2e.py` 全 PASS |
+| **T3** | `AnnibaleTransport` 21 方法与 120 Hz GOP/UBWC5 扫描输出对接 | 本机 `annibale.rs` + `S7-panel-gop-truth.md` | 真机 `[NM-V2]` 提交无 `context_fail`/`GPU_REPORT` |
+| **T4** | 建立 onyx 1280×2772@120 Hz 自身帧时间线与 A/B/C 档、持久化与 CI | `zus12873` 验收矩阵、`TongHuaQWQ` 独立 bundle workflow、`breezeczz` UBWC/FPS HUD 方法 | 长稳 soak 零 `gpu_fault_reset` / `UBWC data_errors` |
+
+**明确不追的差距**：不把 `caihong` 的 A750 PM4 常量、144 Hz FPS 数字、macOS 27.3 组件栈搬进 onyx；不采用 `insen01` 的 Turnip 路线；不在无真值来源时补 `MACROTILE_MODE` 或写 PMIC/GPIO。
+
+---
+
+完整项目指标与链接见 [`BENCHMARKS.md`](BENCHMARKS.md)，本机逐项状态见 [`STATUS.md`](STATUS.md)。

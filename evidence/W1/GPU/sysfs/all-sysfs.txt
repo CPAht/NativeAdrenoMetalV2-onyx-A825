@@ -1,0 +1,127 @@
+=== /sys/class/kgsl/kgsl-3d0/acd ===
+1
+=== /sys/class/kgsl/kgsl-3d0/bcl ===
+1
+=== /sys/class/kgsl/kgsl-3d0/bus_split ===
+1
+=== /sys/class/kgsl/kgsl-3d0/clock_mhz ===
+264
+=== /sys/class/kgsl/kgsl-3d0/clx ===
+0
+=== /sys/class/kgsl/kgsl-3d0/dcvs_tuning_mingap ===
+0x0
+=== /sys/class/kgsl/kgsl-3d0/dcvs_tuning_numbusy ===
+0x0
+=== /sys/class/kgsl/kgsl-3d0/dcvs_tuning_penalty ===
+0x0
+=== /sys/class/kgsl/kgsl-3d0/default_pwrlevel ===
+10
+=== /sys/class/kgsl/kgsl-3d0/dev ===
+463:0
+=== /sys/class/kgsl/kgsl-3d0/dms ===
+0
+=== /sys/class/kgsl/kgsl-3d0/force_bus_on ===
+0
+=== /sys/class/kgsl/kgsl-3d0/force_clk_on ===
+0
+=== /sys/class/kgsl/kgsl-3d0/force_no_nap ===
+0
+=== /sys/class/kgsl/kgsl-3d0/force_rail_on ===
+0
+=== /sys/class/kgsl/kgsl-3d0/freq_table_mhz ===
+1150 1100 1050 937 873 763 688 644 510 362 264 
+=== /sys/class/kgsl/kgsl-3d0/ft_hang_intr_status ===
+1
+=== /sys/class/kgsl/kgsl-3d0/ft_long_ib_detect ===
+1
+=== /sys/class/kgsl/kgsl-3d0/ft_pagefault_policy ===
+0x0
+=== /sys/class/kgsl/kgsl-3d0/ft_policy ===
+0xC2
+=== /sys/class/kgsl/kgsl-3d0/gmu_ab ===
+1
+=== /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies ===
+1150000000 1100000000 1050000000 937000000 873000000 763000000 688000000 644000000 510000000 362000000 264000000 
+=== /sys/class/kgsl/kgsl-3d0/gpu_busy_percentage ===
+43 %
+=== /sys/class/kgsl/kgsl-3d0/gpu_clock_stats ===
+0 0 0 0 6713180 64636 305503 535924 516814 2587658 131290478 
+=== /sys/class/kgsl/kgsl-3d0/gpu_llc_slice_enable ===
+1
+=== /sys/class/kgsl/kgsl-3d0/gpu_model ===
+Adreno825=== /sys/class/kgsl/kgsl-3d0/gpubusy ===
+      0       0
+=== /sys/class/kgsl/kgsl-3d0/gpuclk ===
+264000000
+=== /sys/class/kgsl/kgsl-3d0/gpufault_procs ===
+=== /sys/class/kgsl/kgsl-3d0/gpufaults ===
+0 0 0 0 0 0 0 0 
+=== /sys/class/kgsl/kgsl-3d0/gpuhtw_llc_slice_enable ===
+1
+=== /sys/class/kgsl/kgsl-3d0/hwcg ===
+1
+=== /sys/class/kgsl/kgsl-3d0/idle_timer ===
+80
+=== /sys/class/kgsl/kgsl-3d0/ifpc ===
+1
+=== /sys/class/kgsl/kgsl-3d0/ifpc_count ===
+0x2CBC241
+=== /sys/class/kgsl/kgsl-3d0/l3_vote ===
+1
+=== /sys/class/kgsl/kgsl-3d0/lm ===
+0
+=== /sys/class/kgsl/kgsl-3d0/lpac ===
+1
+=== /sys/class/kgsl/kgsl-3d0/max_clock_mhz ===
+873
+=== /sys/class/kgsl/kgsl-3d0/max_gpuclk ===
+873000000
+=== /sys/class/kgsl/kgsl-3d0/max_pwrlevel ===
+0
+=== /sys/class/kgsl/kgsl-3d0/min_clock_mhz ===
+264
+=== /sys/class/kgsl/kgsl-3d0/min_pwrlevel ===
+10
+=== /sys/class/kgsl/kgsl-3d0/minbw_timer ===
+0
+=== /sys/class/kgsl/kgsl-3d0/num_pwrlevels ===
+11
+=== /sys/class/kgsl/kgsl-3d0/pagefault_procs ===
+         Process|     Total|      READ|     WRITE|     TRANS|      PERM|       EXT|     STALL
+=== /sys/class/kgsl/kgsl-3d0/pagefaults ===
+     Total|      READ|     WRITE|     TRANS|      PERM|       EXT|     STALL
+         0          0          0          0          0          0          0
+=== /sys/class/kgsl/kgsl-3d0/perfcounter ===
+0
+=== /sys/class/kgsl/kgsl-3d0/popp ===
+0
+=== /sys/class/kgsl/kgsl-3d0/preempt_count ===
+0x36F7
+=== /sys/class/kgsl/kgsl-3d0/preemption ===
+1
+=== /sys/class/kgsl/kgsl-3d0/pwrscale ===
+1
+=== /sys/class/kgsl/kgsl-3d0/reset_count ===
+1374
+=== /sys/class/kgsl/kgsl-3d0/rt_bus_hint ===
+0x0
+=== /sys/class/kgsl/kgsl-3d0/sptp_pc ===
+0
+=== /sys/class/kgsl/kgsl-3d0/temp ===
+29000
+=== /sys/class/kgsl/kgsl-3d0/thermal_pwrlevel ===
+4
+=== /sys/class/kgsl/kgsl-3d0/thermal_time ===
+0
+=== /sys/class/kgsl/kgsl-3d0/throttling ===
+0
+=== /sys/class/kgsl/kgsl-3d0/touch_wake ===
+0
+=== /sys/class/kgsl/kgsl-3d0/uevent ===
+MAJOR=463
+MINOR=0
+DEVNAME=kgsl-3d0
+=== /sys/class/kgsl/kgsl-3d0/wake_nice ===
+-7
+=== /sys/class/kgsl/kgsl-3d0/wake_timeout ===
+100

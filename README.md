@@ -1,0 +1,73 @@
+# NativeAdrenoMetalV2 · onyx / Adreno 825 原生 GPU 移植全量归档
+
+> Redmi Turbo 4 Pro / POCO F7（`onyx`，Qualcomm SM8735，**Adreno 825 `0x44030000` / Gen8.6.0**，1280×2772@120 Hz），iOS 26.6.2 `23G90` / XNU `12377.121.6`，机型 `iPhone18,2`。
+> 归档日期：2026-12-30。原则：**有据可依、单变量、编译≠可用、未验证明确标注、不猜改硬件、不提交厂商闭源二进制**。
+
+---
+
+## 一句话结论
+
+**内核 GPU 线已在真机跑通并修掉三条致命链；用户态 `NativeAdrenoMetalV2` 已真机产生 `[NM-V2 pid=...]` 提交与 `FENCE-DONE`，但 A825 原生编译链（Mesa gen8 IR3）、`pm4-a825` 全量发射器、`AnnibaleTransport`、120 Hz GOP 对接与系统级性能验收均未闭环。**
+
+对标 GitHub 最成功的 `NativeAdrenoMetalV2` 项目 [`breezeczz/UniXNU-caihong`](https://github.com/breezeczz/UniXNU-caihong)（77★，A750，9/9 项真机验收、CP2077 44.57 FPS）与最可比的 Gen8+iOS26 项目 [`chashaochang/NativeMetal-Adreno830`](https://github.com/chashaochang/NativeMetal-Adreno830)（93 提交、Mesa.patch 22 文件、120 FPS 游戏真机），最大差距是 **「能编译 A825 IR3 的 Mesa 后端」+「完整 A825 PM4 发射器」+「工程验收/CI 闭环」**。详见 [`docs/GAP-ANALYSIS.md`](docs/GAP-ANALYSIS.md)。
+
+---
+
+## 快速导航
+
+| 文档 | 内容 |
+|---|---|
+| [`docs/STATUS.md`](docs/STATUS.md) | **全量进展台账**：S0–S7 / M0–M9 / P0–P4 / diag17–diag56，逐项写清「已做到 / 未做到 / 还缺哪些」 |
+| [`docs/GAP-ANALYSIS.md`](docs/GAP-ANALYSIS.md) | **与 GitHub 最成功项目的差距清单**（分维度量化表 + 逐层技术差距 + 结构性根因 + 追赶门禁） |
+| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | 对标项目一手数据、星标/提交/实测指标与来源链接（可复核） |
+| [`docs/TRUTH.md`](docs/TRUTH.md) | onyx A825 原厂固件与真机读出的确定性真值表（含「缺真值」项） |
+| [`docs/FILE-INDEX.md`](docs/FILE-INDEX.md) | **全仓库逐文件索引**（来源路径、大小；408 个未上传厂商二进制的 SHA-256 清单说明） |
+| [`docs/AI-PROMPTS.md`](docs/AI-PROMPTS.md) | 可直接复制的 AI 提示词：总纲、外脑、单变量改码、T1/T2/T3、上机判据、止损 |
+
+---
+
+## 仓库结构
+
+```text
+.
+├── docs/                      状态、差距、基准、真值、索引、提示词
+│   └── source-reports/        9 份桌面原始总报告全文（不改动）
+├── source/
+│   ├── nativemetal-825/       完整 A825 fork 源码（含未提交 S5 发射器与面板真值）
+│   ├── kernel-gpu/            当前内核 adreno8 / AnnibaleGPU 源码快照（含 diag46–56 未提交修复）
+│   ├── tools/                 build-nativemetal.sh / capture / check-capture / repack_boot 等
+│   └── legacy-adrenometal-plugin/
+│                              已弃用 m2v+Turnip 插件，仅作对照（不是 NativeAdrenoMetalV2）
+├── patches/
+│   ├── 0036-*.patch           内核零地址解映射致命链修复
+│   └── 9901-onyx-gpu-diag46-56-uncommitted.patch
+│                              diag46–56 内核 GPU 未提交差异（583 行，首次进版本控制）
+└── evidence/
+    ├── W0/GPU, W1/GPU, W02/GPU, W03/GPU
+    │                          全部 GPU 取证报告、上机日志、外脑分析、Android 固件真值、DT 文本
+    ├── onyx-ios26-docs/       全量进展/分析/计划/外脑文档
+    └── binary-manifest.sha256 408 个未上传厂商二进制/大日志的路径与 SHA-256
+```
+
+---
+
+## 实证摘要
+
+### 已做到
+- **A825 硬件真值闭环**：`chip_id 0x44030000`、GMEM `0x04000000/0x260000`、UBWC 5 / swizzle 6、4 CCU / 2 slice、VA 48 bit、面板 1280×2772@120 Hz / htotal 1370 / vtotal 2848 / pclk 468.2112 MHz / DSC 640×12、11 档频点。来源：`docs/TRUTH.md`、`evidence/W1/GPU/P-GAP-825-寄存器真值报告.md`、`evidence/W02/GPU/S7-panel-gop-truth.md`、`evidence/W03/GPU/android-fw-msm_kgsl-gen860-truth-20261229.md`。
+- **内核 GPU 致命链修复并真机 PASS**：零地址解映射（`diag35`/`diag36g`）、64 位 TLBIVA 高位截断与 guard PTE 同步（`diag50`）、非 4 KiB 对齐 IB 误判 `IB unmapped`（`diag56`）；多轮 `BO_FAIL=0`、`smmu_fault=0`、`wrc=0`、`context_fail=0`、`didFinishFirstBoot=1`。
+- **用户态 `NativeAdrenoMetalV2` 真机提交**：`diag50` 1039 条 `[NM-V2 pid=...]` / 78 条 `FENCE-DONE`；`diag56` Preferences/Maps 等 App 提交 `rc=0`、`FENCE-DONE ms=5.62`（`rp=1206x2622`）。
+- **`cpp/pm4-a825` 离线真值壳 + IBWriter + 39 dword sysmem A2D clear**：ASan/UBSan 0 warning，9 项测试通过，`run_cpp_tests.py` 已接线（`evidence/W03/GPU/S5-pm4-a825-emitter.md`）。
+
+### 未做到 / 还缺
+- **S3 编译器**：`air_to_nir_cabi.cpp` 对 A825 **拒绝编译**（Mesa pin `85fda3b3` 无 gen8 IR3）→ 缺 Mesa gen8 静态构建树与 `ir3_pipeline` 参数化。
+- **S5 PM4 全量**：缺 gmem / UBWC5 / descriptors / sysmem_3d / MSAA / MRT / 间接绘制 / `cffdump` 校验。
+- **S6 传输**：`AnnibaleTransport` 21 方法未实现；S7 120 Hz GOP 常量未接 XNU 显示路径；`MACROTILE_MODE` 无真值。
+- **S7 验收**：无 onyx 自身 FPS / p99 / GPU ms / 温度 / 长稳 soak；所有 GPU 上机仍是 RAM-only `fastboot boot`。
+- **构建可复现**：`tools/build-nativemetal.sh` 依赖的 `build-stage2-ios26-arm64e.sh` 本机不存在，无法一键重建 bundle。
+
+---
+
+## 合规与二进制说明
+
+本仓库**不含** Apple IPSW / DMG、XNU 原厂源码、厂商闭源固件（`gen80000_*`、`wcn7750`、`gfonyx.*`、vendor `.ko`/`.so`）或预编译启动镜像。原厂二进制与大日志（>4 MiB 或厂商 blob，共 408 个）保留在本机 `/Users/ht/Desktop/适配ios26/evidence/`，其完整路径、字节数与 SHA-256 见 [`evidence/binary-manifest.sha256`](evidence/binary-manifest.sha256)；所有取证文本、日志摘录、DT 文本、补丁与源码均已上传。

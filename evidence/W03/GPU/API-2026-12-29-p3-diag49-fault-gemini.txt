@@ -1,0 +1,135 @@
+### META stream bytes content=4680 reasoning=4853
+### REASONING
+**Analyzing mask truncation flaw**
+
+I am examining the 32-bit mask truncation bug affecting virtual address 0x17f890000. Although the size is within the 64-page limit for page-by-page invalidation, the granule mask operation incorrectly zeroes out the upper bits, causing invalid range calculations.
+
+**Diagnosing permission fault causes**
+
+I am investigating the permission fault (`fsr=0x8`) triggered after the address truncation. The page table leaf PTE incorrectly grants EL1/EL0 RW permissions for the newly mapped buffer, conflicting with expected guard page attributes and causing the unexpected fault during validation.
+
+**Resolving SMMU TLB mismatch**
+
+I see how the SMMU TLB caches an outdated RO mapping because of the earlier mask truncation, explaining the permission fault despite the leaf PTE being RW. I am now auditing other 32-bit masks across unmap and publish routines to prevent similar high-bit truncation bugs, and checking release-time cache cleanup.
+
+**Auditing release and cache routines**
+
+I recognize that the missing `publish_range` call during `bo_release` leaves stale guard PTEs lingering in the SMMU TLB. I am now addressing this related cache vulnerability alongside the mask truncation bug to ensure proper invalidation when larger buffer objects reuse these virtual address spaces.
+
+**Investigating SMMU sync lockup**
+
+I am analyzing why forcing `space_sync` causes a 340-second hang and watchdog reset. I suspect a register offset bug, power state issue, or bus hang during full-context TLB invalidation, meaning I must fix the underlying sync mechanism rather than relying on an unsafe fallback.
+
+**Finalizing onyx release routine**
+
+I am integrating the safety patch for onyx's `bo_release`, ensuring guard PTEs are only cleared when matching `bo_guard_pte`. I am verifying that the subsequent `publish_range` call correctly invalidates the guard page TLB without the 32-bit mask bug, while properly handling potential synchronization failure paths.
+
+**Validating guard page state**
+
+I am verifying whether the guard value check happens before or after unlocking to prevent memory or buffer state leaks. I must ensure adjacent buffer object mappings are not incorrectly cleared or invalidated, and confirm that mapping paths properly handle TLB invalidation during overlapping overrides.
+
+**Assessing global TLBIASID lockup**
+
+I am examining why enforcing full-context `TLBIASID` synchronization causes a 340-second watchdog hard reset. Frequent high-frequency polling and spinlocks during small buffer operations likely block the console and IO threads, or an unpowered SMMU context bank state triggers a fatal bus hang.
+
+**Tracing early boot deadlock**
+
+I am tracking the SError triggered during early boot when unmapping before SpringBoard starts. Because the deadlock occurs even without the TLBIVA bypass, I must focus on auditing the `space_sync` implementation to catch faulty status polling, register offsets, or power-gated states causing the hang.
+
+**Verifying RAM-only boot safety**
+
+I am testing the updated kernel cache via `fastboot boot` to prevent permanent flash changes. I am monitoring the 32-bit address assertion checks, verifying that high bits are preserved during mapping, and preparing to check if remaining faults map to larger buffers exceeding the page limit.
+
+**Reviewing SMMU synchronization sequencing**
+
+I am evaluating the `TLBSYNC` and `TLBSTATUS` polling loops alongside explicit `dsb` barriers to ensure synchronization timeouts do not trigger bus hangs. I am confirming whether the `bo_release` guard PTE clearing sequence correctly invalidates target ranges without causing side effects on overlapping buffer mappings.
+
+**Auditing synchronization and cache barriers**
+
+I am verifying the precise sequencing of page table writes, memory barriers, and synchronization steps. By ensuring that `dsb` barriers and TLB invalidation commands are strictly ordered before making virtual addresses available for reuse, I can prevent stale mappings and avoid timing-related bus faults during buffer allocation and release cycles.
+
+**Mitigating concurrency and ASID faults**
+
+I am evaluating race conditions under CPU and GPU concurrency, checking if `nG` and ASID fields are correctly preserved during `TLBIVA` operations. I am analyzing whether 32-bit truncation corrupted high virtual address bits prior to ASID combination, and assessing the synchronization loops to prevent hanging during large buffer unmaps.
+
+**Resolving release lock safety**
+
+I am examining the lock management in the `bo_release` error path to prevent deadlocks and memory leaks. By ensuring locks are properly released before returning on synchronization failures, I can safely handle `publish_range` errors while maintaining correct buffer metadata state and avoiding concurrent access issues during cleanup.
+
+
+### CONTENT
+### 核心结论先行
+
+1. **32 位掩码截断足以直接解释本次 `0x17f890800` Permission Fault**，是本次白卡片卡死的 **P0 主因**。
+2. **`bo_release` 缺 guard `publish_range` 必须一起修（同属 P0/P1）**；此外必须核查 **`unmap`/VA 释放的时序与全局 32 位掩码残留**。
+3. **`adreno8_tlbiva=0` 导致 340s 无 USB 日志回 Android 并非无关信号**，它高度提示 **`space_sync`（`TLBIASID`/`TLBSYNC`/`TLBSTATUS`）本身存在卡死/总线挂死/锁超时缺陷**，绝对不能用它作回退方案，且所有超过 64 页（256KB）的 BO 都存在踩中它的风险。
+
+---
+
+### 1) 根因判断与关联核查点
+
+#### (1) 为什么 32 位掩码截断足以解释本次 fault？
+逐一核对真机证据链完全闭合：
+- **地址与页数**：旧 RO BO 地址 `0x17f890000`，大小 `144KB`（36 页 $\le 64$ 页），必然走逐页 `TLBIVA` 而非 `space_sync`。
+- **掩码截断**：`~SMMU_GRANULE_MASK` 为 32 位 `0xfffff000`，与 `0x17f890000` 相与时高位全清零，算出的 `start=0x7f890000, end=0x7f8b3000`——`TLBIVA` 全部打在了错误的低 4GB IOVA 上，**`0x17f890000` 处的旧 RO TLB 条目完全未失效**。
+- **复用与冲突**：旧 RO BO 在 `released_ms=3` 释放；1ms 后（`reserved_ms=2`）同 IOVA `0x17f890000` 被新建 `112KB` RW BO 复用并写入新 RW PTE；命令流 `ts1838_ib0` 正常引用 `0x1_7f890000`。
+- **硬件表现吻合**：fault 发生在第一页内偏移 `2048`（`0x17f890800`，与 guard 页无关，`is_guard=0`）。页表当前 `leaf_pte=0x80000bfccc8f47`（AP 为 RW，nG=1），但 SMMU 命中未失效的旧 RO TLB 条目，于是上报告 **`FSR=0x8`（Permission Fault）** 而非 Translation Fault。
+
+#### (2) 必须一起检查/修复的关联点
+按风险优先级排序：
+- **[P0] 全局排查同类 32 位掩码截断**：不仅修 `adreno8_smmu.c:1228-1229`，必须全文搜索 `~SMMU_GRANULE_MASK`、`~PAGE_MASK`、`~0xfff` 等无 `ULL`/`(uint64_t)` 强转的掩码运算（覆盖 `map`、`unmap`、`publish_range`、页表 cache clean），确保所有 >4GB VA 不再截断。
+- **[P0] `bo_release` guard PTE 同步**：本次 fault 在 `off=2048`，未踩到旧 guard（`0x17f8b4000`），但若不修 guard 的 `publish_range`，一旦后续复用 `0x17f890000` 的新 BO 超过 `144KB` 并跨过原 guard 页，残留的 guard TLB（只读/无权限）会立即诱发完全相同的 `FSR=0x8`。
+- **[P1] unmap 与 VA 释放顺序 / `dsb`**：必须保证严格的硬件同步序：
+  `写新/0 PTE -> dsb(ishst) [+ 页表 cache clean] -> TLBIVA -> dsb -> TLBSYNC -> 轮询 TLBSTATUS -> dsb -> 归还 VA 给分配器`。
+  如果在 `TLBSYNC` 完成之前就解锁或归还 VA，多核/GPU 并发下即使 VA 高位正确仍存在竞态窗口。
+- **[P1] `nG` / `ASID` 与 `TLBIVA` 入参格式**：当前 `leaf_pte` bit11=1（`nG=1`），`TLBIVA` 寄存器写入时必须携带与 `ctx=0` 匹配的 ASID。只要 `start` 在传给 `TLBIVA` 拼装函数前没丢失 `[47:32]`，K90 同源的 ASID 拼装大概率正确，但建议在代码中顺手核验 `TLBIVA` 写值高位是否保留 `ASID`。
+- **[P1] `space_sync`（`TLBIASID` / `TLBSYNC` / `TLBSTATUS`）审计**：见下文第 3 节，极可能存在独立 bug。
+
+---
+
+### 2) `bo_release` 最小安全补丁设计
+
+若保留 onyx“**相邻 client-chosen BO 占用 guard 时不动**”的语义，补丁核心逻辑如下：
+
+```c
+// 假设已通过前置核查：adreno8_space_publish_range 内部已修复 32 位掩码截断
+if (*guard == bo_guard_pte) {
+    *guard = 0;
+    if (!adreno8_space_publish_range(space, address + size, SMMU_GRANULE)) {
+        // 注意：此处若要 return bo_fail，必须确认锁与资源清理路径！
+        return bo_fail("release TLB synchronization");
+    }
+}
+```
+
+**不能只机械照抄这两行，必须同时确认 2 个边界条件：**
+1. **`bo_fail` 退出时的锁与内存安全**：确认当前 `release()` 调用 `*guard = 0` 时，是否持有 `space` 锁或已摘除链表。若直接 `return bo_fail(...)` 会跳过解锁或跳过 BO 结构体/VA 释放，会造成二次死锁；若确定和 K90 一样在安全清理位置返回，则可直接照抄；否则应先记录失败日志/状态、保证解锁后再返回错误。
+2. **相邻 BO 覆盖 guard 时的 `map` 侧语义**：当 `*guard != bo_guard_pte` 时，onyx 不清零也不 publish 是对的（否则可能干扰相邻 BO 或多此一举）。但前提是：**当初那个相邻 client-chosen BO 在 `map()` 覆盖掉这个 guard 页时，本身必须执行了正确的 `publish_range`**（即从旧 guard PTE 覆写为新 BO PTE 后做了 cache clean + TLBIVA + TLBSYNC）。若 `map()` 侧漏了同步，旧 guard 依然会留在 TLB 里。
+
+---
+
+### 3) diag50 验证方案、`adreno8_tlbiva=0` 解释与回退机制
+
+#### (1) `adreno8_tlbiva=0` 340s 无 USB 日志回 Android 的解释
+这**不是无关现象**，而是重要风险预警：
+- 逻辑上 `adreno8_tlbiva=0` 强制全上下文 `TLBIASID`（走 `space_sync`），本应绕开 32 位掩码截断；但结果却在进入桌面/USB 就绪前就导致系统完全无响应，约 340 秒后触发硬件/看门狗硬重启回 A 槽 Android。
+- 最可能的原因有二：
+  1. **`space_sync` 本身有 bug**：例如在 GPU/SMMU 时钟或电源域未上电时写全局/CB 的 `TLBIASID`/`TLBSYNC` 触发总线挂死（SError），或 `TLBSTATUS` 轮询掩码/偏移错误导致死循环。平时只有在 >64 页 BO 释放时偶尔走到（或者某些条件下没走到），而设成 0 后每次小 BO 释放都必走，直接挂死。
+  2. **持锁全量 flush 风暴**：高频全上下文 `TLBIASID` + 同步自旋等待把关中断/自旋锁时间拉爆，饿死 USB 枚举与控制台日志线程直到 watchdog 复位。
+- **结论**：diag50 **必须保持 `adreno8_tlbiva=1`**；修复本轮白卡片问题后，紧接着应当专项排查 `space_sync` 为什么挂死（否则超过 256KB 的 BO 一样会炸）。
+
+#### (2) diag50 最小改动清单与验证检查点
+**最小改动（仅两处）：**
+1. 修复 `adreno8_smmu.c` 所有 `~SMMU_GRANULE_MASK`（及同类 32 位对齐掩码）为 `~(uint64_t)SMMU_GRANULE_MASK`。
+2. 在 `adreno8_bo.c` `release()` 中加入上述 `*guard == bo_guard_pte` 时的 `*guard = 0` + `publish_range(address + size, 4096)`（并核查 `map()` 覆盖页时是否也调用 `publish_range`）。
+
+**diag50 日志与行为检查点：**
+1. **一次性启动校验（低频打印/断言）**：在逐页 `TLBIVA` 分支里对 `va >= 0x100000000ULL` 的前几次调用打一条日志或断言 `(start >> 32) == (va >> 32)`，确认高 32 位已保留。
+2. **复现路径压测**：进桌面 -> 点“设置” -> 连续切换设置子页面/弹窗 -> 打开多任务卡片，确认无白卡片卡死、无 `A8-SNAP` 超时、无 `smmu_fault`。
+3. **若仍出现 fault 的分流判断**：
+   - 若再次出现 `smmu_fault` 且 `size <= 256KB`：重点查 `unmap` 与 VA 复用之间的 `TLBSYNC`/`dsb` 同步序，及 `ASID` 拼接。
+   - 若只出现在 `size > 256KB`（>64 页）BO 附近或直接黑屏挂死：直接坐实 `space_sync` 分支缺陷。
+
+#### (3) 启动方式与回退开关（严禁动 A 槽）
+- **加载方式**：**严禁 `fastboot flash`**，仅编译测试 boot/kernelcache，通过 RAM-only 的 `fastboot boot diag50.img` 引导。任何死锁/崩溃只需长按电源键重启，自动干净退回 A 槽原生 Android。
+- **运行时开关**：建议加一个 `boot-arg` 开关（如 `adreno8_guard_pub=1`，默认开启），用于 A/B 对比“仅修 32 位掩码”与“掩码 + guard publish”的行为差异；**不要**再在 boot-args 里启用 `adreno8_tlbiva=0`。

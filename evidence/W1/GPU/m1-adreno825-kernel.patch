@@ -1,0 +1,99 @@
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_gpu.c b/xnu/files/bsd/dev/adreno8/adreno8_gpu.c
+index d16b939..837bb6b 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_gpu.c
++++ b/xnu/files/bsd/dev/adreno8/adreno8_gpu.c
+@@ -29,6 +29,11 @@ static bool oob_requested, oob_acked, oob_held, gpu_hang_dumped, gpu_quiesced;
+ static uint32_t gpu_pwr_transients, gpu_tl_gen;
+ static int gpu_tl_perf_mode = -1;
+ 
++/* Adreno 825 live hardware constants (see P-GAP-825-寄存器真值报告.md).
++ * NOT the A830 12 MiB / 0x44050001 constants. */
++uint64_t adreno8_gmem_base = 0x04000000ULL;
++uint32_t adreno8_gmem_size_bytes = 0x00260000U;
++
+ #define GPU_PWR_DEBOUNCE_SAMPLES 4u
+ #define GPU_PWR_DEBOUNCE_US      15u
+ 
+@@ -478,11 +483,18 @@ gpu_register_config(void)
+ 	/* Polling owns error handling during this cold-reset experiment. */
+ 	gpu_write(GEN8_RBBM_INT_0_MASK, 0);
+ 	gpu_write(GEN8_RBBM_PERFCTR_GPU_BUSY_MASKED, 0xffffffff);
+-	/* 12 MiB GMEM aligned to the catalog's 64 MiB UCHE base alignment. */
+-	gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_LO, 0x04000000);
+-	gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_HI, 0);
+-	gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_LO, 0x04000000);
+-	gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_HI, 0);
++	/* Adreno 825 GMEM: 2432 KiB (0x260000) at 0x04000000, live-verified on
++	 * Turbo 4 Pro via KGSL and Mesa FD825. Read back MIN_LO/HI after programming. */
++	gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_LO, (uint32_t)adreno8_gmem_base);
++	gpu_write(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_HI, (uint32_t)(adreno8_gmem_base >> 32));
++	gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_LO, (uint32_t)adreno8_gmem_base);
++	gpu_write(GEN8_SP_HLSQ_GC_GMEM_RANGE_MIN_HI, (uint32_t)(adreno8_gmem_base >> 32));
++	printf("adreno8: A825 GMEM base=%#llx size=%#x (%u KiB)\n",
++	    (unsigned long long)adreno8_gmem_base, adreno8_gmem_size_bytes,
++	    (unsigned)(adreno8_gmem_size_bytes / 1024));
++	if (gpu_read(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_LO) != (uint32_t)adreno8_gmem_base ||
++	    gpu_read(GEN8_UCHE_CCHE_GC_GMEM_RANGE_MIN_HI) != (uint32_t)(adreno8_gmem_base >> 32))
++		return gpu_fail("A825 GMEM range readback");
+ 	gpu_write(GEN8_UCHE_TRAP_BASE_LO, 0xfffff000);
+ 	gpu_write(GEN8_UCHE_TRAP_BASE_HI, 0x1ffff);
+ 	gpu_write(GEN8_UCHE_WRITE_THRU_BASE_LO, 0xfffff000);
+diff --git a/xnu/files/bsd/dev/adreno8/adreno8_gpu_private.h b/xnu/files/bsd/dev/adreno8/adreno8_gpu_private.h
+index 273fd65..72d254f 100644
+--- a/xnu/files/bsd/dev/adreno8/adreno8_gpu_private.h
++++ b/xnu/files/bsd/dev/adreno8/adreno8_gpu_private.h
+@@ -575,4 +575,10 @@ bool adreno8_gpu_scratch_test(void);
+ bool adreno8_gpu_cp_progress(uint64_t *sig);
+ void adreno8_gpu_reset_for_recovery(void);
+ 
++/* Adreno 825 (Turbo 4 Pro / onyx) GMEM geometry, live-verified via KGSL
++ * IOCTL_KGSL_DEVICE_GETPROPERTY (UCHE_GMEM_VADDR=0x04000000,
++ * DEVICE_INFO.gmem_sizebytes=0x260000) and Mesa FD825 (2432 * 1024). */
++extern uint64_t adreno8_gmem_base;
++extern uint32_t adreno8_gmem_size_bytes;
++
+ #endif
+diff --git a/xnu/files/bsd/dev/annibale/annibale_gpu_dispatch.c b/xnu/files/bsd/dev/annibale/annibale_gpu_dispatch.c
+index 3d7deed..e4486a3 100644
+--- a/xnu/files/bsd/dev/annibale/annibale_gpu_dispatch.c
++++ b/xnu/files/bsd/dev/annibale/annibale_gpu_dispatch.c
+@@ -1,4 +1,4 @@
+-/* AnnibaleGPU C ABI backed by the SM8750 Adreno 830 driver. */
++/* AnnibaleGPU C ABI backed by the SM8735 Adreno 825 (Turbo 4 Pro / onyx) gen8 driver. */
+ #include "../adreno8/adreno8_private.h"
+ #include "../adreno8/adreno8_memory_private.h"
+ #include "../adreno8/adreno8_secure_private.h"
+@@ -67,18 +67,25 @@ annibale_gpu_parameter(uint32_t which, uint64_t *value)
+ 		return false;
+ 	}
+ 	switch (which) {
+-	case 0x01: *value = 830; break;                 /* GPU_ID */
+-	case 0x02: *value = 0xc00000; break;            /* GMEM_SIZE: vendor gen8_0_1 */
+-	case 0x03: *value = 0x44050001; break;          /* CHIP_ID: running Android DT */
+-	case 0x04: *value = adreno8_gx_hz[adreno8_gx_count - 1]; break; /* MAX_FREQ: the fastest speed of the table */
+-	case 0x06: *value = 0x04000000; break;          /* GMEM_BASE: GPU setup */
++	case 0x01: *value = 825; break;                 /* GPU_ID: Adreno 825 */
++	case 0x02: *value = adreno8_gmem_size_bytes; break; /* GMEM_SIZE: 0x260000 (2432 KiB) */
++	case 0x03: *value = 0x44030000; break;          /* CHIP_ID: live KGSL 0x44030000 */
++	case 0x04: *value = adreno8_gx_hz[adreno8_gx_count - 1]; break; /* MAX_FREQ: 1150 MHz */
++	case 0x06: *value = adreno8_gmem_base; break;   /* GMEM_BASE: 0x04000000 */
+ 	case 0x07: *value = adreno8_gpu8_preempt ? 2 : 1; break; /* PRIORITIES: RB0 and RB1 */
+ 	case 0x08:                                      /* PP_PGTABLE */
+ 	case 0x09:                                      /* FAULTS: unhealthy state is rejected above */
+ 	case 0x0a:                                      /* SUSPENDS: no suspend transition */
+-	case 0x11: *value = 0; break;                   /* RAYTRACING: unavailable */
+-	case 0x10: *value = 16; break;                  /* HIGHEST_BANK_BIT: vendor gen8_0_1 */
+-	case 0x14: *value = 0x1fffffffff000ULL; break;  /* UCHE_TRAP_BASE: GPU setup */
++	case 0x0e:                                      /* VA_START: M1 MMIO probe pending */
++	case 0x0f:                                      /* VA_SIZE: M1 MMIO probe pending */
++	case 0x12:                                      /* UBWC_SWIZZLE: M1 MMIO probe pending */
++	case 0x13:                                      /* MACROTILE_MODE: M1 MMIO probe pending */
++		return false; /* never expose 0 as a hardware truth */
++	case 0x10: *value = 16; break;                  /* HIGHEST_BANK_BIT: live KGSL 16 */
++	case 0x11: *value = 1; break;                   /* RAYTRACING: live KGSL IS_RAYTRACING_ENABLED=1 */
++	case 0x14: *value = 0x1fffffffff000ULL; break;  /* UCHE_TRAP_BASE: live KGSL */
++	case 0x15: *value = 5; break;                   /* UBWC_VERSION: live KGSL UBWC_MODE=5 */
++	case 0x16: *value = 32; break;                  /* MIN_ACCESS_LENGTH: live KGSL 32 */
+ 	default: return false;
+ 	}
+ 	return true;

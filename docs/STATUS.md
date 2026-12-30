@@ -1,0 +1,124 @@
+# NativeAdrenoMetalV2 · onyx / Adreno 825 完整进展台账（截至 2026-12-30）
+
+> 目标机：Redmi Turbo 4 Pro / POCO F7（`onyx`，SM8735，Adreno 825 `0x44030000`，16 GiB，1280×2772@120 Hz），目标系统 iOS 26.6.2 `23G90` / XNU `12377.121.6`，机型伪装 `iPhone18,2`。
+> 本文件覆盖 **S0–S7**（`NativeMetal` 适配阶段）、**M0–M9**（工程攻略阶段）、**P0–P4**（UniXNU 对标路线）与 **diag17–diag56** 上机证据。每条结论均指向本仓库内可查的文件；没有真机或主机验证的一律标「未验收」。
+
+---
+
+## 0. 一句话现状
+
+**两条线要分开看，不能混成一个「成功」：**
+
+1. **内核 GPU 线（K90 Annibale GP / `bsd/dev/adreno8`）已在真机跑通桌面与主屏**：`diag35` / `diag36g` / `diag45a` / `diag50` / `diag56` 多轮 RAM-only `fastboot boot` 通过关键判据（`BO_FAIL=0`、`wrc=0`、`didFinishFirstBoot=1`、`smmu_fault=0`），并把零地址解映射、64 位 TLBIVA 高位截断、非 4 KiB 对齐 IB 误判三条致命链修掉。
+2. **用户态 `NativeAdrenoMetalV2` 线已真机出现 `[NM-V2 pid=...]` 绘图提交与 `FENCE-DONE`，但 A825 原生编译/发射/传输/扫描输出链路尚未闭环**：`diag50` 有 1039 条 `[NM-V2 pid=...]`、78 条 `FENCE-DONE`，`diag56` 中 Preferences/Maps 等 App 提交 `rc=0` 且完成；但 `cpp/air-to-nir` 对 `NM_AIR_CHIP_ADRENO_825` **明确拒绝编译**（Mesa pin `85fda3b3` 无 gen8 IR3），`cpp/pm4-a825` 只有真值壳 + IBWriter + sysmem A2D clear 39 dword 发射器，`AnnibaleTransport` 与 120 Hz GOP 对接未做。
+
+**纯离线主机测试通过 ≠ 真机原生 A825 栈跑通；真机 `[NM-V2]` 提交 ≠ A825 原生编译链闭合。**
+
+---
+
+## 1. 已做到（有文件/日志/哈希可复核）
+
+### 1.1 S0–S7 阶段矩阵
+
+| 阶段 | 状态 | 具体内容与本仓库证据 |
+|---|---|---|
+| **S0 源码与常量基线** | ✅ | `source/nativemetal-825` 完整保留 `feat/adreno825-ios26 @ 85667e3`（基 `19d7e705`）+ 未提交 S5 发射器。`verify_mesa_pin.py` PASS，11 个 Mesa 头 bit-exact，pin `85fda3b36405`；`cpp/pm4-a740/third_party/mesa-registers/generated/a6xx.xml.h` 含 2319 处 `A8XX_*`。证据 `evidence/W02/GPU/S0-S7-STATUS.md`、`source/nativemetal-825/manifests/mesa_pin.json` |
+| **S1 内核 gen8 真值** | ✅ | `adreno8_gpu.c` GMEM probe pre / adopt / KGSL fallback；`annibale_gpu_dispatch.c` 825 / `0x260000` / `0x44030000` / VA 12 GiB / UBWC 5 / BANK 16 / TRAP `0x1fffffffff000`；真机 diag45a 三处 `GMEM probe pre ... =0`→KGSL base、`wrc=0` 82、无 SMMU fault；UBWC_SWIZZLE=6 由 DT `/proc/device-tree/soc/qcom,mdss_mdp@ae00000/qcom,sde-ubwc-swizzle` 证实。证据 `evidence/W02/GPU/S1-gmem-probe.md`、`S7-panel-gop-truth.md` |
+| **S2 契约与 schema** | ✅（参数层） | `schema/include/native_metal/resource_contract.h` CHIP_ID/GMEM/UBWC/VA 真值、`schema/rust/src/resource.rs`、`verify_schemas.py` PASS；`cargo test --workspace` 140 项全 ok。GOP 常量是否已入 schema 待与 S4 对齐 |
+| **S3 编译器接入** | 🟡 仅识别，**拒绝编译** | `cpp/air-to-nir/src/air_to_nir_cabi.cpp:268-272` 识别 `NM_AIR_CHIP_ADRENO_825` 但拒绝；`cpp/compiler-shim/src/compiler_shim.cpp:315` 识别 `0x44030000`；`air_to_nir_cabi.h:17` 自注 `requires Mesa gen8 IR3 (not in pinned Mesa 85fda3b3)` |
+| **S4 规划层移植** | ✅（参数层） | `rust/metal-plan/src/layout.rs:17-38` 825 usable `0x23B000`、tile 64×32、4 CCU / 2 slice；A740/750 旧分支仍在，靠 `chip_id` 分派 |
+| **S5 新建 `cpp/pm4-a825`** | 🟢 真值壳 + IBWriter + sysmem A2D clear | `pm4_a825_hw.h`（含未提交面板时序真值）、`ib_writer_a825.*`、`emitter_a825.*`（39 dword A825 clear，A8XX `0x85xx` bank，拒 A7XX `0x8400`）、`pm4_a825_emitter_test.cpp`（419 行）、`tools/run_cpp_tests.py` 已接线；ASan/UBSan PASS、9 项 ok、0 warning。证据 `evidence/W03/GPU/S5-pm4-a825-emitter.md` |
+| **S6 iOS26 前端/后端对接** | 🟡 走 K90 路线 + `AnnibaleTransport` 未实现 | 真机使用 K90 `annibalemetal.m`（`_MTLDevice` + `initWithAcceleratorPort:` + AnnibaleGPU MSM-shaped）+ `bsd/dev/adreno8`，不是 S3–S5 原生链；`rust/backend-xnu-adreno/src/annibale.rs`（157 行）仅 ABI 映射表 |
+| **S7 系统级验收** | 🟡 部分 | `diag45a`/`diag50`/`diag56`：`BKDisplayRenderOverlayAppleLogo` 清理、`[TouchEvents]`、桌面显示、Preferences/Maps 等 App 提交与 `FENCE-DONE`；面板真值已取全（见 `S7-panel-gop-truth.md`）；但 120 Hz/LHBM/GOP 未对接，无帧率/温度留证，应用切换/白片/锁竞争未闭环 |
+
+### 1.2 上机真机台账（关键 diag）
+
+| 轮次 | 结果 | 关键实证 |
+|---|---|---|
+| `diag17`–`diag21` | 从首帧停止推进到 Metal 可用 | 16 KiB 内核页 / 4 KiB BO 对齐修复；`diag19`/`diag20-a` `wrc=0`；`diag20b`/`diag21` 暴露竞态链 `napSubmit fence=0 → ring full → RECOVER_ABORT hwsched_start` |
+| `diag23` | USBCDC 控制通道 | SXNU1 `STATUS`/`SHELL`/`REBOOT`；`tools/sxnu_control.py` |
+| `diag26` | SMMU 竞态单跑 PASS | 偶发 `fsr=0x8` 未归因，未改 TLB 策略 |
+| **`diag35` / `diag36g`** | **PASS（GPU 零地址解映射修复）** | `BO_FAIL=0`、`wrc=0` 83/77、`didFinishFirstBoot=1`；根因 `AnnibaleGPUMemory.inc reap()` 对 `address=0` 无条件解映射 + `adreno8_bo.c` 缺 `if (address == 0) return true;`；补丁 `patches/0036-*.patch` |
+| `diag36/a–e` | 0 字节 | 已排除 cmdline 长度/打包；归因各驱动开关，非 GPU fault |
+| `diag42a` | cmdline NUL 修复基线 | `loader payload_text()` 要求 cmdline 内含 NUL；`source/tools/repack_boot.py` |
+| `diag45b`–`diag48` | HFI/BO 生命周期取证 | Android gen8.6.0 HFI 队列与 XNU bit 级同构；诊断内核只读快照 + 128 项 BO 事件 ring；diag47 真机未复现 P3，HFI 启动 9 条全 ACK |
+| **`diag49` → `diag50`** | **SMMU 权限故障根因与修复 PASS** | `adreno8_smmu.c:1228` `~SMMU_GRANULE_MASK` 32 位提升导致 64 位 VA 高位截断；改 `~(uint64_t)SMMU_GRANULE_MASK` + release guard PTE 后 `adreno8_space_publish_range`；diag50 真机 `smmu_fault=0`、`A8-SNAP=0`、`[NM-V2]` 1039 条、`FENCE-DONE` 78 条、Preferences `responds=1`；日志 `evidence/W03/GPU/diag50-20261229.log` |
+| **`diag55` → `diag56`** | **`IB unmapped` 根因与修复 PASS** | `adreno8_bo_mapped()` 误用页对齐 `bo_range()` 检查非 4 KiB 偏移 IB；改逐真实触及页检查 + `IB unaligned start ... ok` 诊断；diag56 真机 8 次非对齐 IB 被接受、`context_fail=0`、`GPU_REPORT=0`、`Failed to allocate MTLTexture=0`；Maps `rp=1206x2622` `FENCE-DONE ms=5.62`；日志在仓库外 `$K/out/logs/diag56-20261229.log`，结论 `evidence/W03/GPU/P3-diag56-ib-unaligned-fix-20261229.md` |
+
+> 上述内核改动以 `patches/9901-onyx-gpu-diag46-56-uncommitted.patch` 与 `source/kernel-gpu/` 当前源码快照完整收录；其中 diag50/diag56 修复**尚未提交到内核 git 仓库**，本归档是它们第一次完整进入版本控制。
+
+### 1.3 真值采集
+
+- `P-GAP-825-寄存器真值报告.md`：Android KGSL UAPI 读回（GMEM、UBWC、HIGHEST_BANK_BIT、MIN_ACCESS_LENGTH 等）；`evidence/W1/GPU/kgsl-properties.txt`、`kgsl_probe.S`、`freedreno_devices.py`。
+- `S7-panel-gop-truth.md`：面板 `o10u_42_02_0a_dsc_vid`、1280×2772、htotal 1370/vtotal 2848、pclk 468.2112 MHz、DSR clock `0x42385cb0`、DSC 640×12 bpp8 bpc10、stride 5120、UBWC swizzle 6、11 档频点 264–1150 MHz。
+- `android-fw-msm_kgsl-gen860-truth-20261229.md`：官方 vendor_boot DTB 与 live DTB 逐行一致、`adreno_gpu_core_gen8_6_0` 字段复核、HFI feature ID 表与 XNU boot 序列差异。
+
+---
+
+## 2. 未做到 / 只做到一半（诚实边界）
+
+| 项 | 当前状态 | 影响 |
+|---|---|---|
+| **Mesa gen8 IR3 静态库与编译链** | ❌ 未做；S3 直接拒绝 A825 | 无法把 Apple AIR 编成 A825 IR3 指令，原生栈不能用 |
+| **`cpp/pm4-a825` 全量发射器** | 🟡 仅 sysmem A2D clear（39 dword）+ IBWriter + 真值壳 | 缺 gmem / ubwc5 / descriptors / sysmem_3d / MSAA / MRT / 间接绘制 / per-tile state，无法替代 `cpp/pm4-a740` |
+| **A825 描述符与 UBWC5 布局** | 🟡 `a8xx-descriptor-layout.md` 已按 Mesa 26.2.5 重排，未进生成代码 | 纹理/采样描述符与 UBWC5/宏块真值未进 PM4 路径 |
+| **`MACROTILE_MODE` 真值** | ❌ DT / KGSL 均无对应字段，现按 diag18 固定 1 | 未逐寄存器对照 Mesa a8xx 定义复核，**不猜改** |
+| **`rust/backend-xnu-adreno` 的 `AnnibaleTransport`** | ❌ 未实现（只有 `annibale.rs` 157 行 ABI 映射表） | NativeMetal V2 无法直接连 AnnibaleGPU user client |
+| **S7 120 Hz / GOP / LHBM 对接** | 🟡 常量真值已入库 `pm4_a825_hw.h`（未提交部分），未接 XNU 显示路径 | 未建立 120 Hz 帧率/撕裂/延迟基线 |
+| **120 Hz 三档性能验收** | ❌ 未做 | 无 onyx 自身 FPS / p99 / GPU ms / 温度留证，无 A/B/C 档结论 |
+| **持久化启动** | 🟡 另有 v7 双系统记录（`onyx-ios26/docs/progress/2026-12-30-persistent-dualboot-v7-and-peripheral-status.md`），但**不等于原生栈持久启动** | 所有 GPU 真机验证仍是 RAM-only `fastboot boot`，断电回 Android |
+| **第三方 App 全量可用性** | 🟡 Preferences/Maps/TrollStore/Photos/FaceTime/MobileCal 有提交与 `FENCE-DONE`；Settings 主页面 1206×2622 提交未观察到，P3 白片/点设置卡住仍属未闭环 | 不能称「日常可用」 |
+| **`cffdump` 交叉校验** | ❌ 未做 | S5 39 dword 发射序列仅主机包解码与寄存器真值比对，未做 Mesa 反汇编等价校验 |
+| **偶发 SMMU / `NO_RANGE reserve` / 日志停滞** | 🟡 diag26 单跑 PASS 未归因；diag56 有 104 次 `bo map refused (2)`；diag50 t≈110 s 日志停止增长 | 稳定性Remaining风险 |
+| **上游 PR 回灌** | ❌ 无 | 与成功项目 `zus12873` / `breezeczz` 的 8+ PR 上游闭环形成明显差距 |
+
+---
+
+## 3. 还缺哪些（按阻塞优先级，可直接作为待办清单）
+
+### P0 — 原生化硬阻塞（不做则 S3–S6 全部无法推进）
+1. **可编 gen8 IR3 的 Mesa 构建树**：以 Mesa 26.2.5 `src/freedreno/ir3` gen8 后端替代 pin `85fda3b36405`，静态编译 `libnir.a` / `libir3.a` / `libfreedreno_ir3.a`；参考 `chashaochang/NativeMetal-Adreno830/patches/Mesa.patch` 的 22 文件清单（特别是 `ir3_a6xx.c`、`ir3_nir.c`、`ir3_ra.c`、`ir3_sched.c`、`ir3_preamble.c`、`freedreno_devices.py`），但所有 A825 设备参数必须取本机真值，不抄 A830/A840。
+2. **`cpp/air-to-nir/src/ir3_pipeline.cpp` 参数化**：把 `ir3_shader_get_variant(0x43050a01)` 换成按 `NM_AIR_CHIP_ADRENO_825 → 0x44030000` 分派；保留 `HAVE_FUNC_ATTRIBUTE_PACKED=1` ABI 断言与 Format-v3 原子磁盘缓存；先跑 `run_air_tests.py` 全通。
+3. **`MACROTILE_MODE` 逐寄存器复核**：从 Android `msm_kgsl.ko` / Mesa `a8xx_825` / live MMIO 找到确定来源后才写常量，否则保持未定义。
+
+### P1 — A825 原生 PM4 与规划层闭环
+4. **`cpp/pm4-a825` 补齐**：gmem tile budget 落地、UBWC5 描述符（`a8xx_descriptors.xml` 生成头）、sysmem_3d、MSAA 4×、多 MRT、间接绘制、per-tile state；用 `cffdump` 与主机测试双向校验。
+5. **`rust/metal-plan` 移除 740/750 旧分支硬编码**，所有页长/对齐一律 PAGE_SIZE / `NM_A825_*`。
+6. **`verify_rust_cpp_e2e.py` + `cargo test --workspace` + `run_cpp_tests.py` 五件套全 PASS**（当前只有部分通过）。
+
+### P2 — 前端与内核 ABI 对接
+7. **实现 `AnnibaleTransport`（21 方法）**：把 `backend-xnu-adreno` 的 `NativeAdrenoABI v2` / `Method 21 SubmitManifestFlex` 映射到已真机验证的 AnnibaleGPU user client；或反过来评估内核侧 ABI 等价替换（仅在寄存器/GMU/HFI/SMMU 全对齐后，且保留 `diag35`/`diag50`/`diag56` 零容忍门禁）。
+8. **120 Hz GOP/扫描输出对接**：把 `pm4_a825_hw.h` 中已取真值的 htotal/vtotal/pclk/DSC/stride 接到 XNU 显示路径与 `GopFramebuffer` 语义；核对 UBWC5 swizzle 6 伴随面生命周期（对标 `breezeczz` 的 UBWC4 companion publisher 保护思路，参数按 UBWC5 重取）。
+
+### P3 — 系统级验收与工程化
+9. **独立 `NativeAdrenoMetalV2.bundle` 构建与部署链**：参照 `TongHuaQWQ` 解耦 workflow（bundle 与内核分别构建、CDHash/trust-registry 管理、可回退），替换目前 `tools/build-nativemetal.sh` 依赖的 `build-stage2-ios26-arm64e.sh`（本机**不存在**该脚本，见下）。
+10. **统一帧诊断时间线**：USBCDC 上落 `gpu-trace` / `gpu-perf` 等价事件，建立 onyx 1280×2772@120 Hz 基线后再谈 A/B/C 三档门槛。
+11. **稳定性收尾**：`NO_RANGE reserve` / `bo map refused (2)`、偶发 SMMU `fsr=0x8`、diag50 t≈110 s 日志停滞、Settings 主页面提交缺失。
+
+### P4 — 合规与上游化
+12. 严格不提交 Apple IPSW / 厂商固件 / 签名 blob（本仓已剔除 408 个厂商二进制并留 SHA-256 索引）；原生 A825 改动稳定后按 `zus12873` 模式拆 PR 回灌上游。
+
+---
+
+## 4. 关于 `tools/build-nativemetal.sh` 的重要说明
+
+`source/tools/build-nativemetal.sh` 来自 `onyx-ios26`，其第 14 行要求源树内含 `build-stage2-ios26-arm64e.sh` 并产出 `build-onyx-a825-ios26-arm64e/NativeAdrenoMetalV2.dylib`。**本机全盘未找到 `build-stage2-ios26-arm64e.sh` 或任何 `NativeAdrenoMetalV2.dylib` 构建产物**。因此：
+- 本仓库提供的是**完整源码 + 测试与配置**，不是「一条命令即可复现 bundle」的交付；
+- 真机 `[NM-V2 pid=...]` 日志来自此前已部署到设备侧的运行态二进制，其干净重建路径需要按 P3-9 补齐（可复用 `chashaochang/NativeMetal-Adreno830/tools/build_gpu_clean.sh` 的 Linux `arm64e` 交叉模板 + Apple iPhoneOS SDK + Mesa gen8 静态库 + Rust `arm64e` target）。
+
+---
+
+## 5. 不可直接照搬的项（证据裁决）
+
+| 项 | 裁决 |
+|---|---|
+| A740 / A830 / A840 的 PM4、GMEM、UBWC 版本与描述符 | ❌ 不可抄；A825 = GMEM `0x260000` / 4 CCU / 2 slice / UBWC 5 / swizzle 6 |
+| `sheng` 3048×2032@120 Hz 的 FPS 门槛 | ❌ 不可照搬；onyx 为 1280×2772@120 Hz，需自建基线 |
+| `Firef1yfly/UniXNU-onyx` 的 GPU 实现 | ❌ 无 GPU 跑通记录，仅借 `text_offset=0` 板级事实 |
+| `insen01/yupei-adreno825-metal-build` 的 `turnip-a825-yupei.patch` | ⚠️ 同 GPU 但走 `metal2vulkan`+Turnip，是上游明标弃用路径，仅作固件/板级交叉参考 |
+| K90 `ANNIBALE_DUAL_CLUSTER` / SCMI / GEMNOC | ❌ onyx CPU 拓扑不同（EPSS 2+3+2+1），不可用 |
+| 任何无来源的 TLMM/PMIC/GPIO 写入 | ❌ 禁止；B3 `addr_w 0xb4` NACK 仍待供电轨与波形实测 |
+
+---
+
+详见 [`GAP-ANALYSIS.md`](GAP-ANALYSIS.md)、[`TRUTH.md`](TRUTH.md)、[`BENCHMARKS.md`](BENCHMARKS.md)、[`FILE-INDEX.md`](FILE-INDEX.md)。

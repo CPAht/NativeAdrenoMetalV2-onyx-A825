@@ -1,0 +1,29 @@
+== compile pm4_a825_emitter_test ==
+== run ==
+pm4-a825 S5 emitter test (Adreno 825 / onyx / 0x44030000)
+  ok: A8XX GRAS 0x85xx / TPL1 0xb2d2 / SP 0xa9bf / RB 0x8cxx register truth
+  ok: chip gate rejects 0x43050a01/0x43051401/0x44050001, keeps 0x44030000
+  ok: validate_sysmem_clear rejects zero/misaligned/oversize/undersize pitch
+  ok: RGBA8 R2D_UNORM8 colour packing (linear, sRGB, NaN/clamp)
+  ok: A2D clear sequence emits 39 dwords, A8XX 0x85xx bank only, CP_BLIT op=SCALE
+  ok: emit errors leave the IB untouched
+  ok: budget split re-emits preamble; max_segments / unsplittable pass refuse cleanly
+  ok: .rd export carries RD_CHIP_ID=0x44030000 and pm4-a825 tag
+  ok: IbWriter primitives + context_reg_bunch bank guard
+PASS: pm4-a825 IB writer + sysmem A2D clear emitter (ASan/UBSan clean)
+== compile/run pm4_a825_test ==
+PASS: pm4_a825_hw live truth + A740/A830 leak rejection + GMEM tile budget
+== run_cpp_tests.run_pm4_a825_tests ==
+PASS: pm4_a825_hw live truth + A740/A830 leak rejection + GMEM tile budget
+pm4-a825 S5 emitter test (Adreno 825 / onyx / 0x44030000)
+  ok: A8XX GRAS 0x85xx / TPL1 0xb2d2 / SP 0xa9bf / RB 0x8cxx register truth
+  ok: chip gate rejects 0x43050a01/0x43051401/0x44050001, keeps 0x44030000
+  ok: validate_sysmem_clear rejects zero/misaligned/oversize/undersize pitch
+  ok: RGBA8 R2D_UNORM8 colour packing (linear, sRGB, NaN/clamp)
+  ok: A2D clear sequence emits 39 dwords, A8XX 0x85xx bank only, CP_BLIT op=SCALE
+  ok: emit errors leave the IB untouched
+  ok: budget split re-emits preamble; max_segments / unsplittable pass refuse cleanly
+  ok: .rd export carries RD_CHIP_ID=0x44030000 and pm4-a825 tag
+  ok: IbWriter primitives + context_reg_bunch bank guard
+PASS: pm4-a825 IB writer + sysmem A2D clear emitter (ASan/UBSan clean)
+run_pm4_a825_tests OK

@@ -1,0 +1,55 @@
+=== M2-M6 VALIDATION 2026-12-28 17:14:42 CST ===
+HEAD=19d7e705ad716b3659908a7bc2eb7536de0b65e0 BRANCH=feat/adreno825-ios26
+--- M0 verify_schemas.py
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: 4 schemas validated (35 structs, 0 implicit padding)
+PASS: All cross-language schema contract checks green
+EXIT=0
+--- M0 verify_mesa_pin.py
+PASS: all 11 Mesa XML headers bit-exact reproduced from pinned commit 85fda3b36405bcaea8bffc64aa4f2651dc90770d
+EXIT=0
+--- M2/M4/M6 cargo test --workspace
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 29 tests
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 52 tests
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 44 tests
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+EXIT=0
+--- M3/M5 python3 tools/run_cpp_tests.py
+PASS: Track H cd88bv A740 CACHE_CLEAN-only UCHE writeback, CP_MEM_WRITE keeps CACHE_FLUSH7
+PASS: Track H cd88bv MTLEvent signal writeback-only, wait still invalidates
+PASS: nm_a740_pack_buffer_descriptor 573MB clamp (no HEIGHT bitfield wrap)
+PASS: In-pass SYSMEM NM_CMD_BARRIER dispatches to slim 1-WFI emit_a740_fb_fetch_barrier
+PASS: sysmem_mrt_dirty_mask_ skips redundant MRT writes and resets on all boundaries
+PASS: sysmem_fast_chain_ fast-chains 1x 1-MRT non-layered SYSMEM passes with all 6 safety guards
+PASS: NM-1 A740 FLUSH_PER_OVERLAP + NM-2 null texture descriptor + NM-3 SP_GFX_BINDLESS_BASE segment-split restore
+PASS: Persistent PSO disk cache PM4 SDS bit-for-bit relocation parity (sharded .nmpso + flat Seatbelt functions<u64>.data)
+PASS: pm4_a740_test (Compute/Blit/Sysmem3D/BindlessDesc/GMEM-L2/UBWC4-L3/MSAA4x-VP16-L5/L67/L8A/Phase5A-GmemFusion/P0-1-LinkageSysvals/Run3-BlendVtx/Run4-BR-Init-BGR10A2/Run5-Frame2/AuditV6-PassA/Run7-HighDrawPassSplit/Run8-Stencil8-D32S8-BFStencil/InProcessEmitParity/RG11B10ClearRNE/Run18-PrimRestart-GmemTileReset-DescSwiz/MesaFlushOrder/NM02-GmemIB2/NM04a-UnalignedPreload-SDS-NoReloc/FbFetchFsTexOrder-FusedSdsSeam/Packed16Formats/Rgb9e5Snorm16Clear/GmemScissorClip/BoRefIndex/PacketCapacity/BC1toBC7-BlockDescLayoutBlit/FsPrefetchAfterPipeBind/#164+#179+#199+#214+#225+#228+#237+#240+#546, ASan/UBSan clean)
+PASS: compiler_shim_test (ASan/UBSan clean)
+PASS: pm4_a825_hw live truth + A740/A830 leak rejection + GMEM tile budget
+PASS: pm4_a740_test ASan/UBSan passed (SKIP: cffdump packet cross-check; set NM_CFFDUMP to enable)
+EXIT=0

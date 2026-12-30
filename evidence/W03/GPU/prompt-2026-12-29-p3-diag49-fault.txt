@@ -1,0 +1,26 @@
+你是协同排查内核 GPU/SMMU 故障的工程师。设备 REDMI Turbo 4 Pro (onyx, SM8735, Adreno 825, iOS 26.6.2 HackiOS/XNU)。现象：桌面能进，点设置后白卡片卡死。我们已抓到 diag49 真机 SMMU fault 与 BO 事件，并在对照 K90 v0.3.9 源码时发现两处差异。请你独立判断根因、验证我们的修复是否充分，以及给出最小验证/回退方案。不要泛泛而谈。
+
+【diag49 真机证据（日志原文摘要）】
+- smmu_fault ctx=0 fsr=0x8 far=0x17f890800 fsynr0=0x50013 fsynr1=0x4 sctlr=0x27 leaf_pte=0x80000bfccc8f47 guard_pte=0xe00008d4970ec3 is_guard=0 is_external=0
+  (FSR=0x8 = permission fault per SMMU spec; 当前页表 leaf PTE 是 RW 非只读，非 guard，非 EXTERNAL)
+- fault 0x17f890800:
+  held by ro BO 0x17f890000+0x24000 (144KB) off=2048 pid=244 reserved_ms=23 released_ms=3 last=1837 retired=1837 mapped_ms=23 tag=0
+  held by rw BO 0x17f890000+0x1c000 (112KB) off=2048 pid=244 reserved_ms=2 released_ms=-1 last=0 retired=0 mapped_ms=2 tag=0x2
+- bo_fault_ev:
+  R/C/T age=23ms addr=0x17f890000 size=144KB pid=244 last=0 retired=0 tag=0
+  L age=3ms addr=0x17f890000 size=144KB pid=244 last=1837 retired=1837 tag=0
+  R age=2ms addr=0x17f890000 size=112KB pid=244 last=0 retired=0 tag=0x2
+  C age=2ms addr=0x17f890000 size=116KB pid=244 last=0 retired=0 tag=0x1
+  T age=2ms addr=0x17f890000 size=116KB pid=244 last=0 retired=0 tag=0x1
+- A8-SNAP reason=wait_timeout fence=1838; GPU_REPORT why=faulted last=1838 retired=1837; IB 扫描 ts1838_ib0 (SpringBoard pid244) 命中 word=0x7f890000，邻域 40890083 7f890000 00000001 00004001（64位地址 0x1_7f890000），说明命令流确实引用该 VA。
+- onyx 的 adreno8_smmu.c:1228-1229:
+  uint64_t start = va & ~SMMU_GRANULE_MASK;
+  uint64_t end = (va + size + SMMU_GRANULE - 1) & ~SMMU_GRANULE_MASK;
+  其中 #define SMMU_GRANULE 4096u, #define SMMU_GRANULE_MASK (SMMU_GRANULE-1)，即 ~SMMU_GRANULE_MASK 是 32 位 0xfffff000，提升到 uint64_t 时高 32 位全 0。va=0x17f890000 时 start=0x7f890000, end=0x7f8b3000，TLBIVA 逐页失效写到错误 IOVA（丢掉 0x100000000 高位）；按范围算正好 <=64 页，走逐页 TLBIVA 而非 space_sync。K90 v0.3.9 同一文件已改成 `~(uint64_t)SMMU_GRANULE_MASK` 并注释“mask is 32 bits wide: inverted as it is, it takes the upper half of the address away”。
+- 另一处 K90 差异：K90 adreno8_bo.c release() 在清 guard PTE 后调用 adreno8_space_publish_range(address+size, 4096) 做 clean+TLB invalidation，注释称防止 stale TLB/DRAM guard entry 在后续 writable BO 复用该 VA 时触发写权限 fault；onyx 当前只做 `*guard=0`（且 onyx 允许 guard 被相邻 BO 占用，非 guard_pte 时不动 guard）。
+
+【请回答】
+1) 上述 32 位掩码截断是否足以解释 0x17f890800 permission fault（旧 144KB RO 映射 TLB 未按正确 VA 失效，同 IOVA 改为 RW 后仍命中旧只读翻译）？还有没有其它必须一起修的点（如 space_sync 的 TLBSYNC/TLBSTATUS 时序、dsb、nG/ASID、bo_release guard publish、unmap 顺序）？
+2) 对 onyx 的 bo_release，若保持“相邻 client-chosen BO 占用 guard 则不动”的语义，最小安全补丁应怎么写？是否只需 guard==bo_guard_pte 时清 0 后 publish_range(address+size,4096) 并失败返回 bo_fail("release TLB synchronization")？
+3) 建议的 diag50 验证项/日志检查点与回退开关；注意 A 槽 Android 绝对不能动，只允许 RAM-only fastboot boot。另外之前测试 adreno8_tlbiva=0（强制 space_sync 整上下文 TLBIASID）时 340s 无 USB 日志就回 Android，如何解释/是否与本文无关？
+请给明确结论和优先级。

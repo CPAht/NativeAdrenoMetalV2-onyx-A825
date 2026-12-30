@@ -1,0 +1,54 @@
+### META stream bytes content=3161 reasoning=1377
+### REASONING
+**Evaluating ARM SMMU-500 specifications**
+
+I am currently analyzing the SMMU-500 architecture alongside the Adreno 825 and XNU driver specifics to address the technical questions accurately, focusing specifically on the standard AArch CB_TLBIVA register formatting without requiring external web verification.
+
+**Validating SMMU register formats**
+
+I am now dissecting the exact bitfield layouts for the `SMMU_CBn_TLBIVA` register, confirming how ASID and virtual address alignments map onto AArch64 formats. Concurrently, I am reviewing the synchronization sequences using `CB_TLBSYNC` alongside the buffer allocation and guard reuse logic to ensure precise execution.
+
+**Correlating GPU fault timelines**
+
+I am tracing the sequence of buffer reservations and command submissions, focusing on how handle 669's guard page reuse aligns with the 142ms wait timeout. By mapping the exact reservation timestamp against the GPU lock acquisition, I can pinpoint why the older command payload faulted on that specific address.
+
+**Analyzing ARM fault status registers**
+
+I am decoding the ARM SMMU-500 fault status register, noting specifically that `FSR=0x8` denotes a Permission Fault rather than a Translation Fault. This indicates the target page must have been mapped read-only as a guard page when accessed, confirming the timing overlap between conflicting buffer operations.
+
+
+### CONTENT
+### 结论
+1. **SMMU-500 TLBIVA/ASID/时序基本正确**，但 `reserve_at` 复用 guard 槽位时存在**“先写 PTE 覆盖 guard、后统一 TLB 失效”的窗口**；不过本次 `FSR=0x8`（Permission Fault，非 Translation Fault）说明**故障瞬间该页在 GPU/TLB 视角确实是只读的 `bo_guard_pte`**，高度指向 **ts1299（或前序未完工作）在 `handle 656` 挂上 guard 之后、或 `handle 669` 复用提交之前，对 `0x1ffe48280` 发起了写操作**。
+2. **`adreno8_tlbiva=0` 值得跑一次**，可快速排除“按页 TLBIVA 漏失效”导致的旧 RO TLB 残留，但**不能**区分“野写打到 guard”与“PTE 尚未 commit/TLB 尚未失效前新 BO 已被使用”。
+3. **当前最值得立刻做的低风险修复**：在 `reserve_at` 复用 `bo_guard_pte` 时**立即对旧 guard 页做一次 TLB 失效**（或直接禁止复用 guard 槽位，让新 BO 跳过 guard 页），可彻底消除“旧 RO TLB 残留”这一变量。
+
+---
+
+### 1) SMMU-500 TLBIVA 格式、时序与 `reserve_at` 分析
+- **TLBIVA / ASID / 时序**：
+  - `CB_TLBIVA = (context & 0xff) << 48 | (addr >> 12)` 符合 ARM SMMU-500 AArch64 Stage-1 规范（`[55:48]` 为 ASID，`[43:0]` 为 `VA[55:12]`）；`TTBR0` 中 `context=0` 对应 `ASID=0`，两者一致。
+  - `TLBIVA` → settle（需确保前序 PTE 写已 `dsb sy` 落到内存）→ `CB_TLBSYNC` → 轮询 `CB_TLBSTATUS.SACTIVE == 0` 时序正确。
+- **`reserve_at` 与 guard 复用**：
+  - `reserve_at` 允许 `want` 命中 `bo_guard_pte` 并将其覆写为 `EXTERNAL`，随后 `napBoMap` 逐页 `bo_map` 写 RW PTE，最后 `bo_commit` 才调 `tlb_invalidate_range`。
+  - **潜在问题**：只要 `napBoMap` 持有 `gGPULock` 且在 `bo_commit` 完成前不把该 IOVA 交给 GPU，正常流程不会在 commit 前被 GPU 访问；**但如果** GPU 上有**滞后的野写/stale 指针**恰好在 `handle 656` 挂上 guard（T-69ms）到 `handle 669` commit 完成（T-3ms）之间命中 `0x1ffe48280`，就会触发 `FSR=0x8`（PF）。另外，若 `bo_commit` 前 `bo_guard_pte` 已被覆写而 `publish_range` 漏掉某页或 TLB 失效有窗口，也会残留旧 RO TLB。
+
+### 2) `adreno8_tlbiva=0` 是否值得跑？
+- **值得，成本极低（只改 boot-arg）**。
+- **能区分**：若切换为全量 `CB_TLBASID` 失效后故障消失，说明 `tlb_invalidate_range` 的按页 `CB_TLBIVA` 存在漏失效/地址对齐/barrier 问题。
+- **不能区分**：若故障依旧，无法区分“ts1299 对 `0x1ffe48280` 野写”还是“GPU 在 `handle 669` 完成 `bo_commit` 前就访问了该地址”。
+
+### 3) diag49 最小诊断字段清单（全走 `diag21` / IOLog）
+在 `adreno8_space_faulted` 与 `napBoMap` 补充以下最小字段即可一锤定音：
+1. **SMMU 现场（`space_faulted`）**：用 `diag21` 打印 `FSR / FAR / FSYNR0 / FSYNR1 / SCTLR` 及 `leaf PTE`（确认故障瞬间页表里到底是 `bo_guard_pte` 还是 `0xF47` RW）。
+2. **BO 生命周期精确时间戳（`napBoMap` / `bo_release`）**：针对命中 `FAR` 所在页的最近两次操作，记录 `reserve`、`map_done`、`commit_done`（含是否触发 `guard_reuse=1`）的 `mach_absolute_time()`，与 `space_faulted` 触发时间直接对齐。
+3. **CP 现场（`space_faulted` 或 hang dump）**：打印当前 `CP_IB1_BASE / REM / INIT` 及故障点前后 ±4 个 PM4 DWORD；在 `ts1299`（以及 `ts1298`）的 IB1/间接 IB 中扫描是否包含 `0x1ffe48000` / `0x1ffe48280`（或相邻 `0x1ffe40000`）。
+
+### 4) 现在就能做的低风险修复
+**建议先做一个低风险隔离补丁（不等 diag49 也可合入）**：
+- **禁止 `reserve_at` 复用 `bo_guard_pte` 槽位**（把 `bo_guard_pte` 当作已占用页，新 BO 顺延到下一页），或在 `reserve_at` 覆写 `bo_guard_pte` 时**立刻对该页做一次 `tlb_invalidate_range(want, PAGE_SIZE)`**。
+- **效果**：如果 diag49 前故障直接消失，说明根因就是 guard 槽位复用 + TLB 窗口；如果故障变成 `FSR=0x2`（Translation Fault）或依然命中 `handle 656` 的 guard，则 **100% 实锤是 ts1299 野写**。
+
+### 5) 若确认野写，定位 NativeMetal 825 的最快路径
+1. **先查资源生命周期**：`0x1ffe48280` 在 1.2s 前属于已释放的旧 32KB BO（`retired=1254`），2.1s 前属于 64KB BO。重点排查 `backboardd`（pid=227）在 `点设置` 动画/新卡片创建时，是否存在 **MTLBuffer/MTLTexture 释放后未等 fence 完成就被新提交（ts1299）的 bindless descriptor 引用**。
+2. **再查 UBWC / 纹理尺寸计算**：偏移 `+0x280` 位于 32KB 边界内，若某张与 `handle 656`（`0x1ffe00000 + 0x48000`）绑定的纹理/RT 在 PM4 中写入了错误的 `stride / height / UBWC meta+plane 偏移`，会直接写穿 `0x1ffe48000` 的 guard 页。对比 `ts1299` 中引用 `0x1ffe00000` 的 Surface/Texture 状态字与实际 BO 大小（288KB）即可快速定位。

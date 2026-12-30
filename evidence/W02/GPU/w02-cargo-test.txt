@@ -1,0 +1,20 @@
+warning: unused import: `ADRENO825_GMEM_BYTES`
+warning: unused import: `OpenOptions`
+warning: unused import: `AsRawFd`
+warning: unused imports: `Ordering` and `fence`
+warning: unused imports: `ADRENO740_PAGE_BYTES`, `ImageLayout`, `NmGpuAddress`, `NmVisibilityContract`, `PixelFormat`, and `ResourceKind`
+warning: unused variable: `unlocked_tunnel`
+warning: unused variable: `prof_want_ctrs`
+warning: unused variable: `prof_plan_us`
+warning: unused variable: `skip_compute`
+warning: unused variable: `skip_shaders`
+warning: unused variable: `dump_pm4_dir`
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tests::mid_call_error_cleanup_leaks_zero_bos_tokens_or_iova ... ok
+test tests::p3_scanout_cancel_flag_and_error_classification ... ok
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test rpc::tests::rpc_frame_roundtrip_and_errors ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

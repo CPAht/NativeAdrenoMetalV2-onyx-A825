@@ -1,0 +1,8 @@
+[13:15:15] fastboot boot rc=0 out=Sending 'boot.img' (98304 KB)                      OKAY [  2.352s]
+Booting                                            OKAY [  0.085s]
+Finished. Total time: 2.507s
+[13:15:34] port open /dev/cu.usbmodem80103
+[13:15:34] port open /dev/cu.usbmodem80101
+[13:20:55] final /dev/cu.usbmodem80103 bytes=0
+[13:20:55] final /dev/cu.usbmodem80101 bytes=697941
+[13:20:55] done total=697941

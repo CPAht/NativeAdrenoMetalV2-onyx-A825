@@ -1,0 +1,18 @@
+AnnibaleGPU[diag21]: tlbiva range va=0x13ff80000 start=0x13ff80000 end=0x13ffb9000 pages=57
+AnnibaleGPU[diag21]: tlbiva range va=0x13ff40000 start=0x13ff40000 end=0x13ff79000 pages=57
+AnnibaleGPU[diag21]: tlbiva range va=0x13ffbc000 start=0x13ffbc000 end=0x13ffc0000 pages=4
+AnnibaleGPU[diag21]: tlbiva range va=0x13ff80000 start=0x13ff80000 end=0x13ffb9000 pages=57
+AnnibaleGPU[diag21]: tlbiva range va=0x13ff40000 start=0x13ff40000 end=0x13ff79000 pages=57
+AnnibaleGPU[diag21]: tlbiva range va=0x13ffbc000 start=0x13ffbc000 end=0x13ffc0000 pages=4
+--- draw summary ---
+  46 [NM-V2 pid=127
+ 131 [NM-V2 pid=246
+ 173 [NM-V2 pid=27
+ 185 [NM-V2 pid=273
+ 527 [NM-V2 pid=35
+78
+--- reuse example ---
+AnnibaleGPU[native]: bo map handle 335 4194304 bytes at 0x181e00000 ro=1
+AnnibaleGPU[native]: bo map handle 360 12582912 bytes at 0x181e00000 ro=0
+--- preferences ---
+.apple.family/2 com.apple.iMessageAppsViewService/0 com.apple.icloud.apps.messages.business/1 com.apple.TrustMe/0 com.apple.Jellyfish/1 com.apple.HomeCaptiveViewService/0 com.apple.chrono.WidgetRenderer-Activities/0 com.apple.Fitness/3 com.apple.compass/0 com.apple.Device-Recovery-Assistant/0 com.apple.DiagnosticsService/83 com.apple.Home/8 com.apple.Preferences/0 com.apple.FamilyExtensionHost/1 com.apple.NFCUISceneService/0 com.apple.CheckerBoard/0 com.apple.CarTirePressure/0 com.apple.CarPlaySettings/0 com.apple.ScreenContinuityShell/0 com.apple.SupportFlow/0 com.apple.GradientPoster/1 com.apple.Bridge/2 com.apple.Home.HomeUIService/0 com.apple.FCAuthenticationUI/0 com.apple.AdaptiveMusicApp/2 com.apple.icloud.FindMyDevice.FindMyExtensionContainer/2 com.apple.Magnifier/2 com.apple.freeform/3 com.apple.HealthENLauncher/0 com.apple.AutoSettings/0 com.apple.AccessoryNotifications.SourceSelection/1 com.apple.calculator/1 com.apple.printcenter/1 com.apple.MediaRemoteUI/0 com.apple.chrono.WidgetRenderer-WatchFaceopenapp27 t=95 workspace=0x101378150 responds=1 bundle=com.apple.Preferences
