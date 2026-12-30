@@ -1,0 +1,7 @@
+M1 bin_size_gmem lrz ternary inverted: rc=1 KILLED | FAIL rgba8_L0_D1 tiledump[0]: dword[3] got=203a0008 exp=303a0008
+M2 overflow REF drops VSC_PAD: rc=1 KILLED | FAIL rgba8_L0_D1 binend: dword[14] got=00001040 exp=00001000
+M3 BIN_DATA5 draw offset *8: rc=1 KILLED | FAIL rgba8_L0_D1 tiledump[1]: dword[60] got=00002080 exp=00001040
+M4 pipe serpentine removed: rc=1 KILLED | FAIL rgba8_L0_D1 tiles: geom mismatch got=5 exp=4
+M5 scissor BR off-by-one: rc=1 KILLED | FAIL rgba8_L0_D1 tiledump[0]: dword[39] got=03a00100 exp=039f00ff
+M6 VSC draw_off swapped with size_off: rc=1 KILLED | FAIL rgba8_L0_D1 vsc: layout mismatch got=659712 exp=659712
+M7 tile draw pitch in BIN_DATA5 wrong slot: rc=1 KILLED | FAIL rgba8_L0_D1 tiledump[1]: dword[61] got=00001040 exp=00000004

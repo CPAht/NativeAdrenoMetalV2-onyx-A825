@@ -106,7 +106,7 @@ FD825 下的关键数值（golden 实例，`evidence/T2-gmem-planner/gmem-planne
 
 ## 5. 下一步（T2 续）
 
-1. **GMEM binning 的 PM4 发射**：把 planner 输出（`tile_w/h`、`pipe_config[]`、`pipe_sizes[]`）接入 A8XX 发射器（binning pass begin/end、`VSC_PIPE_CONFIG`、`SET_BIN_SIZE`、tile begin/end、resolve），寄存器用 pin 的 `a6xx.xml.h`/`a8xx` 生成头，逐字段断言；
+1. **GMEM binning 的 PM4 发射**：把 planner 输出（`tile_w/h`、`pipe_config[]`、`pipe_sizes[]`）接入 A8XX 发射器（binning pass begin/end、`VSC_PIPE_CONFIG`、`SET_BIN_SIZE`、tile begin/end、resolve），寄存器用 pin 的 `a6xx.xml.h`/`a8xx` 生成头，逐字段断言；**（2026-12-30 T2 第三步已完成 binning pass begin/end、`VSC_PIPE_CONFIG`、两种 `SET_BIN_SIZE`、window scissor/offset 与 hw/no-hw tile select，见 [`T2-gmem-emit-20261230.md`](T2-gmem-emit-20261230.md)；tile begin/end 余项与 resolve/store 仍待做）**
 2. **`sysmem_3d`**（对照 `cpp/pm4-a740/src/sysmem_3d.cpp` 5335 行，按 A8XX 真值重写）与 **MSAA/MRT** 状态；
 3. **描述符 → PM4 state 接线**：把 `descriptors_a825` 的 64B/16B 描述符写入 `SET_*_BUF` / bindless 表，`ubwc_a825` 的输出接描述符布局字段；
 4. Linux 侧 `cffdump` 校验 + 真机 `[NM-V2]` 原生栈闭环（T3）。
