@@ -10,7 +10,7 @@
 **两条线要分开看，不能混成一个「成功」：**
 
 1. **内核 GPU 线（K90 Annibale GP / `bsd/dev/adreno8`）已在真机跑通桌面与主屏**：`diag35` / `diag36g` / `diag45a` / `diag50` / `diag56` 多轮 RAM-only `fastboot boot` 通过关键判据（`BO_FAIL=0`、`wrc=0`、`didFinishFirstBoot=1`、`smmu_fault=0`），并把零地址解映射、64 位 TLBIVA 高位截断、非 4 KiB 对齐 IB 误判三条致命链修掉。
-2. **用户态 `NativeAdrenoMetalV2` 线已真机出现 `[NM-V2 pid=...]` 绘图提交与 `FENCE-DONE`，但 A825 原生发射/传输/扫描输出链路尚未闭环**：`diag50` 有 1039 条 `[NM-V2 pid=...]`、78 条 `FENCE-DONE`，`diag56` 中 Preferences/Maps 等 App 提交 `rc=0` 且完成；**T1（2026-12-30）已解除编译器硬阻塞**：把 AIR 前端与 `--chip-id` 合入 Mesa `85fda3b`（FD825），主机编出 `libair.a` + `libfreedreno_ir3.a` + `ir3_compiler`，`--chip-id 0x44030000` 已把 CoreImage / VideoToolbox 真实 Apple AIR 编成 117 / 516 指令的 A825 IR3（详见 [`T1-mesa-gen8-a825-ir3-20261230.md`](T1-mesa-gen8-a825-ir3-20261230.md)）；但 `cpp/pm4-a825` 仍只有真值壳 + IBWriter + sysmem A2D clear 39 dword 发射器，120 Hz GOP 对接与真机原生栈未做。
+2. **用户态 `NativeAdrenoMetalV2` 线已真机出现 `[NM-V2 pid=...]` 绘图提交与 `FENCE-DONE`，但 A825 原生发射/传输/扫描输出链路尚未闭环**：`diag50` 有 1039 条 `[NM-V2 pid=...]`、78 条 `FENCE-DONE`，`diag56` 中 Preferences/Maps 等 App 提交 `rc=0` 且完成；**T1（2026-12-30）已解除编译器硬阻塞**：把 AIR 前端与 `--chip-id` 合入 Mesa `85fda3b`（FD825），主机编出 `libair.a` + `libfreedreno_ir3.a` + `ir3_compiler`，`--chip-id 0x44030000` 已把 CoreImage / VideoToolbox 真实 Apple AIR 编成 117 / 516 指令的 A825 IR3（详见 [`T1-mesa-gen8-a825-ir3-20261230.md`](T1-mesa-gen8-a825-ir3-20261230.md)）；但 `cpp/pm4-a825` 仍只有真值壳 + IBWriter + sysmem A2D clear 39 dword 发射器；**T2 第一步（2026-12-30）**已完成 A8XX 描述符打包器（26 tex + 5 buf + 8 sampler 逐比特对拍）与 UBWC5 布局计算器（58 个 FD825 `fdl6_layout_image` 用例 2461 项一致，见 [`T2-a8xx-descriptors-20261230.md`](T2-a8xx-descriptors-20261230.md)），但 gmem/sysmem_3d/MSAA/MRT 发射、120 Hz GOP 对接与真机原生栈未做。
 
 **纯离线主机测试通过 ≠ 真机原生 A825 栈跑通；真机 `[NM-V2]` 提交 ≠ A825 原生编译链闭合。**
 
@@ -22,12 +22,12 @@
 
 | 阶段 | 状态 | 具体内容与本仓库证据 |
 |---|---|---|
-| **S0 源码与常量基线** | ✅ | `source/nativemetal-825` 完整保留 `feat/adreno825-ios26 @ 85667e3`（基 `19d7e705`）+ 未提交 S5 发射器。`verify_mesa_pin.py` PASS，11 个 Mesa 头 bit-exact，pin `85fda3b36405`；`cpp/pm4-a740/third_party/mesa-registers/generated/a6xx.xml.h` 含 2319 处 `A8XX_*`。证据 `evidence/W02/GPU/S0-S7-STATUS.md`、`source/nativemetal-825/manifests/mesa_pin.json` |
+| **S0 源码与常量基线** | ✅ | `source/nativemetal-825` 完整保留 `feat/adreno825-ios26 @ 85667e3`（基 `19d7e705`）+ 未提交 S5 发射器。`verify_mesa_pin.py` PASS，13 个 Mesa 头 bit-exact（含 T2 新增 `a8xx_descriptors.xml.h` / `a8xx_enums.xml.h`），pin `85fda3b36405`；`cpp/pm4-a740/third_party/mesa-registers/generated/a6xx.xml.h` 含 2319 处 `A8XX_*`。证据 `evidence/W02/GPU/S0-S7-STATUS.md`、`source/nativemetal-825/manifests/mesa_pin.json` |
 | **S1 内核 gen8 真值** | ✅ | `adreno8_gpu.c` GMEM probe pre / adopt / KGSL fallback；`annibale_gpu_dispatch.c` 825 / `0x260000` / `0x44030000` / VA 12 GiB / UBWC 5 / BANK 16 / TRAP `0x1fffffffff000`；真机 diag45a 三处 `GMEM probe pre ... =0`→KGSL base、`wrc=0` 82、无 SMMU fault；UBWC_SWIZZLE=6 由 DT `/proc/device-tree/soc/qcom,mdss_mdp@ae00000/qcom,sde-ubwc-swizzle` 证实。证据 `evidence/W02/GPU/S1-gmem-probe.md`、`S7-panel-gop-truth.md` |
 | **S2 契约与 schema** | ✅（参数层） | `schema/include/native_metal/resource_contract.h` CHIP_ID/GMEM/UBWC/VA 真值、`schema/rust/src/resource.rs`、`verify_schemas.py` PASS；`cargo test --workspace` 140 项全 ok。GOP 常量是否已入 schema 待与 S4 对齐 |
 | **S3 编译器接入** | 🟡 仅识别，**拒绝编译** | `cpp/air-to-nir/src/air_to_nir_cabi.cpp:268-272` 识别 `NM_AIR_CHIP_ADRENO_825` 但拒绝；`cpp/compiler-shim/src/compiler_shim.cpp:315` 识别 `0x44030000`；`air_to_nir_cabi.h:17` 自注 `requires Mesa gen8 IR3 (not in pinned Mesa 85fda3b3)` |
 | **S4 规划层移植** | ✅（参数层） | `rust/metal-plan/src/layout.rs:17-38` 825 usable `0x23B000`、tile 64×32、4 CCU / 2 slice；A740/750 旧分支仍在，靠 `chip_id` 分派 |
-| **S5 新建 `cpp/pm4-a825`** | 🟢 真值壳 + IBWriter + sysmem A2D clear | `pm4_a825_hw.h`（含未提交面板时序真值）、`ib_writer_a825.*`、`emitter_a825.*`（39 dword A825 clear，A8XX `0x85xx` bank，拒 A7XX `0x8400`）、`pm4_a825_emitter_test.cpp`（419 行）、`tools/run_cpp_tests.py` 已接线；ASan/UBSan PASS、9 项 ok、0 warning。证据 `evidence/W03/GPU/S5-pm4-a825-emitter.md` |
+| **S5 新建 `cpp/pm4-a825`** | 🟢 真值壳 + IBWriter + sysmem A2D clear + T2 描述符/UBWC5 布局 | `pm4_a825_hw.h`（含未提交面板时序真值）、`ib_writer_a825.*`、`emitter_a825.*`（39 dword A825 clear，A8XX `0x85xx` bank，拒 A7XX `0x8400`）、`pm4_a825_emitter_test.cpp`（419 行）、`tools/run_cpp_tests.py` 已接线；ASan/UBSan PASS、9 项 ok、0 warning。证据 `evidence/W03/GPU/S5-pm4-a825-emitter.md`。**T2 第一步**：`descriptors_a825.h/.cpp`（202+1132 行，26 tex + 5 buf + 8 sampler + null/UBO/负例 golden 逐比特一致）、`ubwc_a825.h/.cpp`（171+655 行，58 用例 2461 检查一致、120 项格式表实测）、`pm4_a825_descriptors_test.cpp` / `pm4_a825_ubwc_test.cpp`、C11 ABI 检查；证据 `evidence/T2-a8xx-descriptors/` |
 | **S6 iOS26 前端/后端对接** | 🟡 走 K90 路线 + `AnnibaleTransport` 未实现 | 真机使用 K90 `annibalemetal.m`（`_MTLDevice` + `initWithAcceleratorPort:` + AnnibaleGPU MSM-shaped）+ `bsd/dev/adreno8`，不是 S3–S5 原生链；`rust/backend-xnu-adreno/src/annibale.rs`（157 行）仅 ABI 映射表 |
 | **S7 系统级验收** | 🟡 部分 | `diag45a`/`diag50`/`diag56`：`BKDisplayRenderOverlayAppleLogo` 清理、`[TouchEvents]`、桌面显示、Preferences/Maps 等 App 提交与 `FENCE-DONE`；面板真值已取全（见 `S7-panel-gop-truth.md`）；但 120 Hz/LHBM/GOP 未对接，无帧率/温度留证，应用切换/白片/锁竞争未闭环 |
 
@@ -60,8 +60,8 @@
 | 项 | 当前状态 | 影响 |
 |---|---|---|
 | **Mesa gen8 IR3 静态库与编译链** | 🟢 **T1 主机完成、真机未验收** | `patches/t1/0001` 把 AIR 前端 + `--chip-id` 合入 Mesa `85fda3b`（FD825）；主机 `libair.a` 301 KB / `libfreedreno_ir3.a` 1.1 MB；A825 真实 AIR 编出 117/516 指令；`air_run` 像素回读与 iOS 侧未做 |
-| **`cpp/pm4-a825` 全量发射器** | 🟡 仅 sysmem A2D clear（39 dword）+ IBWriter + 真值壳 | 缺 gmem / ubwc5 / descriptors / sysmem_3d / MSAA / MRT / 间接绘制 / per-tile state，无法替代 `cpp/pm4-a740` |
-| **A825 描述符与 UBWC5 布局** | 🟡 `a8xx-descriptor-layout.md` 已按 Mesa 26.2.5 重排，未进生成代码 | 纹理/采样描述符与 UBWC5/宏块真值未进 PM4 路径 |
+| **`cpp/pm4-a825` 全量发射器** | 🟡 仅 sysmem A2D clear（39 dword）+ IBWriter + 真值壳 + T2 描述符/UBWC5 布局计算（主机对拍） | 缺 gmem planner / sysmem_3d / MSAA / MRT / 间接绘制 / per-tile state / 描述符→PM4 状态发射，无法替代 `cpp/pm4-a740` |
+| **A825 描述符与 UBWC5 布局** | 🟢 主机对拍完成（T2 第一步） | `descriptors_a825` 26 tex + 5 buf + 8 sampler golden 逐比特一致；`ubwc_a825` 58 个 FD825 `fdl6_layout_image` 用例 2461 项一致 + 120 项格式表；未上机、无 cffdump；FD825 GMEM usable 新真值 `0xF0000` 与旧常量 `0x23B000` 冲突待同步（`T2-a8xx-descriptors-20261230.md` §4） |
 | **`MACROTILE_MODE` 真值** | ❌ DT / KGSL 均无对应字段，现按 diag18 固定 1 | 未逐寄存器对照 Mesa a8xx 定义复核，**不猜改** |
 | **`rust/backend-xnu-adreno` 的 `AnnibaleTransport`** | ❌ 未实现（只有 `annibale.rs` 157 行 ABI 映射表） | NativeMetal V2 无法直接连 AnnibaleGPU user client |
 | **S7 120 Hz / GOP / LHBM 对接** | 🟡 常量真值已入库 `pm4_a825_hw.h`（未提交部分），未接 XNU 显示路径 | 未建立 120 Hz 帧率/撕裂/延迟基线 |
@@ -82,7 +82,7 @@
 3. **`MACROTILE_MODE` 逐寄存器复核**：从 Android `msm_kgsl.ko` / Mesa `a8xx_825` / live MMIO 找到确定来源后才写常量，否则保持未定义。
 
 ### P1 — A825 原生 PM4 与规划层闭环
-4. **`cpp/pm4-a825` 补齐**：gmem tile budget 落地、UBWC5 描述符（`a8xx_descriptors.xml` 生成头）、sysmem_3d、MSAA 4×、多 MRT、间接绘制、per-tile state；用 `cffdump` 与主机测试双向校验。
+4. **`cpp/pm4-a825` 补齐**：gmem tile budget 落地（先同步 GMEM usable 真值 `0xF0000`）、sysmem_3d、MSAA 4×、多 MRT、间接绘制、per-tile state、描述符→PM4 状态发射；用 `cffdump` 与主机测试双向校验。
 5. **`rust/metal-plan` 移除 740/750 旧分支硬编码**，所有页长/对齐一律 PAGE_SIZE / `NM_A825_*`。
 6. **`verify_rust_cpp_e2e.py` + `cargo test --workspace` + `run_cpp_tests.py` 五件套全 PASS**（当前只有部分通过）。
 

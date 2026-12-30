@@ -16,21 +16,25 @@
 | `evidence/onyx-ios26-docs/` | `/Users/ht/WorkBuddy/onyx-ios26/docs/` | 全量进展/分析/计划/外脑文档 |
 | `evidence/binary-manifest.sha256` | 同上原始树 | **408 个未上传厂商二进制/大日志**的路径、大小与 SHA-256（合规与体积原因） |
 | `docs/source-reports/` | `/Users/ht/Desktop/适配ios26/*.md` | 9 份桌面原始总报告全文 |
+| `evidence/T1-mesa-gen8-a825/` | Mesa 85fda3b + AIR 前端主机构建（2026-12-30） | T1 A825 sweep 原始日志、`.ir3.bin` 与 A740 对照（16 文件） |
+| `evidence/T2-a8xx-descriptors/` | Mesa 85fda3b FD825 源（2026-12-30） | T2 第一步对拍 oracle 源码、golden（描述符/布局/格式/GMEM）与测试日志（12 文件） |
+
 
 ## `.` (1 个文件)
 
-- `README.md` — 8,722 B
+- `README.md` — 10,183 B
 
-## `docs` (9 个文件)
+## `docs` (10 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 36,220 B
-- `GAP-ANALYSIS.md` — 13,631 B
-- `STATUS.md` — 15,324 B
+- `FILE-INDEX.md` — 38,157 B
+- `GAP-ANALYSIS.md` — 15,502 B
+- `STATUS.md` — 16,371 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
+- `T2-a8xx-descriptors-20261230.md` — 15,637 B
 - `TRUTH.md` — 8,910 B
 
 ## `docs/source-reports` (9 个文件)
@@ -106,6 +110,21 @@
 - `a825-VideoToolbox.ir3.bin` — 4,096 B
 - `a825-VideoToolbox.log` — 126,696 B
 - `a825-sweep.txt` — 1,393 B
+
+## `evidence/T2-a8xx-descriptors` (12 个文件)
+
+- `build.sh` — 3,905 B
+- `format-props.txt` — 11,894 B
+- `format_probe.cpp` — 8,412 B
+- `gmem-probe.txt` — 998 B
+- `gmem_probe.cpp` — 2,390 B
+- `layout-golden.txt` — 23,775 B
+- `layout_oracle.cpp` — 9,436 B
+- `oracle-golden.txt` — 9,117 B
+- `oracle.cpp` — 10,025 B
+- `run_cpp_tests.log` — 4,240 B
+- `sampler_oracle.cpp` — 4,271 B
+- `verify_mesa_pin.log` — 111 B
 
 ## `evidence/W0/GPU` (1 个文件)
 
@@ -842,7 +861,7 @@
 - `pm4_a740_test.cpp` — 930,368 B
 - `pm4_batch_to_rd.cpp` — 1,712 B
 
-## `source/nativemetal-825/cpp/pm4-a740/third_party/mesa-registers/generated` (12 个文件)
+## `source/nativemetal-825/cpp/pm4-a740/third_party/mesa-registers/generated` (14 个文件)
 
 - `a6xx-pack.xml.h` — 1,867,570 B
 - `a6xx.xml.h` — 623,896 B
@@ -850,6 +869,8 @@
 - `a6xx_enums.xml.h` — 8,411 B
 - `a7xx_enums.xml.h` — 6,146 B
 - `a7xx_perfcntrs.xml.h` — 39,321 B
+- `a8xx_descriptors.xml.h` — 18,467 B
+- `a8xx_enums.xml.h` — 9,840 B
 - `adreno-pm4-pack.xml.h` — 212,604 B
 - `adreno_common.xml.h` — 17,759 B
 - `adreno_control_regs.xml.h` — 37,478 B
@@ -882,27 +903,34 @@
 - `adreno_pm4.xml` — 94,755 B
 - `ocmem.xml` — 1,783 B
 
-## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (4 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (7 个文件)
 
+- `descriptors_a825.h` — 9,977 B
 - `emitter_a825.hpp` — 2,696 B
+- `fail_site.hpp` — 1,394 B
 - `ib_writer_a825.hpp` — 4,759 B
-- `mesa_a825_regs.hpp` — 2,640 B
+- `mesa_a825_regs.hpp` — 2,702 B
 - `pm4_a825_hw.h` — 4,120 B
+- `ubwc_a825.h` — 9,149 B
 
-## `source/nativemetal-825/cpp/pm4-a825/src` (3 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/src` (5 个文件)
 
+- `descriptors_a825.cpp` — 45,991 B
 - `emitter_a825.cpp` — 7,286 B
 - `ib_writer_a825.cpp` — 10,866 B
 - `pm4_a825_chip.cpp` — 1,629 B
+- `ubwc_a825.cpp` — 25,034 B
 
-## `source/nativemetal-825/cpp/pm4-a825/tests` (2 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/tests` (4 个文件)
 
+- `pm4_a825_descriptors_test.cpp` — 34,946 B
 - `pm4_a825_emitter_test.cpp` — 18,143 B
 - `pm4_a825_test.cpp` — 2,707 B
+- `pm4_a825_ubwc_test.cpp` — 49,346 B
 
 ## `source/nativemetal-825/manifests` (3 个文件)
 
-- `mesa_pin.json` — 6,162 B
+- `mesa_pin.json` — 6,665 B
 - `rd_170_manifest.json` — 240,750 B
 - `xnu_mesa_audit.json` — 5,571 B
 
@@ -1046,10 +1074,10 @@
 ## `source/nativemetal-825/tools` (7 个文件)
 
 - `generate_rd_manifest.py` — 16,146 B
-- `run_cpp_tests.py` — 32,126 B
+- `run_cpp_tests.py` — 34,127 B
 - `run_objc_tests.py` — 7,688 B
 - `rust_arm64e_pac.cpp` — 5,798 B
-- `verify_mesa_pin.py` — 4,587 B
+- `verify_mesa_pin.py` — 4,727 B
 - `verify_rust_cpp_e2e.py` — 17,435 B
 - `verify_schemas.py` — 4,926 B
 
@@ -1085,4 +1113,4 @@
 
 ---
 
-**合计：721 个文件**（不含 `.git`）。
+**合计：743 个文件**（不含 `.git`）。

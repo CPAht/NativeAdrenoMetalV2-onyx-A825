@@ -1,0 +1,217 @@
+layout rgba8_linear_2d fmt=RGBA8 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=0 ubwc_in=0
+  hdr pitch0=1024 pitchalign=8 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=262144 ubwc_layer_size=0 size=262144
+  lvl0 off=0 size0=262144 pitch=1024 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_2d fmt=RGBA8 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=1024 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=262144 ubwc_layer_size=0 size=262144
+  lvl0 off=0 size0=262144 pitch=1024 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_2d_mip4 fmt=RGBA8 w=256 h=256 d=1 levels=4 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=1024 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=352256 ubwc_layer_size=0 size=352256
+  lvl0 off=0 size0=262144 pitch=1024 uoff=0 usize0=0 upitch=0
+  lvl1 off=262144 size0=65536 pitch=512 uoff=0 usize0=0 upitch=0
+  lvl2 off=327680 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl3 off=344064 size0=8192 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_array4 fmt=RGBA8 w=128 h=128 d=1 levels=1 samples=1 layers=4 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=512 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=65536 ubwc_layer_size=0 size=262144
+  lvl0 off=0 size0=65536 pitch=512 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_16_min fmt=RGBA8 w=16 h=16 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=4096 ubwc_layer_size=0 size=4096
+  lvl0 off=0 size0=4096 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_15_fallback fmt=RGBA8 w=15 h=15 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=4096 ubwc_layer_size=0 size=4096
+  lvl0 off=0 size0=4096 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_16_mip5 fmt=RGBA8 w=16 h=16 d=1 levels=5 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=12288 ubwc_layer_size=0 size=12288
+  lvl0 off=0 size0=4096 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl1 off=4096 size0=2048 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl2 off=6144 size0=1024 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl3 off=7168 size0=512 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl4 off=7680 size0=1024 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_64_mip7 fmt=RGBA8 w=64 h=64 d=1 levels=7 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=36864 ubwc_layer_size=0 size=36864
+  lvl0 off=0 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl1 off=16384 size0=8192 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl2 off=24576 size0=4096 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl3 off=28672 size0=2048 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl4 off=30720 size0=1024 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl5 off=31744 size0=512 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl6 off=32256 size0=1024 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_ubwc_256 fmt=RGBA8 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1024 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=262144 ubwc_layer_size=4096 size=266240
+  lvl0 off=4096 size0=262144 pitch=1024 uoff=0 usize0=4096 upitch=64
+layout rgba8_ubwc_256_mip4 fmt=RGBA8 w=256 h=256 d=1 levels=4 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1024 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=352256 ubwc_layer_size=16384 size=368640
+  lvl0 off=16384 size0=262144 pitch=1024 uoff=0 usize0=4096 upitch=64
+  lvl1 off=278528 size0=65536 pitch=512 uoff=4096 usize0=4096 upitch=64
+  lvl2 off=344064 size0=16384 pitch=256 uoff=8192 usize0=4096 upitch=64
+  lvl3 off=360448 size0=8192 pitch=256 uoff=12288 usize0=4096 upitch=64
+layout rgba8_ubwc_256_array4 fmt=RGBA8 w=256 h=256 d=1 levels=1 samples=1 layers=4 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1024 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=262144 ubwc_layer_size=4096 size=1064960
+  lvl0 off=16384 size0=262144 pitch=1024 uoff=0 usize0=4096 upitch=64
+layout rgba8_ubwc_128_mip3_array2 fmt=RGBA8 w=128 h=128 d=1 levels=3 samples=1 layers=2 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=512 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=90112 ubwc_layer_size=12288 size=204800
+  lvl0 off=24576 size0=65536 pitch=512 uoff=0 usize0=4096 upitch=64
+  lvl1 off=90112 size0=16384 pitch=256 uoff=4096 usize0=4096 upitch=64
+  lvl2 off=106496 size0=8192 pitch=256 uoff=8192 usize0=4096 upitch=64
+layout rgba8_ubwc_1024_mip8 fmt=RGBA8 w=1024 h=1024 d=1 levels=8 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=4096 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=5603328 ubwc_layer_size=45056 size=5648384
+  lvl0 off=45056 size0=4194304 pitch=4096 uoff=0 usize0=16384 upitch=64
+  lvl1 off=4239360 size0=1048576 pitch=2048 uoff=16384 usize0=8192 upitch=64
+  lvl2 off=5287936 size0=262144 pitch=1024 uoff=24576 usize0=4096 upitch=64
+  lvl3 off=5550080 size0=65536 pitch=512 uoff=28672 usize0=4096 upitch=64
+  lvl4 off=5615616 size0=16384 pitch=256 uoff=32768 usize0=4096 upitch=64
+  lvl5 off=5632000 size0=8192 pitch=256 uoff=36864 usize0=4096 upitch=64
+  lvl6 off=5640192 size0=4096 pitch=256 uoff=40960 usize0=4096 upitch=64
+  lvl7 off=5644288 size0=2048 pitch=256 uoff=0 usize0=0 upitch=64
+layout rgba8_ubwc_1024_mip11_full fmt=RGBA8 w=1024 h=1024 d=1 levels=11 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=4096 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=5607424 ubwc_layer_size=45056 size=5652480
+  lvl0 off=45056 size0=4194304 pitch=4096 uoff=0 usize0=16384 upitch=64
+  lvl1 off=4239360 size0=1048576 pitch=2048 uoff=16384 usize0=8192 upitch=64
+  lvl2 off=5287936 size0=262144 pitch=1024 uoff=24576 usize0=4096 upitch=64
+  lvl3 off=5550080 size0=65536 pitch=512 uoff=28672 usize0=4096 upitch=64
+  lvl4 off=5615616 size0=16384 pitch=256 uoff=32768 usize0=4096 upitch=64
+  lvl5 off=5632000 size0=8192 pitch=256 uoff=36864 usize0=4096 upitch=64
+  lvl6 off=5640192 size0=4096 pitch=256 uoff=40960 usize0=4096 upitch=64
+  lvl7 off=5644288 size0=2048 pitch=256 uoff=0 usize0=0 upitch=64
+  lvl8 off=5646336 size0=1024 pitch=256 uoff=0 usize0=0 upitch=64
+  lvl9 off=5647360 size0=512 pitch=256 uoff=0 usize0=0 upitch=64
+  lvl10 off=5647872 size0=1024 pitch=256 uoff=0 usize0=0 upitch=64
+layout rgba8_ubwc_64 fmt=RGBA8 w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=16384 ubwc_layer_size=4096 size=20480
+  lvl0 off=4096 size0=16384 pitch=256 uoff=0 usize0=4096 upitch=64
+layout rgba8_ubwc_15_small fmt=RGBA8 w=15 h=15 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=256 pitchalign=8 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=4096 ubwc_layer_size=0 size=4096
+  lvl0 off=0 size0=4096 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_linear_ubwc_req_256 fmt=RGBA8 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=0 ubwc_in=1
+  hdr pitch0=1024 pitchalign=8 base_align=64 tile_mode=0 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=262144 ubwc_layer_size=0 size=262144
+  lvl0 off=0 size0=262144 pitch=1024 uoff=0 usize0=0 upitch=64
+layout rg8_ubwc_256 fmt=RG8 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=512 pitchalign=7 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=2 cpp_shift=1 ubwc_width0=64 lf_thresh=16 layer_size=131072 ubwc_layer_size=4096 size=135168
+  lvl0 off=4096 size0=131072 pitch=512 uoff=0 usize0=4096 upitch=64
+layout r8g8_linear_64 fmt=R8G8 w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=0 ubwc_in=0
+  hdr pitch0=128 pitchalign=7 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=1 cpp=2 cpp_shift=1 ubwc_width0=0 lf_thresh=16 layer_size=8192 ubwc_layer_size=0 size=8192
+  lvl0 off=0 size0=8192 pitch=128 uoff=0 usize0=0 upitch=0
+layout rgba16f_ubwc_128 fmt=RGBA16F w=128 h=128 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1024 pitchalign=9 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=8 cpp_shift=3 ubwc_width0=64 lf_thresh=16 layer_size=131072 ubwc_layer_size=4096 size=135168
+  lvl0 off=4096 size0=131072 pitch=1024 uoff=0 usize0=4096 upitch=64
+layout rgba16f_tiled_128_mip3 fmt=RGBA16F w=128 h=128 d=1 levels=3 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=1024 pitchalign=9 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=8 cpp_shift=3 ubwc_width0=0 lf_thresh=16 layer_size=180224 ubwc_layer_size=0 size=180224
+  lvl0 off=0 size0=131072 pitch=1024 uoff=0 usize0=0 upitch=0
+  lvl1 off=131072 size0=32768 pitch=512 uoff=0 usize0=0 upitch=0
+  lvl2 off=163840 size0=16384 pitch=512 uoff=0 usize0=0 upitch=0
+layout rgba16f_linear_64 fmt=RGBA16F w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=0 ubwc_in=0
+  hdr pitch0=512 pitchalign=9 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=1 cpp=8 cpp_shift=3 ubwc_width0=0 lf_thresh=16 layer_size=32768 ubwc_layer_size=0 size=32768
+  lvl0 off=0 size0=32768 pitch=512 uoff=0 usize0=0 upitch=0
+layout rgba8_msaa2_ubwc_64 fmt=RGBA8 w=64 h=64 d=1 levels=1 samples=2 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=512 pitchalign=9 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=8 cpp_shift=3 ubwc_width0=64 lf_thresh=16 layer_size=32768 ubwc_layer_size=4096 size=36864
+  lvl0 off=4096 size0=32768 pitch=512 uoff=0 usize0=4096 upitch=64
+layout rgba8_msaa4_tiled_64 fmt=RGBA8 w=64 h=64 d=1 levels=1 samples=4 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=1024 pitchalign=10 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=16 cpp_shift=4 ubwc_width0=0 lf_thresh=16 layer_size=65536 ubwc_layer_size=0 size=65536
+  lvl0 off=0 size0=65536 pitch=1024 uoff=0 usize0=0 upitch=0
+layout rgba8_msaa4_ubwc_64 fmt=RGBA8 w=64 h=64 d=1 levels=1 samples=4 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1024 pitchalign=10 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=16 cpp_shift=4 ubwc_width0=64 lf_thresh=16 layer_size=65536 ubwc_layer_size=4096 size=69632
+  lvl0 off=4096 size0=65536 pitch=1024 uoff=0 usize0=4096 upitch=64
+layout rgba8_msaa8_tiled_64 fmt=RGBA8 w=64 h=64 d=1 levels=1 samples=8 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=2048 pitchalign=11 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=32 cpp_shift=5 ubwc_width0=0 lf_thresh=16 layer_size=131072 ubwc_layer_size=0 size=131072
+  lvl0 off=0 size0=131072 pitch=2048 uoff=0 usize0=0 upitch=0
+layout r8_msaa4_ubwc_64 fmt=R8 w=64 h=64 d=1 levels=1 samples=4 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=16384 ubwc_layer_size=4096 size=20480
+  lvl0 off=4096 size0=16384 pitch=256 uoff=0 usize0=4096 upitch=64
+layout r8_msaa8_ubwc_64 fmt=R8 w=64 h=64 d=1 levels=1 samples=8 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=512 pitchalign=9 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=8 cpp_shift=3 ubwc_width0=64 lf_thresh=16 layer_size=32768 ubwc_layer_size=4096 size=36864
+  lvl0 off=4096 size0=32768 pitch=512 uoff=0 usize0=4096 upitch=64
+layout rgba8_linear_3d fmt=RGBA8 w=32 h=32 d=8 levels=1 samples=1 layers=1 is3d=1 plane=0 tile_in=0 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=0 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=0 ubwc_layer_size=0 size=65536
+  lvl0 off=0 size0=8192 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_3d fmt=RGBA8 w=32 h=32 d=8 levels=1 samples=1 layers=1 is3d=1 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=0 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=0 ubwc_layer_size=0 size=65536
+  lvl0 off=0 size0=8192 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_3d_d1 fmt=RGBA8 w=32 h=32 d=1 levels=1 samples=1 layers=1 is3d=1 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=0 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=0 ubwc_layer_size=0 size=8192
+  lvl0 off=0 size0=8192 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_3d_array2 fmt=RGBA8 w=32 h=32 d=4 levels=1 samples=1 layers=2 is3d=1 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=0 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=0 ubwc_layer_size=0 size=65536
+  lvl0 off=0 size0=8192 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_tiled_3d_mip3 fmt=RGBA8 w=64 h=64 d=4 levels=3 samples=1 layers=1 is3d=1 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=0 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=0 ubwc_layer_size=0 size=90112
+  lvl0 off=0 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl1 off=65536 size0=8192 pitch=256 uoff=0 usize0=0 upitch=0
+  lvl2 off=81920 size0=8192 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8_ubwc_256_3d fmt=RGBA8 w=256 h=256 d=4 levels=1 samples=1 layers=1 is3d=1 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1024 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=0 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=0 ubwc_layer_size=4096 size=1064960
+  lvl0 off=16384 size0=262144 pitch=1024 uoff=0 usize0=4096 upitch=64
+layout rgba8_ubwc_256_3d_mip2 fmt=RGBA8 w=256 h=256 d=4 levels=2 samples=1 layers=1 is3d=1 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1024 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=0 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=0 ubwc_layer_size=0 size=1179648
+  lvl0 off=0 size0=262144 pitch=1024 uoff=0 usize0=0 upitch=0
+  lvl1 off=1048576 size0=65536 pitch=512 uoff=0 usize0=0 upitch=0
+layout r8_ubwc_256_mip4 fmt=R8 w=256 h=256 d=1 levels=4 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=256 pitchalign=7 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=1 cpp_shift=0 ubwc_width0=64 lf_thresh=16 layer_size=94208 ubwc_layer_size=16384 size=110592
+  lvl0 off=16384 size0=65536 pitch=256 uoff=0 usize0=4096 upitch=64
+  lvl1 off=81920 size0=16384 pitch=128 uoff=4096 usize0=4096 upitch=64
+  lvl2 off=98304 size0=8192 pitch=128 uoff=8192 usize0=4096 upitch=64
+  lvl3 off=106496 size0=4096 pitch=128 uoff=12288 usize0=4096 upitch=64
+layout a8_linear_64 fmt=A8 w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=0 ubwc_in=0
+  hdr pitch0=64 pitchalign=6 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=1 cpp=1 cpp_shift=0 ubwc_width0=0 lf_thresh=16 layer_size=4096 ubwc_layer_size=0 size=4096
+  lvl0 off=0 size0=4096 pitch=64 uoff=0 usize0=0 upitch=0
+layout bgra8s_tiled_64 fmt=BGRA8S w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=16384 ubwc_layer_size=0 size=16384
+  lvl0 off=0 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgba8snorm_tiled_64 fmt=RGBA8_SNORM w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=16384 ubwc_layer_size=0 size=16384
+  lvl0 off=0 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+layout rgb10a2_tiled_64 fmt=RGB10A2 w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=16384 ubwc_layer_size=0 size=16384
+  lvl0 off=0 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+layout r16f_tiled_64 fmt=R16F w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=2 cpp_shift=1 ubwc_width0=0 lf_thresh=16 layer_size=16384 ubwc_layer_size=0 size=16384
+  lvl0 off=0 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+layout r16f_linear_64 fmt=R16F w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=0 ubwc_in=0
+  hdr pitch0=128 pitchalign=7 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=1 cpp=2 cpp_shift=1 ubwc_width0=0 lf_thresh=16 layer_size=8192 ubwc_layer_size=0 size=8192
+  lvl0 off=0 size0=8192 pitch=128 uoff=0 usize0=0 upitch=0
+layout rg16f_ubwc_64 fmt=RG16F w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=16384 ubwc_layer_size=4096 size=20480
+  lvl0 off=4096 size0=16384 pitch=256 uoff=0 usize0=4096 upitch=64
+layout bc1_tiled_256 fmt=DXT1 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=512 pitchalign=9 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=8 cpp_shift=3 ubwc_width0=0 lf_thresh=64 layer_size=32768 ubwc_layer_size=0 size=32768
+  lvl0 off=0 size0=32768 pitch=512 uoff=0 usize0=0 upitch=0
+layout bc1_ubwc_256 fmt=DXT1 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=512 pitchalign=9 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=8 cpp_shift=3 ubwc_width0=64 lf_thresh=64 layer_size=32768 ubwc_layer_size=4096 size=36864
+  lvl0 off=4096 size0=32768 pitch=512 uoff=0 usize0=4096 upitch=64
+layout bc7_ubwc_256 fmt=BC7 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1024 pitchalign=10 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=16 cpp_shift=4 ubwc_width0=64 lf_thresh=64 layer_size=65536 ubwc_layer_size=4096 size=69632
+  lvl0 off=4096 size0=65536 pitch=1024 uoff=0 usize0=4096 upitch=64
+layout etc2_tiled_256 fmt=ETC2_RGB8 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=512 pitchalign=9 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=8 cpp_shift=3 ubwc_width0=0 lf_thresh=64 layer_size=32768 ubwc_layer_size=0 size=32768
+  lvl0 off=0 size0=32768 pitch=512 uoff=0 usize0=0 upitch=0
+layout astc8x8_tiled_128 fmt=ASTC_8x8_SRGB w=128 h=128 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=1024 pitchalign=10 base_align=4096 tile_mode=3 ubwc=0 tile_all=0 layer_first=1 cpp=16 cpp_shift=4 ubwc_width0=0 lf_thresh=128 layer_size=16384 ubwc_layer_size=0 size=16384
+  lvl0 off=0 size0=16384 pitch=1024 uoff=0 usize0=0 upitch=0
+layout astc8x8_tiled_127_fallback fmt=ASTC_8x8_SRGB w=127 h=127 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=1024 pitchalign=10 base_align=64 tile_mode=0 ubwc=0 tile_all=0 layer_first=1 cpp=16 cpp_shift=4 ubwc_width0=0 lf_thresh=128 layer_size=16384 ubwc_layer_size=0 size=16384
+  lvl0 off=0 size0=16384 pitch=1024 uoff=0 usize0=0 upitch=0
+layout z32f_tiled_64 fmt=Z32F w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=1 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=16384 ubwc_layer_size=0 size=16384
+  lvl0 off=0 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+layout z32f_ubwc_64 fmt=Z32F w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=1 tile_all=1 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=64 lf_thresh=16 layer_size=16384 ubwc_layer_size=4096 size=20480
+  lvl0 off=4096 size0=16384 pitch=256 uoff=0 usize0=4096 upitch=64
+layout z32f_linear_64 fmt=Z32F w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=0 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=64 tile_mode=0 ubwc=0 tile_all=1 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=16384 ubwc_layer_size=0 size=16384
+  lvl0 off=0 size0=16384 pitch=256 uoff=0 usize0=0 upitch=0
+layout z32f_tiled_15_small fmt=Z32F w=15 h=15 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=1 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=4096 ubwc_layer_size=0 size=4096
+  lvl0 off=0 size0=4096 pitch=256 uoff=0 usize0=0 upitch=0
+layout z32f_ubwc_15_small fmt=Z32F w=15 h=15 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=256 pitchalign=8 base_align=4096 tile_mode=3 ubwc=0 tile_all=1 layer_first=1 cpp=4 cpp_shift=2 ubwc_width0=0 lf_thresh=16 layer_size=4096 ubwc_layer_size=0 size=4096
+  lvl0 off=0 size0=4096 pitch=256 uoff=0 usize0=0 upitch=0
+layout s8_tiled_64 fmt=S8 w=64 h=64 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=0
+  hdr pitch0=128 pitchalign=7 base_align=4096 tile_mode=3 ubwc=0 tile_all=1 layer_first=1 cpp=1 cpp_shift=0 ubwc_width0=0 lf_thresh=16 layer_size=8192 ubwc_layer_size=0 size=8192
+  lvl0 off=0 size0=8192 pitch=128 uoff=0 usize0=0 upitch=0
+layout y8_plane0_ubwc_256 fmt=Y8 w=256 h=256 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=256 pitchalign=7 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=1 cpp_shift=0 ubwc_width0=64 lf_thresh=16 layer_size=65536 ubwc_layer_size=4096 size=69632
+  lvl0 off=4096 size0=65536 pitch=256 uoff=0 usize0=4096 upitch=64
+layout nv12_y_ubwc_1280x720 fmt=Y8 w=1280 h=720 d=1 levels=1 samples=1 layers=1 is3d=0 plane=0 tile_in=3 ubwc_in=1
+  hdr pitch0=1280 pitchalign=7 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=1 cpp_shift=0 ubwc_width0=64 lf_thresh=16 layer_size=942080 ubwc_layer_size=8192 size=950272
+  lvl0 off=8192 size0=942080 pitch=1280 uoff=0 usize0=8192 upitch=64
+layout nv12_chroma_ubwc_640x360 fmt=R8G8 w=640 h=360 d=1 levels=1 samples=1 layers=1 is3d=0 plane=1 tile_in=3 ubwc_in=1
+  hdr pitch0=1280 pitchalign=7 base_align=4096 tile_mode=3 ubwc=1 tile_all=0 layer_first=1 cpp=2 cpp_shift=1 ubwc_width0=64 lf_thresh=16 layer_size=491520 ubwc_layer_size=4096 size=495616
+  lvl0 off=4096 size0=491520 pitch=1280 uoff=0 usize0=4096 upitch=64

@@ -1,0 +1,9 @@
+chip=8 num_ccu=4 num_slices=2 tile_align=64x32 tile_max=16384x16384 vsc=32 cs_shared=32768
+props: sysmem cc=131072 dc=262144 attr=131072 pos=49152 bvpos=24576
+props: gmem cc=16384 dc=262144 attr=49152 pos=24576 bvpos=24576 frac c=3 d=0
+gmem=2490368 -> usable_gmem=983040 (0xf0000)
+  gmem: depth_ccu_off=983040 color_ccu_off=2031616 vpc_attr_off=2195456/49152 vpc_pos_off=2097152/24576 vpc_bvpos_off=2392064/24576 dcsz=262144 ccsz=16384
+  sysmem: depth_ccu_off=98304 color_ccu_off=1146880 vpc_attr_off=1867776/131072 vpc_pos_off=1671168/49152 vpc_bvpos_off=2392064/24576 dcsz=262144 ccsz=131072 usable_sysmem=983040
+gmem=2097152 -> usable_gmem=589824 (0x90000)
+  gmem: depth_ccu_off=589824 color_ccu_off=1638400 vpc_attr_off=1802240/49152 vpc_pos_off=1703936/24576 vpc_bvpos_off=1998848/24576 dcsz=262144 ccsz=16384
+  sysmem: depth_ccu_off=4294672384 color_ccu_off=753664 vpc_attr_off=1474560/131072 vpc_pos_off=1277952/49152 vpc_bvpos_off=1998848/24576 dcsz=262144 ccsz=131072 usable_sysmem=589824

@@ -87,6 +87,34 @@ def run_compiler_shim_tests(repo_root: Path) -> None:
         )
         subprocess.run([str(Path(td) / "c11_cabi_check")], check=True)
 
+        # C11 ABI check for the pm4-a825 C headers (descriptors / ubwc5 layout / hw contract).
+        a825_c_check = Path(td) / "c11_a825_check.c"
+        a825_c_check.write_text(
+            '#include "pm4_a825/pm4_a825_hw.h"\n'
+            '#include "pm4_a825/descriptors_a825.h"\n'
+            '#include "pm4_a825/ubwc_a825.h"\n'
+            "int main(void) {\n"
+            "    NmA825ImageLayout l;\n"
+            "    return (int)(sizeof(l.slices) == 0);\n"
+            "}\n"
+        )
+        subprocess.run(
+            [
+                "gcc",
+                "-std=c11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                f"-I{repo_root / 'schema/include'}",
+                f"-I{repo_root / 'cpp/pm4-a825/include'}",
+                str(a825_c_check),
+                "-o",
+                str(Path(td) / "c11_a825_check"),
+            ],
+            check=True,
+        )
+        subprocess.run([str(Path(td) / "c11_a825_check")], check=True)
+
 
 def run_pm4_a740_tests(repo_root: Path) -> None:
     pm4_dir = repo_root / "cpp/pm4-a740"
@@ -720,6 +748,7 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
     cc = [
         "g++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
         "-fsanitize=address,undefined", "-fno-omit-frame-pointer",
+        f"-I{repo_root / 'schema/include'}",
         f"-I{a825_dir / 'include'}",
     ]
     with tempfile.TemporaryDirectory() as td:
@@ -748,6 +777,31 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
                 check=True,
             )
             subprocess.run([str(bin_ib)], check=True)
+
+        if (a825_dir / "src/descriptors_a825.cpp").is_file():
+            bin_desc = Path(td) / "pm4_a825_descriptors_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/descriptors_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_descriptors_test.cpp"),
+                    "-o", str(bin_desc),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_desc)], check=True)
+
+        if (a825_dir / "src/ubwc_a825.cpp").is_file():
+            bin_ubwc = Path(td) / "pm4_a825_ubwc_test"
+            subprocess.run(
+                cc + [
+                    str(a825_dir / "src/ubwc_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_ubwc_test.cpp"),
+                    "-o", str(bin_ubwc),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_ubwc)], check=True)
 
 
 def main() -> int:

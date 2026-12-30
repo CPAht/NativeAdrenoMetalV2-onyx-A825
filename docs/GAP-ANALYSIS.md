@@ -24,8 +24,8 @@
 | 维度 | `breezeczz/UniXNU-caihong`（最成功） | `chashaochang/NativeMetal-Adreno830`（最可比 Gen8） | **本机 onyx A825** | 差距判定 |
 |---|---|---|---|---|
 | **GPU 代际 / chip_id** | A750v2 `0x43051401`（与上游主线同代） | A830 `0x44050001`（Gen8） | A825 `0x44030000`（Gen8.6.0） | 与 caihong 差 **一整代架构**；与 A830 同 Gen8 但 GMEM/CCU/UBWC 不同，需独立真值 |
-| **原生编译链 AIR→NIR→IR3** | 上游 pin Mesa `85fda3b3` 直接用 + Cross-Language LTO（60+ 跨语言 FFI 内联，零 `blr`/`xpaci`） | `Mesa.patch` 22 文件改 gen8 IR3（`ir3_a6xx/ir3_nir/ir3_ra/ir3_sched/ir3_preamble/ir3_merge_regs` + `freedreno_devices.py`）+ 49 文件 NativeMetal 补丁 | **S3 拒绝 `NM_AIR_CHIP_ADRENO_825`**；pin Mesa 无 gen8 IR3；无 Mesa gen8 构建树 | 🔴 **最大硬阻塞**：本机没有可编译 A825 IR3 的编译器 |
-| **PM4 发射器** | `cpp/pm4-a740` 全功能 + HW-VSC tile binning / 并发 binning | `cpp/pm4-a740` 改 Gen8 A8XX 描述符 + `VPC_ATTR_BUF` 状态缓存 + 4 项 A830 A/B 开关 | `cpp/pm4-a825` **仅真值壳 + IBWriter + 39 dword sysmem A2D clear**；gmem/UBWC5/descriptors/sysmem_3d/MSAA/MRT 全空 | 🔴 无法承担完整渲染，必须依赖既有 A740/K90 路径 |
+| **原生编译链 AIR→NIR→IR3** | 上游 pin Mesa `85fda3b3` 直接用 + Cross-Language LTO（60+ 跨语言 FFI 内联，零 `blr`/`xpaci`） | `Mesa.patch` 22 文件改 gen8 IR3（`ir3_a6xx/ir3_nir/ir3_ra/ir3_sched/ir3_preamble/ir3_merge_regs` + `freedreno_devices.py`）+ 49 文件 NativeMetal 补丁 | **T1 后已更新**：AIR 前端 + `--chip-id` 合入 Mesa `85fda3b`（FD825），主机 `ir3_compiler --chip-id 0x44030000` 可编出 A825 IR3（117/516 指令）；真机像素回读与复杂 AIR 结构未闭环 | 🟡 **主机可用、真机未验收**（详见 §6） |
+| **PM4 发射器** | `cpp/pm4-a740` 全功能 + HW-VSC tile binning / 并发 binning | `cpp/pm4-a740` 改 Gen8 A8XX 描述符 + `VPC_ATTR_BUF` 状态缓存 + 4 项 A830 A/B 开关 | `cpp/pm4-a825` **真值壳 + IBWriter + 39 dword sysmem A2D clear**；**T2 第一步** 补齐 `descriptors_a825`（26 tex + 5 buf + 8 sampler 逐比特对拍）与 `ubwc_a825`（58 用例 2461 检查 + 120 项格式表）；gmem/sysmem_3d/MSAA/MRT 仍未发射 | 🔴 gmem/sysmem_3d/MSAA/MRT 未做；描述符/UBWC5 布局已对拍（限主机） |
 | **内核后端 / ABI** | 自维护 `PadA750*` KMD/DCVS/Coherence/SlabPool + `AGXAccelerator` 对接 | `GIT-LINCC/nx789j-hakios-ios26` 内核态 `RedwoodGPU` UAPI + `MiniIOSurface` | K90 `adreno8` + `AnnibaleGPU`（真机已验证）；`rust/backend-xnu-adreno` 只有 `annibale.rs` 157 行映射，**`AnnibaleTransport` 未实现** | 🟠 内核能力已有，但原生 Metal V2 的 ABI 桥未闭合 |
 | **扫描输出 / 显示** | DPU 10.0 全特性、144 Hz DFPS、Display P3/XR10、UBWC4 companion publisher 保护、外接 DP | 横竖屏控制中心、120 帧游戏实机渲染 | 面板/GOP/DSC 真值已取（`htotal 1370/vtotal 2848/pclk 468.2112 MHz/stride 5120/UBWC swizzle 6`），**未接 XNU 显示路径** | 🟠 真值到位、对接未做；UBWC5 伴随面生命周期未验证 |
 | **缓存与性能叠层** | `air-v3` + `pso-v1` 持久缓存、Metal HUD（`FrameInfo`/`RelbufInfo` 1:1）、DCVS 903 MHz + IFPC | 统一 `air-v3` / `pso-v1` 缓存、`BB_ASYNC_POLICY`、P0-3 `newTexIOS 1087.6→97.1 us/f` | 上游缓存组件随源码保留，但 A825 侧无实测性能数据，无 Metal HUD / DCVS 验收 | 🟠 差距在实测与调优，非代码缺失 |
@@ -101,3 +101,14 @@
 - **主机编译器后端已从 🔴 降为 🟢（限主机）**：18 文件补丁 `patches/t1/0001` 将 AIR 前端 + `ir3_cmdline.c` + `--chip-id` 接入带 FD825 的 Mesa `85fda3b`，并对齐 Mesa 25→26 NIR API；`patches/t1/0002` 解除 `air_to_nir_cabi.cpp` / `compiler_shim.cpp` 对 A825 的硬拒绝，按 `chip_id` 分派 `fd_dev_gen 8 vs 7`。
 - **实证**：`libair.a` + `libfreedreno_ir3.a` + `ir3_compiler` 编译产出；`--chip-id 0x44030000` 将 CoreImage/VideoToolbox 真实 Apple AIR 编成 117/516 指令的 A825 IR3；同 CoreImage 函数在 A740 下为 112 指令且 SHA-256 不同；`verify_mesa_pin.py` PASS。
 - **仍未追平**：`air_run` 像素回读（需 iOS DRM 环境）、复杂 AIR 结构（SwiftUI/SceneKit/ImageIO 3/5 被前端明确拒绝）、PM4 A825 全量发射（T2）、`NmV2Device` 与 120 Hz GOP（T3）、真机 FPS/p99/长稳（T4）。**不得把主机 IR3 编译成功表述为真机原生 Metal V2 跑通。**
+
+---
+
+## 7. 2026-12-30 T2 第一步增量裁决（描述符 / UBWC5 布局 / 格式表，主机对拍）
+
+详见 [`docs/T2-a8xx-descriptors-20261230.md`](T2-a8xx-descriptors-20261230.md)。对 §1「PM4 描述符层」与 §2-2 作如下修正：
+
+- **描述符与 UBWC5 布局从"空"升为 🟢（限主机对拍）**：`cpp/pm4-a825` 新增 `descriptors_a825.h/.cpp`（64B 纹理/图像/YCbCr/buffer、SSBO、R8_UINT buffer、UBO、safe null、16B sampler）与 `ubwc_a825.h/.cpp`（完整移植 FD825 `fdl6_layout_image`，含 UBWC5 flag 布局、3D min layer size、MSAA blocksize 特例、r8g8、NV12/D32S8 平面模型、linear fallback、`tile_all` 与溢出保护）。
+- **实证（对准 Mesa `85fda3b` 同源 oracle，证据 `evidence/T2-a8xx-descriptors/`）**：26 tex + 5 buf + 8 sampler golden 逐比特一致；58 个 `fdl6_layout_image` 用例 2461 项检查一致（变异测试可触发 8+ 项失败）；120 项格式属性表由 `util_format` 实测生成；`verify_mesa_pin.py` 13 头 PASS；`run_cpp_tests.py` 全套 PASS（含 C11 ABI 检查）。
+- **发现并记录 GMEM 真值冲突**：FD825 `fd6_calc_gmem_cache_offsets` 给出 `usable_gmem = 0xF0000`（983,040 B），与仓内旧常量 `0x23B000`（`pm4_a825_hw.h` / `rust/metal-plan`）不符；本轮记录裁决依据、未静默改代码，列为 T2 下一步第一项同步。
+- **仍未追平**：gmem planner、`sysmem_3d`、MSAA/MRT 与描述符→PM4 状态发射（`pm4-a825` 仍是 S5 的 39 dword clear 发射器）、`cffdump` 交叉校验、`NmV2Device`/120 Hz GOP（T3）、真机 FPS/p99/长稳（T4）。
