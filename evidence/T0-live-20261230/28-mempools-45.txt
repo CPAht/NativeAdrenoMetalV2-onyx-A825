@@ -1,0 +1,10 @@
+### mempool 4
+  name                                 71636f6d2c6770752d6d656d706f6f6c00
+  qcom,mempool-page-size               00040000
+  qcom,mempool-reserved                00000050
+  reg                                  00000004
+### mempool 5
+  name                                 71636f6d2c6770752d6d656d706f6f6c00
+  qcom,mempool-page-size               00100000
+  qcom,mempool-reserved                00000020
+  reg                                  00000005

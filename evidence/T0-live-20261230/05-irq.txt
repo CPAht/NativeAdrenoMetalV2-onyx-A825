@@ -1,0 +1,2 @@
+crw-rw-rw- 1 system system 456,   0 1970-01-01 08:01 /dev/kgsl-3d0
+324:          0          0          0          0          0          0          0          0     GICv3 337 Level     gmu

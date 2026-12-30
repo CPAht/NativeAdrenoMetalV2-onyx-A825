@@ -1,0 +1,12 @@
+total 0
+dr-xr-xr-x  2 root root 0 1970-01-01 08:01 .
+drwxr-xr-x 44 root root 0 1970-01-01 08:01 ..
+--- kgsl debug ---
+ls: /sys/kernel/debug/kgsl: No such file or directory
+--- qfprom ---
+ls: /sys/kernel/debug/qfprom: No such file or directory
+--- socinfo ---
+655
+MTP
+0
+65536

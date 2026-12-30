@@ -106,7 +106,15 @@
 
 ## 6. 需要从手机读取的信息（以及当前状态）
 
-**当前状态（如实报告）**：2026-12-30 21:11–21:30 多次检查，`/Users/ht/android-tools/platform-tools/adb devices -l` 与 `fastboot devices -l` 均为空，`system_profiler SPUSBDataType` / `ioreg -p IOUSB` 中**没有 Xiaomi (VID `0x2717`) / Google (`0x18d1`) / USBCDC (`0x1209:0x316f`) 设备**；手机此刻并未在这台 Mac 的 USB 总线上枚举。请重新插线或切到「传输文件 / USB 调试」或 fastboot 后再让我执行下面只读采集（不写分区）：
+**T0 已完成（2026-12-30 21:36–21:41，手机经 adb 上线 `8b882c23` / `onyx` / `25053RT47C`，全程只读）**：35 份原始输出落盘于 `evidence/T0-live-20261230/`，逐项结论见 [`docs/T0-live-capture-20261230.md`](T0-live-capture-20261230.md)。四项关键裁决：
+1. **SMMU CB `ACTLR` 现场原厂 DTB = `0x32b`**（`qcom,actlr = 0x3ff / 0x32b`），与 `defixoff` 一致，本地 `adreno8_smmu_private.h:19` 的 `0x303` 是唯一实质偏差，待单变量上机 A/B；
+2. **speed-bin fuse `0x00f2` → `bin 2`**，11 档 264–1150 MHz 与 sysfs `freq_table_mhz` 逐档闭合；
+3. **四固件名全一致**：`gen80600_gmu.bin` / `gen80000_sqe.fw` / `gen80000_aqe.fw` / `gen80000_zap.mbn`（后者在 `/odm/firmware`）；
+4. **GMU 频率 `{0, 500, 650} MHz`、chipid `0x44030000`、UBWC 5、gen8-6-0** 与本地/上游全一致；30 s 空闲 KGSL 基线恒定 264 MHz、零 fault。
+
+**仍未取得**：iOS/RAM-only 侧 ACTLR 寄存器 readback（待下次上机）；120 Hz 主动渲染负载帧率/p99（为守只读约束未改显示模式或启动基准 App，于 T4 在 iOS 侧建立 onyx 自身基线）。
+
+以下为当时（21:11–21:30 手机未枚举）拟定的只读采集命令清单，现已执行完毕、保留作复采脚本：
 
 ```sh
 A=/Users/ht/android-tools/platform-tools/adb

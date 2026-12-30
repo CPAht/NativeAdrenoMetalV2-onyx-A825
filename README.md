@@ -26,6 +26,7 @@
 | [`docs/FILE-INDEX.md`](docs/FILE-INDEX.md) | **全仓库逐文件索引**（来源路径、大小；408 个未上传厂商二进制的 SHA-256 清单说明） |
 | [`docs/AI-PROMPTS.md`](docs/AI-PROMPTS.md) | 可直接复制的 AI 提示词：总纲、外脑、单变量改码、T1/T2/T3、上机判据、止损 |
 | [`docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md`](docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md) | **同机型 GPU 深度拆解与落地路线**（2026-12-30，含 A825 真值对照、Mesa 两树合一、手机只读采集命令） |
+| [`docs/T0-live-capture-20261230.md`](docs/T0-live-capture-20261230.md) | **T0 真机只读补采裁决**（35 份原始输出在 `evidence/T0-live-20261230/`）：`ACTLR=0x32b`、fuse `0xf2`→bin 2、四固件名、GMU 500/650 MHz 全闭合 |
 
 ---
 

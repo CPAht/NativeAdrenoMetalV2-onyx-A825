@@ -1,0 +1,22 @@
+total 0
+-r--r--r--   1 root root  4 1970-01-01 08:01 #address-cells
+-r--r--r--   1 root root  4 1970-01-01 08:01 #size-cells
+drwxr-xr-x  13 root root  0 1970-01-01 08:01 .
+drwxr-xr-x   3 root root  0 1970-01-01 08:01 ..
+drwxr-xr-x   2 root root  0 1970-01-01 08:01 __symbols__
+drwxr-xr-x   2 root root  0 1970-01-01 08:01 aliases
+drwxr-xr-x   2 root root  0 1970-01-01 08:01 chosen
+-r--r--r--   1 root root 59 1970-01-01 08:01 compatible
+drwxr-xr-x  11 root root  0 1970-01-01 08:01 cpus
+drwxr-xr-x   2 root root  0 1970-01-01 08:01 ddr-regions
+drwxr-xr-x   6 root root  0 1970-01-01 08:01 firmware
+drwxr-xr-x   5 root root  0 1970-01-01 08:01 hypervisor
+drwxr-xr-x  13 root root  0 1970-01-01 08:01 idle-states
+-r--r--r--   1 root root  4 1970-01-01 08:01 interrupt-parent
+drwxr-xr-x   4 root root  0 1970-01-01 08:01 memory
+-r--r--r--   1 root root 49 1970-01-01 08:01 model
+-r--r--r--   1 root root  1 1970-01-01 08:01 name
+-r--r--r--   1 root root  8 1970-01-01 08:01 qcom,board-id
+-r--r--r--   1 root root 16 1970-01-01 08:01 qcom,msm-id
+drwxr-xr-x  59 root root  0 1970-01-01 08:01 reserved-memory
+drwxr-xr-x 589 root root  0 1970-01-01 08:01 soc

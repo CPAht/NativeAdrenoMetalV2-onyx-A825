@@ -55,3 +55,20 @@
 | 指纹 | Goodix `gfonyx.{mdt,b00..b08}`；`gfonyx.mdt` sha256 `5b1f5933...92e2bf`；QTEE UID 122、`GF_CMD_AUTH`、28 B 头 CRC32 IEEE `0xEDB88320`；AOI `(646.5,2513)` | B5 ABI/协议/模板取证完成，无运行态验收 |
 | 传感器 | 五组 disabled SE 候选 SE1(4/5)、SE2(8/9)、SE9(179/180)、SE12(32/33)、SE13(20/21) Android 侧 `UNCLAIMED`；SE5(12/13) 为 AW8697 总线 | B4 离线落地，合并臂未验收 |
 | 分区 | `darwin` 16 GiB / `darwin_var` 240 GiB / `darwin_nvram` 32 MiB；boot 镜像 `ANDROID!` + `XNUP` 六条目 | v7 双系统有记录；原生 GPU 栈仍 RAM-only |
+
+## 5. T0 现场只读补采裁决（2026-12-30，Android `8b882c23`）
+
+详见 [`T0-live-capture-20261230.md`](T0-live-capture-20261230.md) 与 `evidence/T0-live-20261230/`（35 份原始输出）。
+
+| 项 | 现场真值（一手来源） | 与本地内核 / 上游对账 |
+|---|---|---|
+| SMMU CB `ACTLR` | **`0x32b`**（`qcom,actlr = 0x3ff / 0x32b`，`17-dt-gmu-smmu.txt`；DT 节点 `kgsl-smmu@3da0000`，`qcom,qsmmu-v530` + `qcom,adreno-smmu` + `qcom,use-3-lvl-tables`） | `defixoff` `0x32b` 一致；本地 `adreno8_smmu_private.h:19` `0x303` **唯一实质偏差**，待单变量上机 A/B |
+| speed-bin fuse | `0x00f2 = 242`（`221c8000.qfprom/qfprom16/nvmem` 偏移 `0x138` → `f2 00`，`26-speed-bin-fuse.txt`）→ `qcom,speed-bin 0xf2` = **bin 2**，11 档 `[1150,1100,1050,937,873,763,688,644,510,362,264] MHz` 与 sysfs 逐档闭合 |
+| GPU / GMU `reg` | GPU `0x3d00000/0x400000` 等 7 块；GMU `0x3d37000/0x68000` + `0x3d40000/0x10000`；`qcom,ipc-core = 0x40000000, 0x140000` | 与 `adreno8_gmu.c` / `adreno8_cx.c` 一致 |
+| 中断 | DT GPU `<0 300 4><80 4>`、GMU `<0 304 4><0 305 4>`；`/proc/interrupts` 运行态 `GICv3 337 Level gmu` | 本地默认 polling (`gpu_irq`)，模式不同非真值冲突 |
+| 固件加载链 | `gen80000_sqe.fw`(111,892 B)、`gen80000_aqe.fw`(25,340 B)、`gen80600_gmu.bin`(88,964 B) from `/vendor/firmware`；`gen80000_zap.mbn`(12,088 B) from `/odm/firmware` | 与本地 `adreno8_gpu.c:263` / `adreno8_gmu.c:306-371` / `adreno8_zap.c:141` 完全一致 |
+| GMU 频率 | `{0, 500, 650} MHz`（`qcom,gmu-freq-table = 1dcd6500 26be3680`） | 与 `adreno8_cx.c:181` 一致 |
+| GPU mempool | 6 池：`4K×0x800 / 8K×0x400 / 64K×0x100 / 128K×0x80 / 256K×0x50 / 1M×0x20` | 新增现场真值 |
+| 面板 / 刷新率 | `1280×2772`、density 520、`port=147`、`pnpId=QCM`、支持 `120.00001 / 90 / 60.000004 Hz`、defaultModeId=1 (120 Hz)；采集时 active=60 Hz | 与 `S7-panel-gop-truth.md` 的 120 Hz 时序真值不冲突 |
+| 空闲基线 | 30 s `cur_freq` 恒定 `264 MHz`、`gpufaults=0`、`pagefaults=0`、`reset_count=110`（累计） | 空闲稳态，非负载帧率基线 |
+| GPU HAL | `com.qualcomm.qti.gpudrivers.sun.api35` `0.1.0` (4096)，kernel `6.6.118-android15-8-g0908354dac1b` | 新增现场真值 |

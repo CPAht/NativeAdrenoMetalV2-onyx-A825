@@ -1,0 +1,33 @@
+16666666
+
+--- gfxinfo ---
+      32x116      0.07 MB    1 allocs  [MamlEncoded(nullxnull)]
+      35x116      0.07 MB    1 allocs  [MamlEncoded(nullxnull)]
+      42x42       0.04 MB    1 allocs  [assets/images/search_indicator_icon.webp]
+      45x116      0.07 MB    1 allocs  [MamlEncoded(nullxnull)]
+      48x116      0.07 MB    1 allocs  [MamlEncoded(nullxnull)]
+      50x116      0.14 MB    2 allocs  [MamlEncoded(nullxnull)]
+      51x51       0.04 MB    1 allocs  [assets/images/workspace_assistantpoint_7dp.webp]
+      51x51       0.04 MB    1 allocs  [assets/images/workspace_seekpoint_highlight_7dp.webp]
+      51x116      0.14 MB    2 allocs  [MamlEncoded(nullxnull)]
+      52x116      0.07 MB    1 allocs  [MamlEncoded(nullxnull)]
+      54x116      0.14 MB    2 allocs  [MamlEncoded(nullxnull)]
+      55x55       0.04 MB    1 allocs  [assets/images/icon_recents_clear_all_day.webp]
+      55x55       0.04 MB    1 allocs  [assets/images/icon_recents_clear_all_night.webp]
+     120x120      0.21 MB    2 allocs  [MamlEncoded(nullxnull)]
+     149x149      0.20 MB    1 allocs  [assets/images/shadow.png]
+     160x160      0.20 MB    1 allocs  [assets/images/widget_stack_expand_remove_icon.webp]
+     166x172      0.22 MB    1 allocs  [MamlEncoded(nullxnull)]
+     192x192      0.23 MB    1 allocs  [PictureDrawable2]
+     241x241      0.36 MB    1 allocs  [PictureDrawable2]
+     351x351      2.97 MB    4 allocs  [PictureDrawable2]
+     432x432      1.07 MB    1 allocs  [PictureDrawable2]
+     540x250      0.82 MB    1 allocs  [RawBitmap]
+     680x333      1.30 MB    1 allocs  [RawBitmap]
+
+  Heap 0 (Device Local):
+    Used:       36184064 bytes (  34.51 MB) - 125 allocations
+    Reserved:   51200000 bytes (  48.83 MB) - 26 VkDeviceMemory blocks
+    Budget:     48.83 MB / 12180.31 MB
+Total GPU memory usage:
+  36184064 bytes, 34.51 MB (48.83 MB reserved by VMA)

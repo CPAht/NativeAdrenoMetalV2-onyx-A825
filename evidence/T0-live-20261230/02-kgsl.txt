@@ -1,0 +1,79 @@
+total 0
+drwxr-xr-x 4 root root     0 1970-01-01 08:01 .
+drwxr-xr-x 3 root root     0 1970-01-01 08:01 ..
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 acd
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 bcl
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 bus_split
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 clock_mhz
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 clx
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 dcvs_tuning_mingap
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 dcvs_tuning_numbusy
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 dcvs_tuning_penalty
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 default_pwrlevel
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 dev
+lrwxrwxrwx 1 root root     0 1970-01-01 08:01 devfreq -> ../../devfreq/3d00000.qcom,kgsl-3d0
+lrwxrwxrwx 1 root root     0 1970-01-01 08:01 device -> ../../../3d00000.qcom,kgsl-3d0
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 dms
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 force_bus_on
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 force_clk_on
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 force_no_nap
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 force_rail_on
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 freq_table_mhz
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 ft_hang_intr_status
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 ft_long_ib_detect
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 ft_pagefault_policy
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 ft_policy
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 gmu_ab
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 gpu_available_frequencies
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 gpu_busy_percentage
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 gpu_clock_stats
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 gpu_llc_slice_enable
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 gpu_model
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 gpubusy
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 gpuclk
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 gpufault_procs
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 gpufaults
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 gpuhtw_llc_slice_enable
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 hwcg
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 idle_timer
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 ifpc
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 ifpc_count
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 l3_vote
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 lm
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 lpac
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 max_clock_mhz
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 max_gpuclk
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 max_pwrlevel
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 min_clock_mhz
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 min_pwrlevel
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 minbw_timer
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 num_pwrlevels
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 pagefault_procs
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 pagefaults
+-rw-rw---- 1 root shell 4096 1970-01-01 08:01 perfcounter
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 popp
+drwxr-xr-x 2 root root     0 1970-01-01 08:01 power
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 preempt_count
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 preemption
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 pwrscale
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 reset_count
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 rt_bus_hint
+drwxr-xr-x 2 root root     0 1970-01-01 08:01 snapshot
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 sptp_pc
+lrwxrwxrwx 1 root root     0 1970-01-01 08:01 subsystem -> ../../../../../../class/kgsl
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 temp
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 thermal_pwrlevel
+-r--r--r-- 1 root root  4096 1970-01-01 08:01 thermal_time
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 throttling
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 touch_wake
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 uevent
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 wake_nice
+-rw-r--r-- 1 root root  4096 1970-01-01 08:01 wake_timeout
+--- DEVFREQ ---
+1150000000 1100000000 1050000000 937000000 873000000 763000000 688000000 644000000 510000000 362000000 264000000
+264000000
+--- GMEM ---
+cat: /sys/class/kgsl/kgsl-3d0/gmem_size: No such file or directory
+Adreno825cat: /sys/class/kgsl/kgsl-3d0/chipid: No such file or directory
+--- PWR ---
+1

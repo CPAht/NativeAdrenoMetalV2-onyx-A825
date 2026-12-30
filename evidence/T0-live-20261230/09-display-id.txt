@@ -1,0 +1,1 @@
+Display 4630947258895476883 (HWC display 0): port=147 pnpId=QCM screenPartStatus=UNSUPPORTED displayName=""

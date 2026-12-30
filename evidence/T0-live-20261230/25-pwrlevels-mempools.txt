@@ -1,0 +1,118 @@
+### bin 0
+  #address-cells                       00000001
+
+  #size-cells                          00000000
+
+  name                                 71636f6d2c6770752d7077726c6576656c732d3000
+
+  qcom,gpu-pwrlevel@0                  
+  qcom,gpu-pwrlevel@1                  
+  qcom,gpu-pwrlevel@10                 
+  qcom,gpu-pwrlevel@2                  
+  qcom,gpu-pwrlevel@3                  
+  qcom,gpu-pwrlevel@4                  
+  qcom,gpu-pwrlevel@5                  
+  qcom,gpu-pwrlevel@6                  
+  qcom,gpu-pwrlevel@7                  
+  qcom,gpu-pwrlevel@8                  
+  qcom,gpu-pwrlevel@9                  
+  qcom,initial-pwrlevel                0000000a
+
+  qcom,speed-bin                       00000000
+
+### bin 1
+  #address-cells                       00000001
+
+  #size-cells                          00000000
+
+  name                                 71636f6d2c6770752d7077726c6576656c732d3100
+
+  qcom,gpu-pwrlevel@0                  
+  qcom,gpu-pwrlevel@1                  
+  qcom,gpu-pwrlevel@2                  
+  qcom,gpu-pwrlevel@3                  
+  qcom,gpu-pwrlevel@4                  
+  qcom,gpu-pwrlevel@5                  
+  qcom,gpu-pwrlevel@6                  
+  qcom,gpu-pwrlevel@7                  
+  qcom,gpu-pwrlevel@8                  
+  qcom,initial-pwrlevel                00000008
+
+  qcom,speed-bin                       000000d8
+
+### bin 2
+  #address-cells                       00000001
+
+  #size-cells                          00000000
+
+  name                                 71636f6d2c6770752d7077726c6576656c732d3200
+
+  qcom,gpu-pwrlevel@0                  
+  qcom,gpu-pwrlevel@1                  
+  qcom,gpu-pwrlevel@10                 
+  qcom,gpu-pwrlevel@2                  
+  qcom,gpu-pwrlevel@3                  
+  qcom,gpu-pwrlevel@4                  
+  qcom,gpu-pwrlevel@5                  
+  qcom,gpu-pwrlevel@6                  
+  qcom,gpu-pwrlevel@7                  
+  qcom,gpu-pwrlevel@8                  
+  qcom,gpu-pwrlevel@9                  
+  qcom,initial-pwrlevel                0000000a
+
+  qcom,speed-bin                       000000f2
+
+### mempool 0
+  name                                 71636f6d2c6770752d6d656d706f6f6c00
+
+  qcom,mempool-page-size               00001000
+
+  qcom,mempool-reserved                00000800
+
+  reg                                  00000000
+
+### mempool 1
+  name                                 71636f6d2c6770752d6d656d706f6f6c00
+
+  qcom,mempool-page-size               00002000
+
+  qcom,mempool-reserved                00000400
+
+  reg                                  00000001
+
+### mempool 2
+  name                                 71636f6d2c6770752d6d656d706f6f6c00
+
+  qcom,mempool-page-size               00010000
+
+  qcom,mempool-reserved                00000100
+
+  reg                                  00000002
+
+### mempool 3
+  name                                 71636f6d2c6770752d6d656d706f6f6c00
+
+  qcom,mempool-page-size               00020000
+
+  qcom,mempool-reserved                00000080
+
+  reg                                  00000003
+
+### mempool 4
+  name                                 71636f6d2c6770752d6d656d706f6f6c00
+
+  qcom,mempool-page-size               00040000
+
+  qcom,mempool-reserved                00000050
+
+  reg                                  00000004
+
+### mempool 5
+  name                                 71636f6d2c6770752d6d656d706f6f6c00
+
+  qcom,mempool-page-size               00100000
+
+  qcom,mempool-reserved                00000020
+
+  reg                                  00000005
+

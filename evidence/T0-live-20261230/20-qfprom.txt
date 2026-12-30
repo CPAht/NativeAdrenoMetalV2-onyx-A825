@@ -1,0 +1,29 @@
+### qfprom@0
+  compatible                               71636f6d2c716670726f6d2d73797300
+
+  name                                     716670726f6d00
+
+  nvmem-cell-names                         666561745f636f6e663600666561745f636f6e66313800
+
+  nvmem-cells                              0000007100000072
+
+  phandle                                  000003b3
+
+### qfprom@221c8000
+  #address-cells                           00000001
+
+  #size-cells                              00000001
+
+  compatible                               71636f6d2c74756e612d716670726f6d0071636f6d2c716670726f6d00
+
+  feat_conf18@0148                         <DIR>
+  feat_conf6@0118                          <DIR>
+  gpu_speed_bin@138                        <DIR>
+  name                                     716670726f6d00
+
+  phandle                                  000003b1
+
+  ranges                                   
+  read-only                                
+  reg                                      221c800000001000
+

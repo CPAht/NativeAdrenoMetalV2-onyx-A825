@@ -1,0 +1,3 @@
+Memory snapshot for GPU 0:
+Global total: 326242304
+gpu_id uid total_active_duration_ns total_inactive_duration_ns

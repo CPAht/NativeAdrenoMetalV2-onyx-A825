@@ -1,0 +1,60 @@
+RequestedLayerState{screenFade-container#100 parentId=29 z=1073741825}
+RequestedLayerState{VRI-#127 parentId=126}
+RequestedLayerState{WindowedMagnification:0:31#3 parentId=29}
+RequestedLayerState{OneHanded:0:23#4 parentId=3}
+RequestedLayerState{AppZoomOut:0:0#5 parentId=4}
+RequestedLayerState{Leaf:0:0#6 parentId=5}
+RequestedLayerState{Leaf:1:1#7 parentId=4 z=1}
+RequestedLayerState{AppZoomOut:2:14#8 parentId=4 z=2}
+RequestedLayerState{DefaultTaskDisplayArea#9 parentId=8}
+RequestedLayerState{Leaf:3:12#10 parentId=8 z=1}
+RequestedLayerState{ImePlaceholder:13:14#11 parentId=8 z=2}
+RequestedLayerState{ImeContainer#12 parentId=155 relativeParentId=163 z=1}
+RequestedLayerState{Leaf:15:15#13 parentId=4 z=3}
+RequestedLayerState{AppZoomOut:16:16#14 parentId=4 z=4}
+RequestedLayerState{Leaf:16:16#15 parentId=14}
+RequestedLayerState{Leaf:17:19#16 parentId=4 z=5}
+RequestedLayerState{AppZoomOut:20:22#17 parentId=4 z=6}
+RequestedLayerState{Leaf:20:22#18 parentId=17}
+RequestedLayerState{Leaf:23:23#19 parentId=4 z=7}
+RequestedLayerState{Leaf:24:25#20 parentId=3 z=1}
+RequestedLayerState{OneHanded:26:31#21 parentId=3 z=2}
+RequestedLayerState{Leaf:26:31#22 parentId=21}
+RequestedLayerState{OneHanded:32:32#23 parentId=29 z=1}
+RequestedLayerState{Leaf:32:32#24 parentId=23}
+RequestedLayerState{Leaf:33:33#25 parentId=29 z=2}
+RequestedLayerState{OneHanded:34:35#26 parentId=29 z=3}
+RequestedLayerState{Leaf:34:35#27 parentId=26}
+RequestedLayerState{Leaf:36:36#28 parentId=29 z=4}
+RequestedLayerState{Display 0 name="内置屏幕"#29}
+RequestedLayerState{Display Overlays#30 parentId=29 z=2147483647}
+RequestedLayerState{Pointer Overlays#31 parentId=30 z=351000}
+RequestedLayerState{Input Overlays#32 parentId=29 z=2147483646}
+RequestedLayerState{PointerEventDispatcherOverlay0#33 parentId=32 z=2147483647}
+RequestedLayerState{Accessibility Overlays#34 parentId=29 z=2147483645}
+RequestedLayerState{Task=1#35 parentId=9}
+RequestedLayerState{[Gesture Monitor] miui-gesture#36 parentId=32 z=1}
+RequestedLayerState{Task=2#37 parentId=35}
+RequestedLayerState{StatusBar Container of Task = 2#38 parentId=37 z=2147483636}
+RequestedLayerState{ActivityRecord{125913631 u0 com.miui.home/.launcher.Launcher t2}#39 parentId=37}
+RequestedLayerState{[Gesture Monitor] swipe-up#40 parentId=32 z=1}
+RequestedLayerState{WindowToken{ac3af23 type=2027 android.os.BinderProxy@7bbe052}-topChild=null#41 parentId=22}
+RequestedLayerState{f9ff9d9 GestureStubLeft#42 parentId=41}
+RequestedLayerState{WindowToken{cfb1305 type=2027 android.os.BinderProxy@a98be7c}-topChild=null#43 parentId=22 z=1}
+RequestedLayerState{371e58b GestureStubRight#44 parentId=43}
+RequestedLayerState{WindowToken{55d9dbd type=2006 android.os.BinderProxy@dc86114}-topChild=null#45 parentId=19}
+RequestedLayerState{3bf7b03 AntiMistakeTouchView#46 parentId=45}
+RequestedLayerState{VRI-GestureStubLeft#47 parentId=42}
+RequestedLayerState{VRI-GestureStubRight#48 parentId=44}
+RequestedLayerState{VRI-AntiMistakeTouchView#49 parentId=46}
+RequestedLayerState{WallpaperWindowToken{c53253e}#50 parentId=7}
+RequestedLayerState{Input Consumer recents_animation_input_consumer#51}
+RequestedLayerState{9379548 com.miui.miwallpaper.wallpaperservice.ImageWallpaper#52 parentId=50}
+RequestedLayerState{29ee078 com.miui.home/com.miui.home.launcher.Launcher#53 parentId=39}
+RequestedLayerState{WallpaperService-com.miui.miwallpaper#54 parentId=52}
+RequestedLayerState{Wallpaper Transform wrapper#55 parentId=54}
+RequestedLayerState{2ea0b4d NotificationModalWindowManager#91 parentId=90}
+RequestedLayerState{Wallpaper BBQ wrapper#57 parentId=55}
+RequestedLayerState{home_task_overlay_container#58 parentId=35 z=2147483647}
+RequestedLayerState{MultiTaskingVisualsController#59}
+RequestedLayerState{87a693b ActivityRecordInputSink com.miui.home/.launcher.Launcher#61 parentId=39 z=-2147483648}

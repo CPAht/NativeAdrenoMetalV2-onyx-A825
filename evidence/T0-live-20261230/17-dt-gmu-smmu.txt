@@ -1,0 +1,82 @@
+### /proc/device-tree/soc/qcom,gmu@3d37000
+  clock-names                              676d755f636c6b0063786f5f636c6b006178695f636c6b006d656d6e6f635f636c6b006168625f636c6b006875625f636c6b00
+
+  clocks                                   000000260000000500000026000000070000003d000000120000003d0000002200000026000000020000002600000012
+
+  compatible                               71636f6d2c67656e382d676d7500
+
+  interrupt-names                          68666900676d7500
+
+  interrupts                               000000000000013000000004000000000000013100000004
+
+  iommus                                   000000300000000500000000
+
+  name                                     71636f6d2c676d7500
+
+  phandle                                  000005c3
+
+  power-domain-names                       637800676d755f637800677800
+
+  power-domains                            000000260000000000000026000000020000008200000000
+
+  qcom,gmu-freq-table                      1dcd65000000004026be368000000080
+
+  qcom,gmu-perf-ddr-bw                     005caf6a
+
+  qcom,iommu-dma                           64697361626c656400
+
+  qcom,ipc-core                            0040000000140000
+
+  qcom,qmp                                 00000042
+
+  reg                                      03d370000006800003d4000000010000
+
+  reg-names                                676d7500676d755f616f5f626c6b5f6465633000
+
+### /proc/device-tree/soc/kgsl-smmu@3da0000
+  #address-cells                           00000001
+
+  #global-interrupts                       00000001
+
+  #iommu-cells                             00000002
+
+  #size-cells                              00000001
+
+  clock-names                              6770755f63635f686c6f73315f766f74655f6770755f736d6d7500
+
+  clocks                                   000000260000000f
+
+  compatible                               71636f6d2c71736d6d752d763530300071636f6d2c616472656e6f2d736d6d7500
+
+  dma-coherent                             
+  gpu_qtb@3de8000                          <DIR>
+  interconnects                            00000027000000000000002800000200
+
+  interrupts                               00000000000002a10000000400000000000002a50000000400000000000002a60000000400000000000002a70000000400000000000002a80000000400000000000002a90000000400000000000002aa
+
+  name                                     6b67736c2d736d6d7500
+
+  phandle                                  00000030
+
+  power-domains                            0000002600000001
+
+  qcom,actlr                               00000000000003ff0000032b
+
+  qcom,use-3-lvl-tables                    
+  ranges                                   
+  reg                                      03da000000040000
+
+### /proc/device-tree/soc/qcom,kgsl-iommu@3da0000
+  compatible                               71636f6d2c6b67736c2d736d6d752d763200
+
+  gfx3d_lpac                               <DIR>
+  gfx3d_secure                             <DIR>
+  gfx3d_user                               <DIR>
+  name                                     71636f6d2c6b67736c2d696f6d6d7500
+
+  phandle                                  000005bf
+
+  power-domains                            0000002600000000
+
+  reg                                      03da000000040000
+

@@ -1,0 +1,5 @@
+ls: /proc/device-tree/soc/*gpu*: No such file or directory
+drwxr-xr-x 3 root root 0 2026-12-30 21:37 /proc/device-tree/soc/kgsl-smmu@3da0000
+drwxr-xr-x 2 root root 0 2026-12-30 21:37 /proc/device-tree/soc/qcom,gmu@3d37000
+drwxr-xr-x 5 root root 0 2026-12-30 21:37 /proc/device-tree/soc/qcom,kgsl-3d0@3d00000
+drwxr-xr-x 5 root root 0 2026-12-30 21:37 /proc/device-tree/soc/qcom,kgsl-iommu@3da0000

@@ -1,0 +1,19 @@
+gpu_model: Adreno825
+gpu_available_frequencies: 1150000000 1100000000 1050000000 937000000 873000000 763000000 688000000 644000000 510000000 362000000 264000000  
+freq_table_mhz: 1150 1100 1050 937 873 763 688 644 510 362 264  
+max_clock_mhz: 873 
+min_clock_mhz: 264 
+num_pwrlevels: 11 
+reset_count: 110 
+gpufaults: 0 0 0 0 0 0 0 0  
+pagefaults:      Total|      READ|     WRITE|     TRANS|      PERM|       EXT|     STALL          0          0          0          0          0          0          0 
+gpu_clock_stats: 0 0 0 0 57723 0 0 0 0 0 1312595  
+max_gpuclk: 873000000 
+clock_mhz: 264 
+--- uevent ---
+MAJOR=456
+MINOR=0
+DEVNAME=kgsl-3d0
+--- devfreq ---
+1150000000 1100000000 1050000000 937000000 873000000 763000000 688000000 644000000 510000000 362000000 264000000
+264000000

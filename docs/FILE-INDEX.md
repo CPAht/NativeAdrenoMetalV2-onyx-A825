@@ -11,6 +11,7 @@
 | `integration/` | `nativemetal-825/rust/backend-xnu-adreno/src/` | `AnnibaleTransport` 传输层实现副本（31/31 离线测试） |
 | `reference/hakios-onyx-27.2/` | `https://github.com/defixoff/hakios-onyx-27.2 @ 90766d16` | 同机型 GPU 源码/补丁/构建脚本参考副本（77 文件，见 `NOTICE.md`） |
 | `patches/` | 内核树 + `onyx-ios26/patches/kernel/` | `0036` GPU 修复补丁 + `9901` diag46–56 未提交内核差异 |
+| `evidence/T0-live-20261230/` | 真机 `8b882c23` adb 只读采集（2026-12-30） | T0 原始输出 35 份：DT/sysfs/nvmem/dmesg/30s 基线，结论见 `docs/T0-live-capture-20261230.md` |
 | `evidence/W0`,`W1`,`W02`,`W03` | `/Users/ht/Desktop/适配ios26/evidence/` | 全部 GPU 取证文本、日志、脚本、补丁、DT 文本 |
 | `evidence/onyx-ios26-docs/` | `/Users/ht/WorkBuddy/onyx-ios26/docs/` | 全量进展/分析/计划/外脑文档 |
 | `evidence/binary-manifest.sha256` | 同上原始树 | **408 个未上传厂商二进制/大日志**的路径、大小与 SHA-256（合规与体积原因） |
@@ -18,17 +19,18 @@
 
 ## `.` (1 个文件)
 
-- `README.md` — 7,398 B
+- `README.md` — 7,644 B
 
-## `docs` (7 个文件)
+## `docs` (8 个文件)
 
-- `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,082 B
+- `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 30,131 B
-- `GAP-ANALYSIS.md` — 11,462 B
+- `FILE-INDEX.md` — 34,751 B
+- `GAP-ANALYSIS.md` — 12,439 B
 - `STATUS.md` — 14,901 B
-- `TRUTH.md` — 6,639 B
+- `T0-live-capture-20261230.md` — 9,154 B
+- `TRUTH.md` — 8,910 B
 
 ## `docs/source-reports` (9 个文件)
 
@@ -45,6 +47,45 @@
 ## `evidence` (1 个文件)
 
 - `binary-manifest.sha256` — 73,471 B
+
+## `evidence/T0-live-20261230` (36 个文件)
+
+- `00-id.txt` — 290 B
+- `01-getprop.txt` — 137,776 B
+- `02-kgsl.txt` — 4,436 B
+- `03-dt-gpu.txt` — 594 B
+- `04-firmware.txt` — 4,813 B
+- `05-irq.txt` — 188 B
+- `06-dt-find.txt` — 0 B
+- `07-dt-root.txt` — 1,153 B
+- `08-kgsl-extra.txt` — 780 B
+- `09-display-id.txt` — 108 B
+- `10-dumpsys-display.txt` — 97,173 B
+- `11-gpu-hal.txt` — 755 B
+- `12-soc-nodes.txt` — 654 B
+- `13-gpu-node-paths.txt` — 396 B
+- `14-mem-cmdline.txt` — 2,256 B
+- `15-dmesg-gpu.txt` — 11,059 B
+- `16-dt-kgsl3d0.txt` — 2,126 B
+- `17-dt-gmu-smmu.txt` — 3,205 B
+- `18-debugfs-socinfo.txt` — 275 B
+- `19-odm-firmware.txt` — 250 B
+- `20-qfprom.txt` — 991 B
+- `21-nvmem.txt` — 2,165 B
+- `22-gpu-subnodes.txt` — 2,503 B
+- `23-gpu-hal-version.txt` — 7,288 B
+- `24-speed-bin.txt` — 846 B
+- `25-pwrlevels-mempools.txt` — 3,523 B
+- `26-speed-bin-fuse.txt` — 206 B
+- `27-pwrlevels-detail.txt` — 6,571 B
+- `28-mempools-45.txt` — 464 B
+- `29-sf-layers.txt` — 3,819 B
+- `30-latency-probe.txt` — 22 B
+- `31-frame-probe.txt` — 1,875 B
+- `32-30s-kgsl.csv` — 1,290 B
+- `33-gfxinfo-framestats.txt` — 0 B
+- `34-gpu-work.txt` — 114 B
+- `35-interrupts.txt` — 121 B
 
 ## `evidence/W0/GPU` (1 个文件)
 
@@ -1018,4 +1059,4 @@
 - `sxnu_control.py` — 4,014 B
 ---
 
-**合计：665 个文件**（不含 `.git`）。
+**合计：702 个文件**（不含 `.git`）。

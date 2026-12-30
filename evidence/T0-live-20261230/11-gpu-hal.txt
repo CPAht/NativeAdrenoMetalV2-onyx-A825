@@ -1,0 +1,31 @@
+Stable Game Driver: unsupported
+Pre-release Game Driver: com.qualcomm.qti.gpudrivers.sun.api35
+
+Memory snapshot for GPU 0:
+Global total: 517554176
+Proc 1791 total: 18378752
+Proc 2252 total: 273969152
+Proc 4517 total: 360448
+Proc 4846 total: 17788928
+Proc 4871 total: 130379776
+Proc 6400 total: 360448
+Proc 6824 total: 892928
+Proc 7290 total: 360448
+Proc 7822 total: 82624512
+Proc 7902 total: 123650048
+Proc 7923 total: 2138112
+Proc 8129 total: 1695744
+Proc 14078 total: 9125888
+Proc 14936 total: 8126464
+
+
+GPU work information.
+gpu_id uid total_active_duration_ns total_inactive_duration_ns
+1 1000 16915512 17139264375
+1 10142 158072 907954897
+1 10143 86966197 1749226615
+1 10150 20380780 2718669063
+1 10192 2577395 1833615417
+
+--- vulkan ---
+--- egl ---

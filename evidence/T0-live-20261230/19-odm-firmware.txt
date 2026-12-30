@@ -1,0 +1,7 @@
+-rw-r--r-- 1 root root   12088 2009-01-01 08:00 gen80000_zap.mbn
+--- fw symlinks ---
+/vendor/firmware/gen80000_aqe.fw
+/vendor/firmware/gen80000_gmu.bin
+/vendor/firmware/gen80000_sqe.fw
+/vendor/firmware/gen80600_gmu.bin
+/odm/firmware/gen80000_zap.mbn

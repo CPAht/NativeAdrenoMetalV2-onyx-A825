@@ -1,0 +1,100 @@
+[    0.578505] arm-smmu 3da0000.kgsl-smmu: 	Stage-1: 48-bit VA -> 36-bit IPA
+[    0.578729] arm-smmu 3da0000.kgsl-smmu: 	preserved 0 boot mappings
+[    0.673825] sd 0:0:0:3: [sdd] Optimal transfer size 524288 bytes
+[    0.682501] init: DSU not detected, proceeding with normal boot
+[    0.691825] init: [libfs_mgr] __mount (target=/vendor_dlkm) begin
+[    1.436712] init: Overriding previous property 'vendor.display.enable_hdr10_gpu_target':'1' with new value '0'
+[    1.452561] init_hook_E: System critical property ro.boot.vendor.qspa.gpu is read-only,never try to override these properties!!!
+[    1.452570] init: Unable to set property 'ro.boot.vendor.qspa.gpu' from uid:0 gid:0 pid:1: Read-only property was already set
+[    1.463116] init: Parsing file /system/etc/init/gpuservice.rc...
+[    1.471492] init: Added '/vendor/etc/qspa/gpu_enabled.rc' to import list
+[    1.471625] init: Parsing file /vendor/etc/qspa/gpu_enabled.rc...
+[    1.471629] init: Unable to read config file '/vendor/etc/qspa/gpu_enabled.rc': open() failed: No such file or directory
+[    1.798259] modprobe: Loading module /system_dlkm/lib/modules/6.6.118-android15-8-g0908354dac1b-ab16143355-4k/kernel/mm/zsmalloc.ko with args ''
+[    1.825316] usbcore: registered new interface driver cdc_ncm
+[    1.825375] modprobe: Loaded kernel module /system_dlkm/lib/modules/6.6.118-android15-8-g0908354dac1b-ab16143355-4k/kernel/drivers/net/usb/cdc_ncm.ko
+[    1.825693] modprobe: Loading module /system_dlkm/lib/modules/6.6.118-android15-8-g0908354dac1b-ab16143355-4k/kernel/drivers/net/mii.ko with args ''
+[    1.825799] modprobe: Loaded kernel module /system_dlkm/lib/modules/6.6.118-android15-8-g0908354dac1b-ab16143355-4k/kernel/kernel/kheaders.ko
+[    1.825884] modprobe: Loading module /system_dlkm/lib/modules/6.6.118-android15-8-g0908354dac1b-ab16143355-4k/kernel/drivers/usb/serial/usbserial.ko with args ''
+[    1.825952] modprobe: Loaded kernel module /system_dlkm/lib/modules/6.6.118-android15-8-g0908354dac1b-ab16143355-4k/kernel/drivers/usb/mon/usbmon.ko
+[    1.825973] modprobe: Loading module /system_dlkm/lib/modules/6.6.118-android15-8-g0908354dac1b-ab16143355-4k/kernel/drivers/pps/pps_core.ko with args ''
+[    2.018258] BPF: [141512] Invalid name_offset:2548690
+[    2.048253] input: gpio-keys as /devices/platform/soc/soc:gpio_key/input/input0
+[    2.182557] rsmc_init_thread: enter
+[    2.446825] init: ... started service 'vendor.audioadsprpcd_audiopd' has pid 927
+[    2.582536] init: processing action (init) from (/system_ext/etc/init/init.miui.cameraopt.rc:1)
+[    2.614826] BOOTTIME:      2614.825840:INIT:early-fs
+[    2.682580] aw21024_i2c_probe: probe successful!!!
+[    2.825833] [00:01:14:753-E][  611][fuelgauge_ic]__fg_mac_read_block:405 cksum:203, t_len err:12.
+[    2.825840] [00:01:14:753-E][  611][fuelgauge_ic]fg_dump_battery_abnormal_info:2309 max_dsg_current = -6209, min_temp = 5, min_voltage = 0, cuv_count = 0, cuv_last_cycle = 0, hscd_count=0, hscd_last_cycle=0
+[    2.825844] [00:01:14:753-E][  611][fuelgauge_ic]fg_dump_battery_abnormal_info:2311 hcuv_count = 0, hcuv_last_cycle = 0, ocd_count = 0, ocd_last_cycle = 0, hocd_count = 0, hocd_last_cycle = 0
+[    2.825847] [00:01:14:753-E][  611][fuelgauge_ic]bq_fg_probe:10169 not miro CN device, none to do!
+[    2.825849] [00:01:14:753-E][  611][fuelgauge_ic]bq_fg_probe:10171 FuelGaugw probe successfully, role = 0
+[    3.082585] CAM_INFO: CAM-UTIL: camera_init: 303: Camera-Banner: (builder@pangu-build-component-vendor-1176843-b0d45-fgd44-5ndh1) (Fri Nov 13 20:48:41 CST 2026) 
+[    3.099885] boot_kpi: M - DRIVER KGSL Init
+[    3.107086] boot_kpi: M - DRIVER KGSL Ready
+[    3.108718] kgsl-iommu 3da0000.qcom,kgsl-iommu:gfx3d_user: Adding to iommu group 27
+[    3.110713] kgsl-iommu 3da0000.qcom,kgsl-iommu:gfx3d_lpac: Adding to iommu group 29
+[    3.112783] kgsl-iommu 3da0000.qcom,kgsl-iommu:gfx3d_secure: Adding to iommu group 31
+[    3.114880] adreno-gen8-gmu 3d37000.qcom,gmu: Adding to iommu group 32
+[    3.116229] boot_kpi: M - DRIVER GPU Init
+[    3.118663] kgsl-3d 3d00000.qcom,kgsl-3d0: bound 3da0000.qcom,kgsl-iommu (ops kgsl_mmu_component_ops [msm_kgsl])
+[    3.118949] kgsl-3d 3d00000.qcom,kgsl-3d0: bound 3da0000.qcom,kgsl-iommu:gfx3d_user (ops kgsl_mmu_cb_component_ops [msm_kgsl])
+[    3.119170] kgsl-3d 3d00000.qcom,kgsl-3d0: bound 3da0000.qcom,kgsl-iommu:gfx3d_lpac (ops kgsl_mmu_cb_component_ops [msm_kgsl])
+[    3.119382] kgsl-3d 3d00000.qcom,kgsl-3d0: bound 3da0000.qcom,kgsl-iommu:gfx3d_secure (ops kgsl_mmu_cb_component_ops [msm_kgsl])
+[    3.120215] kgsl-3d 3d00000.qcom,kgsl-3d0: bound 3d37000.qcom,gmu (ops gen8_gmu_component_ops [msm_kgsl])
+[    3.129210] boot_kpi: M - DRIVER GPU Ready
+[    3.129315] kgsl_hwsched thread created: thread_pid=1137
+[    3.129386] mist-gflt: mi_soc_register_freq_adjhook GPU governor 1 register
+[    3.129435] gpu_cc-tuna 3d90000.clock-controller: sync_state
+[    3.130538] BOOTTIME:      3130.537613:initcall: init_module [msm_kgsl]    30.468594ms
+[    3.782530] init: Unable to set property 'ro.boottime.init.fsck.data' from uid:0 gid:0 pid:1017: Read-only property was already set
+[    4.082585] spf_core_probe
+[    4.113825] apexd: Found pre-installed APEX /system/apex/com.android.profiling.capex
+[    7.130408] hyper_bpfloader: Loaded libbpf bpf object: /system/etc/bpf/miui/MiuiBpfGpuMem.o
+[    7.231825] init: Created socket '/dev/socket/zygote', mode 660, user 0, group 1000
+[    8.835843] type=1400 audit(1798624188.804:119): avc:  denied  { read } for  comm="vendor.qti.hard" name="gpu" dev="sysfs" ino=73266 scontext=u:r:vendor_hal_perf_default:s0 tcontext=u:object_r:vendor_sys_sp_comp:s0 tclass=file permissive=0
+[    8.868254] [Awinic][15-0034]aw882xx_request_firmware: add dynamic controls done
+[    8.868257] [Awinic][15-0034]aw882xx_dev_init_cali_re: no cali, needn't init cali re
+[    8.882508] init: starting service 'vendor.swap-hal'...
+[    9.065235] init: starting service 'gpu'...
+[    9.069284] init: ... started service 'gpu' has pid 2209
+[    9.135422] kgsl-3d 3d00000.qcom,kgsl-3d0: Direct firmware load for gen80000_sqe.fw failed with error -2
+[    9.135427] kgsl-3d 3d00000.qcom,kgsl-3d0: Falling back to sysfs fallback for: gen80000_sqe.fw
+[    9.139325] ueventd: firmware: loading 'gen80000_sqe.fw' for '/devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_sqe.fw'
+[    9.139904] ueventd: found /vendor/firmware/gen80000_sqe.fw for /devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_sqe.fw
+[    9.142958] ueventd: loading /devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_sqe.fw took 3ms
+[    9.146358] kgsl-3d 3d00000.qcom,kgsl-3d0: Direct firmware load for gen80000_aqe.fw failed with error -2
+[    9.146365] kgsl-3d 3d00000.qcom,kgsl-3d0: Falling back to sysfs fallback for: gen80000_aqe.fw
+[    9.148717] ueventd: firmware: loading 'gen80000_aqe.fw' for '/devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_aqe.fw'
+[    9.149134] ueventd: found /vendor/firmware/gen80000_aqe.fw for /devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_aqe.fw
+[    9.149567] ueventd: loading /devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_aqe.fw took 0ms
+[    9.151951] adreno-gen8-gmu 3d37000.qcom,gmu: Direct firmware load for gen80600_gmu.bin failed with error -2
+[    9.151957] adreno-gen8-gmu 3d37000.qcom,gmu: Falling back to sysfs fallback for: gen80600_gmu.bin
+[    9.156356] ueventd: firmware: loading 'gen80600_gmu.bin' for '/devices/platform/soc/3d37000.qcom,gmu/firmware/gen80600_gmu.bin'
+[    9.156712] ueventd: found /vendor/firmware/gen80600_gmu.bin for /devices/platform/soc/3d37000.qcom,gmu/firmware/gen80600_gmu.bin
+[    9.157701] ueventd: loading /devices/platform/soc/3d37000.qcom,gmu/firmware/gen80600_gmu.bin took 1ms
+[    9.196825] libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_0/pid_2362
+[    9.217063] kgsl-3d 3d00000.qcom,kgsl-3d0: Direct firmware load for gen80000_zap.mbn failed with error -2
+[    9.217067] kgsl-3d 3d00000.qcom,kgsl-3d0: Falling back to sysfs fallback for: gen80000_zap.mbn
+[    9.223487] ueventd: firmware: loading 'gen80000_zap.mbn' for '/devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_zap.mbn'
+[    9.224048] ueventd: found /odm/firmware/gen80000_zap.mbn for /devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_zap.mbn
+[    9.224530] ueventd: loading /devices/platform/soc/3d00000.qcom,kgsl-3d0/firmware/gen80000_zap.mbn took 4ms
+[    9.502825] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_2570
+[   10.418257] libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for binder (0xb400007d841cf070) with descriptor: '(not cached)'
+[   10.828253] servicemanager: Caller(pid=2687,uid=1000,sid=u:r:vendor_wifidisplayhalservice_qti:s0) Found vendor.qti.hardware.wifidisplaysession_aidl.IWifiDisplaySessionVideoTrack/default in device VINTF manifest.
+[   11.882565] init: Control message: Could not find 'aidl/vendor.qti.qhcp.IQHDC/default' for ctl.interface_start from pid: 951 (/system/bin/servicemanager)
+[   14.098255] servicemanager: Caller(pid=1791,uid=1000,sid=u:r:system_server:s0) Found android.hardware.media.c2.IComponentStore/default in device VINTF manifest.
+[   14.828258] si-mo: mo_shm_bridge_release: mem-object-00000000aa566aa8 unmapped.
+[   14.996825] [MI_TP_E][xiaomi_touch_set_mode_value:849]: touch id 0 don't not support mode 40
+[   15.011825] servicemanager: Caller(pid=4517,uid=10185,sid=u:r:platform_app:s0:c512,c768) Found vendor.qti.qspmhal.IQspmhal/default in device VINTF manifest.
+[   15.825891] type=1400 audit(1798624195.792:554): avc:  denied  { read } for  comm="binder:1862_2" name="u:object_r:vendor_bluetooth_milog_prop:s0" dev="tmpfs" ino=509 scontext=u:r:hal_bluetooth_default:s0 tcontext=u:object_r:vendor_bluetooth_milog_prop:s0 tclass=file permissive=0
+[   16.238258] type=1400 audit(1798637781.118:591): avc:  denied  { fowner } for  comm="cameraserver" capability=3  scontext=u:r:cameraserver:s0 tcontext=u:r:cameraserver:s0 tclass=capability permissive=0
+[   16.281648] type=1400 audit(1798637781.126:825): avc:  denied  { fowner } for  comm="cameraserver" capability=3  scontext=u:r:cameraserver:s0 tcontext=u:r:cameraserver:s0 tclass=capability permissive=0
+[   17.988257] [mi_disp:mi_dsi_panel_set_disp_param [msm_drm]][2026-12-30 13:36:22.880608] [I][primary] feature: backlight, value: 904
+[   18.068258] init: ... started service 'ufs_ffu_service' has pid 6349
+[   18.082536] [mi_disp:mi_dsi_panel_set_disp_param [msm_drm]] [I]last_bl_level:945
+[   18.390154] [mi_disp:mi_dsi_panel_set_disp_param [msm_drm]][2026-12-30 13:36:23.282505] [I][primary] feature: backlight, value: 1079
+[   26.598250] smcinvoke: server_release: mtd server terminated (refs: 1).
+[   26.598255] smcinvoke: ____destroy_server_info: mtd server destroyed.
+[   65.677480] type=1400 audit(1798637831.848:4437): avc:  denied  { read } for  comm="ThermalCollecto" name="gpuclk" dev="sysfs" ino=154553 scontext=u:r:system_app:s0 tcontext=u:object_r:vendor_sysfs_kgsl_gpuclk:s0 tclass=file permissive=0

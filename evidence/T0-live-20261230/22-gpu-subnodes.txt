@@ -1,0 +1,65 @@
+### /proc/device-tree/soc/qcom,kgsl-3d0@3d00000/qcom,gpu-pwrlevel-bins
+  #address-cells                           00000001
+
+  #size-cells                              00000000
+
+  compatible                               71636f6d2c6770752d7077726c6576656c732d62696e7300
+
+  name                                     71636f6d2c6770752d7077726c6576656c2d62696e7300
+
+  qcom,gpu-pwrlevels-0                     <DIR>
+  qcom,gpu-pwrlevels-1                     <DIR>
+  qcom,gpu-pwrlevels-2                     <DIR>
+### /proc/device-tree/soc/qcom,kgsl-3d0@3d00000/qcom,gpu-mempools
+  #address-cells                           00000001
+
+  #size-cells                              00000000
+
+  compatible                               71636f6d2c6770752d6d656d706f6f6c7300
+
+  name                                     71636f6d2c6770752d6d656d706f6f6c7300
+
+  qcom,gpu-mempool@0                       <DIR>
+  qcom,gpu-mempool@1                       <DIR>
+  qcom,gpu-mempool@2                       <DIR>
+  qcom,gpu-mempool@3                       <DIR>
+  qcom,gpu-mempool@4                       <DIR>
+  qcom,gpu-mempool@5                       <DIR>
+### /proc/device-tree/soc/qcom,kgsl-3d0@3d00000/zap-shader
+  memory-region                            00000304
+
+  name                                     7a61702d73686164657200
+
+### /proc/device-tree/soc/qcom,kgsl-iommu@3da0000/gfx3d_user
+  compatible                               71636f6d2c736d6d752d6b67736c2d636200
+
+  iommus                                   000000300000000000000000
+
+  name                                     67667833645f7573657200
+
+  phandle                                  000005c0
+
+  qcom,iommu-dma                           64697361626c656400
+
+### /proc/device-tree/soc/qcom,kgsl-iommu@3da0000/gfx3d_lpac
+  compatible                               71636f6d2c736d6d752d6b67736c2d636200
+
+  iommus                                   000000300000000100000000
+
+  name                                     67667833645f6c70616300
+
+  phandle                                  000005c1
+
+  qcom,iommu-dma                           64697361626c656400
+
+### /proc/device-tree/soc/qcom,kgsl-iommu@3da0000/gfx3d_secure
+  compatible                               71636f6d2c736d6d752d6b67736c2d636200
+
+  iommus                                   000000300000000200000000
+
+  name                                     67667833645f73656375726500
+
+  phandle                                  000005c2
+
+  qcom,iommu-dma                           64697361626c656400
+

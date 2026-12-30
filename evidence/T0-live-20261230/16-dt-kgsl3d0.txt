@@ -1,0 +1,47 @@
+#cooling-cells                                00000002
+
+clock-names                                   6763635f6770755f6d656d6e6f635f676678006770755f63635f616862006170625f70636c6b00
+
+clocks                                        0000003d0000002200000026000000020000004200000000
+
+compatible                                    71636f6d2c616472656e6f2d6770752d67656e382d362d300071636f6d2c6b67736c2d33643000
+
+interconnect-names                            6770755f6963635f7061746800
+
+interconnects                                 00000027000000100000002800000200
+
+interrupt-names                               6b67736c5f3364305f6972710063785f686f73745f69727100
+
+interrupts                                    000000000000012c00000004000000000000005000000004
+
+name                                          71636f6d2c6b67736c2d33643000
+
+nvmem-cell-names                              73706565645f62696e00
+
+nvmem-cells                                   000003b2
+
+phandle                                       000000a9
+
+qcom,bus-table-cnoc                           0000000000000064
+
+qcom,bus-table-ddr                            00000000000bebc200209a8e0050a524005caf6a0065ce03007cb16300a3140c00bdf5c200dbb3e500fbc520011bc718
+
+qcom,chipid                                   44030000
+
+qcom,gpu-mempools                             <DIR>
+qcom,gpu-model                                416472656e6f38323500
+
+qcom,gpu-pwrlevel-bins                        <DIR>
+qcom,min-access-length                        00000020
+
+qcom,tzone-names                              6770752d30006770752d31006770752d32006770752d33006770752d34006770752d3500
+
+qcom,ubwc-mode                                00000005
+
+reg                                           03d000000004000003d500000001000003d610000000300003d9e000000020001090000000080000100480000000800010b0500000001000
+
+reg-names                                     6b67736c5f3364305f7265675f6d656d6f727900727363630063785f646267630063785f6d69736300716473735f67667800716473735f65747200716473735f746d6300
+
+status                                        6f6b00
+
+zap-shader                                    <DIR>
