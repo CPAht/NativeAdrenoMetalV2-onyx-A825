@@ -80,3 +80,14 @@
 ---
 
 完整项目指标与链接见 [`BENCHMARKS.md`](BENCHMARKS.md)，本机逐项状态见 [`STATUS.md`](STATUS.md)。
+
+---
+
+## 5. 2026-12-30 增量修正（`defixoff/hakios-onyx-27.2`）
+
+新增同机型一手对标：[`docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md`](2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md)。据此修正上文两处判断：
+
+- **编译器后端不再是「完全缺失」**：本机已有交叉编译好的 `libair.a` + `libfreedreno_ir3.a`（Mesa 25.0.7，无 Gen8）与带 FD825 的 Mesa `85fda3b`（无 AIR 前端）；剩余工作为两树合一并做 A825 `--chip-id 0x44030000` 主机验收。
+- **内核 ABI 桥已落地一环**：`AnnibaleTransport`（`integration/annibale_transport.rs`）实现 `NativeAdrenoABI v2` → `AnnibaleGPU 0x4147` 隧道并通过 31/31 离线测试；尚待接入 `NmV2Device` 与上机验证。
+
+另需注意：`defixoff` 的 onyx GPU 真机 100.3 FPS 是 `metal2vulkan + Turnip` 的成绩，其原生 `HakiosMetal` 栈真机成绩在 redwood/A642，不能合并统计成「A825 原生 Metal V2 已跑通」。

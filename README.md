@@ -7,9 +7,11 @@
 
 ## 一句话结论
 
-**内核 GPU 线已在真机跑通并修掉三条致命链；用户态 `NativeAdrenoMetalV2` 已真机产生 `[NM-V2 pid=...]` 提交与 `FENCE-DONE`，但 A825 原生编译链（Mesa gen8 IR3）、`pm4-a825` 全量发射器、`AnnibaleTransport`、120 Hz GOP 对接与系统级性能验收均未闭环。**
+**内核 GPU 线已在真机跑通并修掉三条致命链；用户态 `NativeAdrenoMetalV2` 已真机产生 `[NM-V2 pid=...]` 提交与 `FENCE-DONE`；`AnnibaleTransport` 已落地并通过 31/31 离线测试。剩余硬缺口是 A825 原生编译链（Mesa gen8 IR3 与 AIR 前端合一）、`pm4-a825` 全量发射器、120 Hz GOP 对接与系统级性能验收。**
 
 对标 GitHub 最成功的 `NativeAdrenoMetalV2` 项目 [`breezeczz/UniXNU-caihong`](https://github.com/breezeczz/UniXNU-caihong)（77★，A750，9/9 项真机验收、CP2077 44.57 FPS）与最可比的 Gen8+iOS26 项目 [`chashaochang/NativeMetal-Adreno830`](https://github.com/chashaochang/NativeMetal-Adreno830)（93 提交、Mesa.patch 22 文件、120 FPS 游戏真机），最大差距是 **「能编译 A825 IR3 的 Mesa 后端」+「完整 A825 PM4 发射器」+「工程验收/CI 闭环」**。详见 [`docs/GAP-ANALYSIS.md`](docs/GAP-ANALYSIS.md)。
+
+2026-12-30 新增同机型一手对标：[`defixoff/hakios-onyx-27.2 @ 90766d16`](https://github.com/defixoff/hakios-onyx-27.2) 的 onyx A825 GPU 已真机 100.3 FPS 平均（走 `metal2vulkan + Turnip`），其原生 Metal 栈 `HakiosMetal` 在 redwood/A642 iOS 27.2 跑通 Liquid Glass；本仓已收录其 GPU 源码与补丁作为 [`reference/hakios-onyx-27.2/`](reference/hakios-onyx-27.2/NOTICE.md)，并给出合并本机两棵 Mesa 树的可执行路线：[`docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md`](docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md)。
 
 ---
 
@@ -23,6 +25,7 @@
 | [`docs/TRUTH.md`](docs/TRUTH.md) | onyx A825 原厂固件与真机读出的确定性真值表（含「缺真值」项） |
 | [`docs/FILE-INDEX.md`](docs/FILE-INDEX.md) | **全仓库逐文件索引**（来源路径、大小；408 个未上传厂商二进制的 SHA-256 清单说明） |
 | [`docs/AI-PROMPTS.md`](docs/AI-PROMPTS.md) | 可直接复制的 AI 提示词：总纲、外脑、单变量改码、T1/T2/T3、上机判据、止损 |
+| [`docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md`](docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md) | **同机型 GPU 深度拆解与落地路线**（2026-12-30，含 A825 真值对照、Mesa 两树合一、手机只读采集命令） |
 
 ---
 
@@ -42,6 +45,10 @@
 │   ├── 0036-*.patch           内核零地址解映射致命链修复
 │   └── 9901-onyx-gpu-diag46-56-uncommitted.patch
 │                              diag46–56 内核 GPU 未提交差异（583 行，首次进版本控制）
+├── integration/
+│   └── annibale_transport.rs  NativeAdrenoABI v2 → AnnibaleGPU 0x4147 隧道（31/31 离线测试通过）
+├── reference/hakios-onyx-27.2/
+│                              defixoff 同机型 GPU 源码/补丁/构建脚本参考副本（77 文件，见 NOTICE.md）
 └── evidence/
     ├── W0/GPU, W1/GPU, W02/GPU, W03/GPU
     │                          全部 GPU 取证报告、上机日志、外脑分析、Android 固件真值、DT 文本
@@ -62,7 +69,7 @@
 ### 未做到 / 还缺
 - **S3 编译器**：`air_to_nir_cabi.cpp` 对 A825 **拒绝编译**（Mesa pin `85fda3b3` 无 gen8 IR3）→ 缺 Mesa gen8 静态构建树与 `ir3_pipeline` 参数化。
 - **S5 PM4 全量**：缺 gmem / UBWC5 / descriptors / sysmem_3d / MSAA / MRT / 间接绘制 / `cffdump` 校验。
-- **S6 传输**：`AnnibaleTransport` 21 方法未实现；S7 120 Hz GOP 常量未接 XNU 显示路径；`MACROTILE_MODE` 无真值。
+- **S6 传输**：`AnnibaleTransport` 已实现并离线 31/31 测试通过（`integration/annibale_transport.rs`），但尚未接入 `NmV2Device` 并上机验证 21 方法；S7 120 Hz GOP 常量未接 XNU 显示路径；`MACROTILE_MODE` 无真值。
 - **S7 验收**：无 onyx 自身 FPS / p99 / GPU ms / 温度 / 长稳 soak；所有 GPU 上机仍是 RAM-only `fastboot boot`。
 - **构建可复现**：`tools/build-nativemetal.sh` 依赖的 `build-stage2-ios26-arm64e.sh` 本机不存在，无法一键重建 bundle。
 

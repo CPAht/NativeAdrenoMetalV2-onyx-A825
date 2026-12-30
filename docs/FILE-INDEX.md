@@ -1,13 +1,15 @@
 # 全量文件索引（逐项可查来源）
 
-> 本索引由目录实扫生成，覆盖本仓库每一个文件。所有文件均来自本机以下原始位置，未删改原始证据：
+> 本索引由目录实扫生成，覆盖本仓库每一个文件。所有文件均来自本机以下原始位置或上游参考仓库，未删改原始证据：
 
-| 本仓目录 | 本机原始来源 | 说明 |
+| 本仓目录 | 原始来源 | 说明 |
 |---|---|---|
-| `source/nativemetal-825/` | `/Users/ht/WorkBuddy/nativemetal-825` | A825 原生 Metal fork 全源码（含未提交 S5 发射器、面板真值），排除 `.git`/`target`/`linux-busybox` |
+| `source/nativemetal-825/` | `/Users/ht/WorkBuddy/nativemetal-825` | A825 原生 Metal fork 全源码（含未提交 S5 发射器、面板真值、`annibale_transport.rs`） |
 | `source/kernel-gpu/` | `/Users/ht/WorkBuddy/2026-12-15-15-38-58/k90-port-ref/hackios-xnu-kernel/xnu/files/` | 当前内核 GPU 源码快照（含 diag46–56 未提交修复） |
 | `source/tools/` | `/Users/ht/WorkBuddy/onyx-ios26/tools/` | 构建/抓包/判据/重打包/控制脚本 |
 | `source/legacy-adrenometal-plugin/` | `/Users/ht/WorkBuddy/ios-onyx-build/ext/m2v/AdrenoMetal` | **已弃用 m2v/Turnip 插件**，仅作对照，不是 NativeAdrenoMetalV2 |
+| `integration/` | `nativemetal-825/rust/backend-xnu-adreno/src/` | `AnnibaleTransport` 传输层实现副本（31/31 离线测试） |
+| `reference/hakios-onyx-27.2/` | `https://github.com/defixoff/hakios-onyx-27.2 @ 90766d16` | 同机型 GPU 源码/补丁/构建脚本参考副本（77 文件，见 `NOTICE.md`） |
 | `patches/` | 内核树 + `onyx-ios26/patches/kernel/` | `0036` GPU 修复补丁 + `9901` diag46–56 未提交内核差异 |
 | `evidence/W0`,`W1`,`W02`,`W03` | `/Users/ht/Desktop/适配ios26/evidence/` | 全部 GPU 取证文本、日志、脚本、补丁、DT 文本 |
 | `evidence/onyx-ios26-docs/` | `/Users/ht/WorkBuddy/onyx-ios26/docs/` | 全量进展/分析/计划/外脑文档 |
@@ -16,13 +18,14 @@
 
 ## `.` (1 个文件)
 
-- `README.md` — 6,065 B
+- `README.md` — 7,398 B
 
-## `docs` (6 个文件)
+## `docs` (7 个文件)
 
+- `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,082 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 29,967 B
+- `FILE-INDEX.md` — 30,131 B
 - `GAP-ANALYSIS.md` — 11,462 B
 - `STATUS.md` — 14,901 B
 - `TRUTH.md` — 6,639 B
@@ -279,10 +282,169 @@
 - `2026-12-29-unmap-range-and-b3-probe.md` — 5,451 B
 - `2026-12-30-persistent-dualboot-v7-and-peripheral-status.md` — 9,171 B
 
+## `integration` (1 个文件)
+
+- `annibale_transport.rs` — 8,867 B
+
 ## `patches` (2 个文件)
 
 - `0036-onyx-stop-zero-address-reap-unmap-from-killing-BO-st.patch` — 4,029 B
 - `9901-onyx-gpu-diag46-56-uncommitted.patch` — 49,722 B
+
+## `reference/hakios-onyx-27.2` (1 个文件)
+
+- `NOTICE.md` — 1,409 B
+
+## `reference/hakios-onyx-27.2/Documentation` (2 个文件)
+
+- `metal-glass.md` — 44,383 B
+- `metal-plugin.md` — 13,680 B
+
+## `reference/hakios-onyx-27.2/components/metal/plugin` (2 个文件)
+
+- `Makefile` — 8,330 B
+- `NOTICE` — 2,298 B
+
+## `reference/hakios-onyx-27.2/components/metal/plugin/include/hakios-metal` (12 个文件)
+
+- `a6xx.hpp` — 376,865 B
+- `command.hpp` — 45,189 B
+- `compiler.hpp` — 16,300 B
+- `compute.hpp` — 12,755 B
+- `fake_gpu.hpp` — 27,057 B
+- `gpu.hpp` — 11,302 B
+- `hakios_metal.h` — 57,217 B
+- `kernel.hpp` — 13,117 B
+- `metallib.hpp` — 2,595 B
+- `pm4.hpp` — 5,670 B
+- `render.hpp` — 54,778 B
+- `texture.hpp` — 29,767 B
+
+## `reference/hakios-onyx-27.2/components/metal/plugin/plugin` (1 个文件)
+
+- `HakiosMetal.plist` — 814 B
+
+## `reference/hakios-onyx-27.2/components/metal/plugin/src` (2 个文件)
+
+- `compiler.cpp` — 129,760 B
+- `iokit_transport.cpp` — 3,145 B
+
+## `reference/hakios-onyx-27.2/components/metal/plugin/tools` (2 个文件)
+
+- `compiler.mk` — 6,351 B
+- `mk-mesa-host.sh` — 4,585 B
+
+## `reference/hakios-onyx-27.2/devices/onyx` (5 个文件)
+
+- `README.md` — 6,019 B
+- `device.conf` — 1,730 B
+- `metal.args` — 451 B
+- `pull-soc.sh` — 1,472 B
+- `soc.args` — 451 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/configs` (2 个文件)
+
+- `onyx.config` — 1,254 B
+- `onyx_defconfig` — 192 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/prebuilt` (1 个文件)
+
+- `mkbootimg.py` — 27,032 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/soc` (1 个文件)
+
+- `soc.conf` — 172 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/soc/configs` (1 个文件)
+
+- `sm8735.config` — 111 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/u-boot` (1 个文件)
+
+- `install.env` — 24 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/u-boot/files/board/qualcomm` (1 个文件)
+
+- `hakios-onyx.env` — 688 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/u-boot/files/configs` (1 个文件)
+
+- `hakios_onyx_defconfig` — 1,474 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/u-boot/files/drivers/ufs` (3 个文件)
+
+- `ufs-qcom.c` — 17,467 B
+- `ufs-uclass.c` — 63,251 B
+- `ufs.h` — 22,411 B
+
+## `reference/hakios-onyx-27.2/devices/onyx/u-boot/files/dts/upstream/src/arm64/qcom` (1 个文件)
+
+- `sm8735-onyx.dts` — 5,628 B
+
+## `reference/hakios-onyx-27.2/drivers/board` (4 个文件)
+
+- `adreno.c` — 209,838 B
+- `adreno_a8xx.c` — 128,727 B
+- `adreno_a8xx.h` — 3,609 B
+- `adreno_profile.h` — 2,921 B
+
+## `reference/hakios-onyx-27.2/drivers/iokit` (1 个文件)
+
+- `BoardGPU.cpp` — 92,707 B
+
+## `reference/hakios-onyx-27.2/external/metal2vulkan` (4 个文件)
+
+- `adrenometal-bfb49d4.patch` — 158,772 B
+- `build.sh` — 5,618 B
+- `ios16-compat.h` — 495 B
+- `metal2vulkan-13d88d6e.patch` — 777,541 B
+
+## `reference/hakios-onyx-27.2/external/osmesa` (1 个文件)
+
+- `build.sh` — 6,005 B
+
+## `reference/hakios-onyx-27.2/external/osmesa/mesa` (6 个文件)
+
+- `air-frontend.patch` — 574 B
+- `air-ir3.patch` — 8,463 B
+- `freedreno-darwin.patch` — 11,994 B
+- `ir3-round-default.patch` — 6,646 B
+- `osmesa-es-profile.patch` — 1,279 B
+- `zink-hakios.patch` — 4,384 B
+
+## `reference/hakios-onyx-27.2/external/osmesa/mesa/air` (14 个文件)
+
+- `air2nir.c` — 18,284 B
+- `air_bitcode.c` — 11,737 B
+- `air_bitcode.h` — 3,135 B
+- `air_intrinsics.c` — 42,931 B
+- `air_layout.c` — 4,567 B
+- `air_metallib.c` — 3,698 B
+- `air_module.c` — 61,229 B
+- `air_module.h` — 11,875 B
+- `air_print.c` — 27,381 B
+- `air_private.h` — 5,831 B
+- `air_run.c` — 55,431 B
+- `air_to_nir.c` — 87,617 B
+- `meson.build` — 1,393 B
+- `nir_air.h` — 5,780 B
+
+## `reference/hakios-onyx-27.2/external/osmesa/mesa/hakios-drm` (2 个文件)
+
+- `hakios.drm.c` — 6,166 B
+- `xf86drm.h` — 3,486 B
+
+## `reference/hakios-onyx-27.2/external/turnip` (2 个文件)
+
+- `build.sh` — 6,200 B
+- `mesa-85fda3b-popsicle.patch` — 223,588 B
+
+## `reference/hakios-onyx-27.2/kernel` (4 个文件)
+
+- `UPSTREAM` — 402 B
+- `assemble.sh` — 4,533 B
+- `build.sh` — 16,845 B
+- `env.sh` — 2,749 B
 
 ## `source` (1 个文件)
 
@@ -854,7 +1016,6 @@
 - `p3_watch.py` — 11,034 B
 - `repack_boot.py` — 5,522 B
 - `sxnu_control.py` — 4,014 B
-
 ---
 
-**合计：586 个文件**（不含 `.git`）。
+**合计：665 个文件**（不含 `.git`）。
