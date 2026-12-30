@@ -87,15 +87,17 @@ def run_compiler_shim_tests(repo_root: Path) -> None:
         )
         subprocess.run([str(Path(td) / "c11_cabi_check")], check=True)
 
-        # C11 ABI check for the pm4-a825 C headers (descriptors / ubwc5 layout / hw contract).
+        # C11 ABI check for the pm4-a825 C headers (descriptors / ubwc5 layout / gmem / hw contract).
         a825_c_check = Path(td) / "c11_a825_check.c"
         a825_c_check.write_text(
             '#include "pm4_a825/pm4_a825_hw.h"\n'
             '#include "pm4_a825/descriptors_a825.h"\n'
             '#include "pm4_a825/ubwc_a825.h"\n'
+            '#include "pm4_a825/gmem_a825.h"\n'
             "int main(void) {\n"
             "    NmA825ImageLayout l;\n"
-            "    return (int)(sizeof(l.slices) == 0);\n"
+            "    NmA825GmemPlan g;\n"
+            "    return (int)(sizeof(l.slices) == 0) + (int)(sizeof(g.tiling) == 0);\n"
             "}\n"
         )
         subprocess.run(
@@ -802,6 +804,19 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
                 check=True,
             )
             subprocess.run([str(bin_ubwc)], check=True)
+
+        if (a825_dir / "src/gmem_a825.cpp").is_file():
+            bin_gmem = Path(td) / "pm4_a825_gmem_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/gmem_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_gmem_test.cpp"),
+                    "-o", str(bin_gmem),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_gmem)], check=True)
 
 
 def main() -> int:

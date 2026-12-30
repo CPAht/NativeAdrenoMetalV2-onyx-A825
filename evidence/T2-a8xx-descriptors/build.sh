@@ -77,5 +77,13 @@ if os.path.exists(os.path.join(here, "gmem_probe.cpp")):
          os.path.join(build, "src/freedreno/common/libfreedreno_common.a"),
          os.path.join(build, "src/util/libmesa_util.a"),
          os.path.join(build, "src/c11/impl/libmesa_util_c11.a"), "-lz"], build)
-print("built oracle, sampler_oracle, layout_oracle, format_probe, gmem_probe ->", here)
+# gmem_oracle (Mesa tu_pass.cc / tu_util.cc GMEM tile-plan transcription, FD825 dev info linked)
+if os.path.exists(os.path.join(here, "gmem_oracle.cpp")):
+    po = os.path.join(obj, "gmem_oracle.o")
+    run(cxx + [f"-I{regs}", "-c", os.path.join(here, "gmem_oracle.cpp"), "-o", po], build)
+    run(["c++", "-o", os.path.join(here, "gmem_oracle"), po,
+         os.path.join(build, "src/freedreno/common/libfreedreno_common.a"),
+         os.path.join(build, "src/util/libmesa_util.a"),
+         os.path.join(build, "src/c11/impl/libmesa_util_c11.a"), "-lz"], build)
+print("built oracle, sampler_oracle, layout_oracle, format_probe, gmem_probe, gmem_oracle ->", here)
 PY

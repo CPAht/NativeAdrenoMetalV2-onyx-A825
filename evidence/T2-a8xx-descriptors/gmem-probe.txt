@@ -1,4 +1,4 @@
-chip=8 num_ccu=4 num_slices=2 tile_align=64x32 tile_max=16384x16384 vsc=32 cs_shared=32768
+chip=8 num_ccu=4 num_slices=2 tile_align=64x32 tile_max=16384x16384 vsc=32 cs_shared=32768 gmem_align=16x4
 props: sysmem cc=131072 dc=262144 attr=131072 pos=49152 bvpos=24576
 props: gmem cc=16384 dc=262144 attr=49152 pos=24576 bvpos=24576 frac c=3 d=0
 gmem=2490368 -> usable_gmem=983040 (0xf0000)

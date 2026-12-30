@@ -7,9 +7,9 @@
 
 ## 一句话结论
 
-**内核 GPU 线已在真机跑通并修掉三条致命链；用户态 `NativeAdrenoMetalV2` 已真机产生 `[NM-V2 pid=...]` 提交与 `FENCE-DONE`；`AnnibaleTransport` 已落地并通过 31/31 离线测试；T1 已把 Mesa `85fda3b`（FD825）与 AIR 前端合一，主机 `--chip-id 0x44030000` 可把真实 Apple AIR 编成 A825 Gen8 IR3；T2 第一步已完成 A8XX 描述符打包器、UBWC5 布局计算器（58 用例 2461 检查）与 120 项格式表，全部对 Mesa 85fda3b 逐位对拍。剩余硬缺口是 `pm4-a825` gmem/sysmem_3d/MSAA/MRT 发射、120 Hz GOP 对接、iOS 真机原生栈闭环与系统级性能验收。**
+**内核 GPU 线已在真机跑通并修掉三条致命链；用户态 `NativeAdrenoMetalV2` 已真机产生 `[NM-V2 pid=...]` 提交与 `FENCE-DONE`；`AnnibaleTransport` 已落地并通过 31/31 离线测试；T1 已把 Mesa `85fda3b`（FD825）与 AIR 前端合一，主机 `--chip-id 0x44030000` 可把真实 Apple AIR 编成 A825 Gen8 IR3；T2 第一步已完成 A8XX 描述符打包器、UBWC5 布局计算器（58 用例 2461 检查）与 120 项格式表，T2 第二步完成 FD825 GMEM tile / VSC binning planner（33 pass / 31,943 项检查对拍 Mesa，并把 GMEM usable 真值 `0xF0000` 同步进 C++/Rust/测试），全部对 Mesa 85fda3b 逐位对拍。剩余硬缺口是 `pm4-a825` gmem binning/sysmem_3d/MSAA/MRT 的 PM4 发射、120 Hz GOP 对接、iOS 真机原生栈闭环与系统级性能验收。**
 
-对标 GitHub 最成功的 `NativeAdrenoMetalV2` 项目 [`breezeczz/UniXNU-caihong`](https://github.com/breezeczz/UniXNU-caihong)（77★，A750，9/9 项真机验收、CP2077 44.57 FPS）与最可比的 Gen8+iOS26 项目 [`chashaochang/NativeMetal-Adreno830`](https://github.com/chashaochang/NativeMetal-Adreno830)（93 提交、Mesa.patch 22 文件、120 FPS 游戏真机），当前差距是 **「完整 A825 PM4 发射器（gmem/sysmem_3d/MSAA/MRT 尚未发射）」+「iOS 真机原生栈与工程验收/CI 闭环」**（编译器后端已于 T1 达成主机可用，描述符/UBWC5 布局已于 T2 第一步达成主机对拍）。详见 [`docs/GAP-ANALYSIS.md`](docs/GAP-ANALYSIS.md)。
+对标 GitHub 最成功的 `NativeAdrenoMetalV2` 项目 [`breezeczz/UniXNU-caihong`](https://github.com/breezeczz/UniXNU-caihong)（77★，A750，9/9 项真机验收、CP2077 44.57 FPS）与最可比的 Gen8+iOS26 项目 [`chashaochang/NativeMetal-Adreno830`](https://github.com/chashaochang/NativeMetal-Adreno830)（93 提交、Mesa.patch 22 文件、120 FPS 游戏真机），当前差距是 **「完整 A825 PM4 发射器（gmem binning/sysmem_3d/MSAA/MRT 尚未发射）」+「iOS 真机原生栈与工程验收/CI 闭环」**（编译器后端已于 T1 达成主机可用；描述符/UBWC5 布局与 GMEM tile/VSC binning 规划已于 T2 前两步达成主机对拍）。详见 [`docs/GAP-ANALYSIS.md`](docs/GAP-ANALYSIS.md)。
 
 2026-12-30 新增同机型一手对标：[`defixoff/hakios-onyx-27.2 @ 90766d16`](https://github.com/defixoff/hakios-onyx-27.2) 的 onyx A825 GPU 已真机 100.3 FPS 平均（走 `metal2vulkan + Turnip`），其原生 Metal 栈 `HakiosMetal` 在 redwood/A642 iOS 27.2 跑通 Liquid Glass；本仓已收录其 GPU 源码与补丁作为 [`reference/hakios-onyx-27.2/`](reference/hakios-onyx-27.2/NOTICE.md)，并给出合并本机两棵 Mesa 树的可执行路线：[`docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md`](docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md)。
 
@@ -29,6 +29,7 @@
 | [`docs/T0-live-capture-20261230.md`](docs/T0-live-capture-20261230.md) | **T0 真机只读补采裁决**（35 份原始输出在 `evidence/T0-live-20261230/`）：`ACTLR=0x32b`、fuse `0xf2`→bin 2、四固件名、GMU 500/650 MHz 全闭合 |
 | [`docs/T1-mesa-gen8-a825-ir3-20261230.md`](docs/T1-mesa-gen8-a825-ir3-20261230.md) | **T1 编译器合一验收**（`patches/t1/` 两份补丁）：AIR 前端 + `--chip-id` 合入 Mesa `85fda3b`（FD825），主机编出 `libair.a` / `libfreedreno_ir3.a` / `ir3_compiler`，A825 真实 AIR→IR3 117/516 指令，A740 对照 112 指令 |
 | [`docs/T2-a8xx-descriptors-20261230.md`](docs/T2-a8xx-descriptors-20261230.md) | **T2 第一步：A8XX 描述符 / UBWC5 布局 / 格式表**：`descriptors_a825` 26 tex + 5 buf + 8 sampler golden 逐比特一致；`ubwc_a825` 58 个 FD825 `fdl6_layout_image` 用例 2461 项一致；120 项格式表实测；FD825 GMEM usable 真值 `0xF0000` 与旧常量 `0x23B000` 冲突裁决 |
+| [`docs/T2-gmem-planner-20261230.md`](docs/T2-gmem-planner-20261230.md) | **T2 第二步：FD825 GMEM tile / VSC binning planner**：GMEM 常量同步 `0xF0000`（C++/Rust/测试，`cargo test --workspace` 140 ok）；`gmem_a825`（FULL/AVOID_CCU、附件共享、D32S8 stencil、layers 移位、VSC pipe 32、divisor 1..6）33 pass / 31,943 项检查一致，变异测试有效；仅规划层、未发 PM4 |
 
 ---
 
@@ -63,6 +64,7 @@
     ├── T0-live-20261230/      35 份 Android 现场只读输出
     ├── T1-mesa-gen8-a825/     A825 sweep 原始日志 + .ir3.bin + A740 对照
     ├── T2-a8xx-descriptors/   FD825 描述符/布局/格式/GMEM 的 Mesa 对拍 oracle 与 golden
+    ├── T2-gmem-planner/       FD825 GMEM tile/VSC planner oracle、golden、C++/cargo 测试日志与变异测试
     ├── onyx-ios26-docs/       全量进展/分析/计划/外脑文档
     └── binary-manifest.sha256 408 个未上传厂商二进制/大日志的路径与 SHA-256
 ```
@@ -77,10 +79,11 @@
 - **用户态 `NativeAdrenoMetalV2` 真机提交**：`diag50` 1039 条 `[NM-V2 pid=...]` / 78 条 `FENCE-DONE`；`diag56` Preferences/Maps 等 App 提交 `rc=0`、`FENCE-DONE ms=5.62`（`rp=1206x2622`）。
 - **`cpp/pm4-a825` 离线真值壳 + IBWriter + 39 dword sysmem A2D clear**：ASan/UBSan 0 warning，9 项测试通过，`run_cpp_tests.py` 已接线（`evidence/W03/GPU/S5-pm4-a825-emitter.md`）。
 - **T2 第一步（描述符 / UBWC5 / 格式表，主机对拍）**：`descriptors_a825.h/.cpp`（26 tex + 5 buf + 8 sampler + null/UBO + 负例逐比特一致）、`ubwc_a825.h/.cpp`（58 个 FD825 `fdl6_layout_image` 用例 2461 项检查一致，120 项格式属性表实测，变异测试有鉴别力）、`verify_mesa_pin.py` 13 头 PASS、C11 ABI 检查通过；证据 `evidence/T2-a8xx-descriptors/`，结论见 `docs/T2-a8xx-descriptors-20261230.md`。
+- **T2 第二步（GMEM tile / VSC binning planner，主机对拍）**：GMEM usable 真值 `0xF0000` 已同步（`pm4_a825_hw.h`、`pm4_a825_test.cpp`、`rust/metal-plan/src/layout.rs`）；`gmem_a825.h/.cpp` 移植 Mesa `tu_pass.cc`/`tu_util.cc`，33 pass / 31,943 项检查 golden 一致、变异测试可捕获对齐缺陷、负例与 carveout 一致性通过；`run_cpp_tests.py` 全 PASS、`cargo test --workspace` 140 ok；证据 `evidence/T2-gmem-planner/`，结论见 `docs/T2-gmem-planner-20261230.md`。
 
 ### 未做到 / 还缺
 - **S3 编译器（T1 主机已完成，真机未验收）**：`patches/t1/0001` + `0002` 解除 A825 拒绝，主机 `ir3_compiler --chip-id 0x44030000` 可编出 A825 IR3；仍缺 `air_run` 像素回读（iOS DRM 环境）、复杂 AIR 结构支持与真机 `[NM-V2]` 原生编译闭环。
-- **S5 PM4 全量**：描述符打包与 UBWC5 布局计算已对拍落地（T2 第一步，主机）；**仍缺 gmem planner / sysmem_3d / MSAA / MRT / 描述符→PM4 状态发射 / 间接绘制 / `cffdump` 校验**；GMEM usable 新真值 `0xF0000` 与旧常量 `0x23B000` 的同步待做（见 `docs/T2-a8xx-descriptors-20261230.md` §4）。
+- **S5 PM4 全量**：描述符打包、UBWC5 布局计算（T2 第一步）与 GMEM tile / VSC binning 规划（T2 第二步）已主机对拍；**仍缺 GMEM binning 的 PM4 发射（`SET_BIN_SIZE`/`VSC_PIPE_CONFIG`/binning pass/tile begin-end/resolve）、`sysmem_3d`、MSAA/MRT、描述符→PM4 状态发射、间接绘制、`cffdump` 校验**（见 `docs/T2-gmem-planner-20261230.md` §4-5）。
 - **S6 传输**：`AnnibaleTransport` 已实现并离线 31/31 测试通过（`integration/annibale_transport.rs`），但尚未接入 `NmV2Device` 并上机验证 21 方法；S7 120 Hz GOP 常量未接 XNU 显示路径；`MACROTILE_MODE` 无真值。
 - **S7 验收**：无 onyx 自身 FPS / p99 / GPU ms / 温度 / 长稳 soak；所有 GPU 上机仍是 RAM-only `fastboot boot`。
 - **构建可复现**：`tools/build-nativemetal.sh` 依赖的 `build-stage2-ios26-arm64e.sh` 本机不存在，无法一键重建 bundle。

@@ -112,3 +112,15 @@
 - **实证（对准 Mesa `85fda3b` 同源 oracle，证据 `evidence/T2-a8xx-descriptors/`）**：26 tex + 5 buf + 8 sampler golden 逐比特一致；58 个 `fdl6_layout_image` 用例 2461 项检查一致（变异测试可触发 8+ 项失败）；120 项格式属性表由 `util_format` 实测生成；`verify_mesa_pin.py` 13 头 PASS；`run_cpp_tests.py` 全套 PASS（含 C11 ABI 检查）。
 - **发现并记录 GMEM 真值冲突**：FD825 `fd6_calc_gmem_cache_offsets` 给出 `usable_gmem = 0xF0000`（983,040 B），与仓内旧常量 `0x23B000`（`pm4_a825_hw.h` / `rust/metal-plan`）不符；本轮记录裁决依据、未静默改代码，列为 T2 下一步第一项同步。
 - **仍未追平**：gmem planner、`sysmem_3d`、MSAA/MRT 与描述符→PM4 状态发射（`pm4-a825` 仍是 S5 的 39 dword clear 发射器）、`cffdump` 交叉校验、`NmV2Device`/120 Hz GOP（T3）、真机 FPS/p99/长稳（T4）。
+
+---
+
+## 8. 2026-12-30 T2 第二步增量裁决（GMEM 常量同步 + FD825 GMEM tile / VSC binning planner，主机对拍）
+
+详见 [`docs/T2-gmem-planner-20261230.md`](T2-gmem-planner-20261230.md)。对 §1「PM4 发射器」、§7「GMEM 真值冲突」作如下修正：
+
+- **GMEM usable 冲突已裁决并同步**：按 Mesa `85fda3b` `freedreno_devices.py` FD825 props 经 `fd6_calc_gmem_cache_offsets`（gen8 分支）复算，`usable_gmem = 0x260000 − 4×(262144 + 16384 + 24576 + 49152 + 24576) = 0xF0000`（983,040 B）；`pm4_a825_hw.h` 的 `NM_A825_GMEM_USABLE_BYTES`、`rust/metal-plan/src/layout.rs` 的 `ADRENO825_GMEM_USABLE_BYTES` 与两侧测试显式断言一致，旧值 `0x23B000` 记为漏算 per-CCU carveout 的历史错误。`gmem_probe` 原始输出（含 gmem 与 sysmem 两套 `depth_ccu/color_ccu/vpc_pos/vpc_attr/vpc_bvpos` 偏移与 per-CCU 大小）入库 `evidence/T2-a8xx-descriptors/`。
+- **GMEM tile / VSC binning planner 从"空"升为 🟢（限主机对拍，只规划不发射）**：`cpp/pm4-a825` 新增 `gmem_a825.h/.cpp`（C11/C++20 ABI），逐行转写 Mesa `tu_render_pass_gmem_config` / `tu_gmem_alloc` / `tu_tiling_config_update_tile_layout` / `is_hw_binning_possible` / `divide_tile` / `update_pipe_layout` / `update_pipes` / `update_binning` / `tu_framebuffer_get_tiling_config`，输出两 layout（`FULL` 用 `0xF0000`、`AVOID_CCU` 按 Mesa 原样用 `color_ccu_offset 0x1F0000`）× 6 divisor 的 `tile_w/h`、`tile_count`、`pipe0`、`pipe_count_w/h`、`used_pipes`、`binning_useful/possible`、32 个 `VSC_PIPE_CONFIG` dword 与 32 个 `pipe_sizes` 值。
+- **实证（对准 Mesa `85fda3b` 转写 oracle，证据 `evidence/T2-gmem-planner/`）**：33 个 FD825 render pass（单附件、D32F、D32S8 MSAA4、8×MRT RGBA32F MSAA4 不可行、纯 sysmem、128×128 layers6、共享分配、R8 layers2 触发 `tile_align_h` 移位等）31,943 项检查全一致，另有负例/不变量/helper 检查；变异测试（去掉 `tu_gmem_alloc` block 掩码）立即 `FAIL 1280x2772_bgra8_d32s8_msaa4 att1.stoff[layout=0]: got=901120 exp=884736`；`run_cpp_tests.py` 全套 PASS、`cargo test --workspace --offline` 140 ok；`verify_mesa_pin.py` 13 头 PASS。`verify_rust_cpp_e2e.py` 因本机缺 `cffdump` 仍失败（不伪报 PASS）。
+- **诚实边界**：`gmem_oracle.cpp` 是 Mesa 算法的同源转写并链接 Mesa 静态库取设备常数（`fd_dev_info_raw(0x44030000)` + `fd6_calc_gmem_cache_offsets`），**不是**链接 Turnip 目标的独立实现；planner 尚未发射任何 PM4（无 `SET_BIN_SIZE` / `VSC_PIPE_CONFIG` / binning pass / tile begin-end / resolve）；FDM 路径未建模；Mesa `fb->initd_divisor` 的跨 layout 懒初始化簿记差异已在文档记录，oracle 与实现均按 layout 独立推进；UBWC5 flag 未进 planner 接口；仍未上机、无 cffdump。
+- **仍未追平**：GMEM binning 的 PM4 发射、`sysmem_3d`、MSAA/MRT 状态、描述符→PM4 状态接线、`cffdump` 等价校验、`NmV2Device`/120 Hz GOP（T3）、真机 FPS/p99/长稳（T4）。

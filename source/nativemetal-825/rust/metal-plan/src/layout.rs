@@ -14,12 +14,13 @@ use native_metal_schema::{
 /// locked to Mesa `85fda3b36405` (`freedreno_devices.py`, `tu_pass.cc:748-835`, `fd6_gmem_cache.h`).
 pub const ADRENO740_GMEM_USABLE_BYTES: u32 = 0x002F_4000; // 3 MiB - 48 KiB color CCU @ 0x2F4000
 pub const ADRENO750_GMEM_USABLE_BYTES: u32 = 0x002A_C000; // 3 MiB - 6*48 KiB VPC attr buf - 48 KiB color CCU
-/// Adreno 825 (Mesa `a8xx_825`: 2432 KiB GMEM, 4 CCU, `a8xx_gen1` 16 KiB/CCU color cache,
-/// `a8xx_vpc_cache_med`: 48 KiB attr + 24 KiB pos + 24 KiB bv_pos). Derived reservation:
-/// 0x260000 - (4*0x4000 + 0xC000 + 0x6000 + 0x6000) = 0x23B000 (2272 KiB).
-/// Live GMEM base/size verified on Turbo 4 Pro via KGSL; M5 must confirm this usable budget
-/// against a8xx_825 GMEM allocation on real silicon.
-pub const ADRENO825_GMEM_USABLE_BYTES: u32 = 0x0023_B000;
+/// Adreno 825 (Mesa `a8xx_825`: 2432 KiB GMEM, 4 CCU, `a8xx_gen1` gmem per-CCU
+/// depth cache 262144, color cache 16384, `a8xx_vpc_cache_med`: 48 KiB attr + 24 KiB pos +
+/// 24 KiB bv_pos). Derived by Mesa 85fda3b `fd6_gmem_cache.h` gen8 branch
+/// (`fd6_calc_gmem_cache_offsets`): 0x260000 - 4*(0x40000 + 0x4000 + 0x6000 + 0xC000 + 0x6000)
+/// = 0xF0000 (960 KiB). Reproduced by `evidence/T2-a8xx-descriptors/gmem_probe`; the previous
+/// 0x23B000 value omitted the 4x256 KiB depth CCU reservation and was corrected in T2.1.
+pub const ADRENO825_GMEM_USABLE_BYTES: u32 = 0x000F_0000;
 
 #[inline]
 pub const fn gmem_usable_bytes_for_chip(chip_id: u32) -> u32 {
@@ -1867,7 +1868,7 @@ mod a825_tests {
     fn a825_live_hardware_constants_and_gmem_budget() {
         assert!(is_supported_adreno_chip(ADRENO825_CHIP_ID));
         assert_eq!(ADRENO825_GMEM_BYTES, 0x0026_0000);
-        assert_eq!(ADRENO825_GMEM_USABLE_BYTES, 0x0023_B000);
+        assert_eq!(ADRENO825_GMEM_USABLE_BYTES, 0x000F_0000);
         assert_eq!(gmem_usable_bytes_for_chip(ADRENO825_CHIP_ID), ADRENO825_GMEM_USABLE_BYTES);
         assert_eq!(ADRENO825_TILE_ALIGN_W, 64);
         assert_eq!(ADRENO825_TILE_ALIGN_H, 32);

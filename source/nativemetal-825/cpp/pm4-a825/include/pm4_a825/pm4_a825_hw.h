@@ -16,7 +16,12 @@ extern "C" {
 #define NM_A825_CHIP_ID              UINT32_C(0x44030000)
 #define NM_A825_GMEM_BASE            UINT64_C(0x0000000004000000)
 #define NM_A825_GMEM_BYTES           UINT32_C(0x00260000) /* 2432 KiB, NOT 3/12 MiB */
-#define NM_A825_GMEM_USABLE_BYTES    UINT32_C(0x0023B000) /* minus 4*16K CCU + 48K/24K/24K VPC */
+/* 0x260000 - 4*(depth CCU 262144 + color CCU 16384 + VPC pos 24576 + attr 49152 +
+ * bv_pos 24576) = 0xF0000 (960 KiB). Provenance: Mesa 85fda3b freedreno_devices.py
+ * FD825 gmem props (`gmem_per_ccu_depth_cache_size=262144`, color=16384,
+ * vpc attr/pos/bvpos=49152/24576/24576) through fd6_gmem_cache.h gen8 branch
+ * (`fd6_calc_gmem_cache_offsets`), reproduced by evidence/T2-a8xx-descriptors/gmem_probe. */
+#define NM_A825_GMEM_USABLE_BYTES    UINT32_C(0x000F0000)
 #define NM_A825_UCHE_TRAP_BASE       UINT64_C(0x0001FFFFFFFFF000)
 #define NM_A825_HIGHEST_BANK_BIT     UINT32_C(16)
 #define NM_A825_MIN_ACCESS_LENGTH    UINT32_C(32)

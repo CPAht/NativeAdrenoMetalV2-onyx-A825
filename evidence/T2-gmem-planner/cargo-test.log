@@ -1,0 +1,643 @@
+   Compiling native-metal-schema v0.1.0 (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/schema/rust)
+   Compiling harness-host v0.1.0 (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/rust/harness-host)
+   Compiling metal-plan v0.1.0 (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/rust/metal-plan)
+warning: unused import: `ADRENO825_GMEM_BYTES`
+ --> rust/metal-plan/src/layout.rs:8:43
+  |
+8 |     ADRENO750_CHIP_ID, ADRENO825_CHIP_ID, ADRENO825_GMEM_BYTES, GOP_SCANO...
+  |                                           ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling backend-xnu-adreno v0.1.0 (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/rust/backend-xnu-adreno)
+   Compiling backend-linux-msm v0.1.0 (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/rust/backend-linux-msm)
+warning: unused import: `OpenOptions`
+  --> rust/backend-linux-msm/src/lib.rs:12:21
+   |
+12 | use std::fs::{File, OpenOptions};
+   |                     ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `AsRawFd`
+  --> rust/backend-linux-msm/src/lib.rs:14:25
+   |
+14 | use std::os::unix::io::{AsRawFd, RawFd};
+   |                         ^^^^^^^
+
+warning: unused imports: `Ordering` and `fence`
+  --> rust/backend-linux-msm/src/lib.rs:15:25
+   |
+15 | use std::sync::atomic::{fence, Ordering};
+   |                         ^^^^^  ^^^^^^^^
+
+warning: unused imports: `ADRENO740_PAGE_BYTES`, `ImageLayout`, `NmGpuAddress`, `NmVisibilityContract`, `PixelFormat`, and `ResourceKind`
+  --> rust/backend-linux-msm/src/lib.rs:19:51
+   |
+19 | ..., BackendKind, CoherencyMode, ImageLayout, NmFenceToken, NmGpuAddress,
+   |                                  ^^^^^^^^^^^                ^^^^^^^^^^^^
+20 | ...ptor, NmResourceToken, NmVisibilityContract, PixelFormat, ResourceKind,
+   |                           ^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^  ^^^^^^^^^^^^
+21 | ...D, ADRENO740_PAGE_BYTES,
+   |       ^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `gem_handle`, `iova`, `size_bytes`, and `mmap_ptr` are never read
+  --> rust/backend-linux-msm/src/lib.rs:80:5
+   |
+78 | struct MsmBo {
+   |        ----- fields in this struct
+79 |     token: NmResourceToken,
+80 |     gem_handle: u32,
+   |     ^^^^^^^^^^
+81 |     iova: u64,
+   |     ^^^^
+82 |     size_bytes: u64,
+   |     ^^^^^^^^^^
+83 |     mmap_ptr: Option<*mut u8>,
+   |     ^^^^^^^^
+   |
+   = note: `MsmBo` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `fence`, `gem_handle`, `mmap_ptr`, and `size_bytes` are never read
+  --> rust/backend-linux-msm/src/lib.rs:92:5
+   |
+91 | struct PendingIbBo {
+   |        ----------- fields in this struct
+92 |     fence: NmFenceToken,
+   |     ^^^^^
+93 |     gem_handle: u32,
+   |     ^^^^^^^^^^
+94 |     mmap_ptr: Option<*mut u8>,
+   |     ^^^^^^^^
+95 |     size_bytes: u64,
+   |     ^^^^^^^^^^
+   |
+   = note: `PendingIbBo` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `fd`, `next_token_id`, and `pending_ibs` are never read
+   --> rust/backend-linux-msm/src/lib.rs:114:5
+    |
+112 | pub struct LinuxMsmBackend {
+    |            --------------- fields in this struct
+113 |     _file: File,
+114 |     fd: RawFd,
+    |     ^^
+...
+118 |     next_token_id: u64,
+    |     ^^^^^^^^^^^^^
+119 |     bos: BTreeMap<u64, MsmBo>,
+120 |     pending_ibs: VecDeque<PendingIbBo>,
+    |     ^^^^^^^^^^^
+
+warning: `backend-linux-msm` (lib) generated 7 warnings (run `cargo fix --lib -p backend-linux-msm` to apply 4 suggestions)
+warning: `metal-plan` (lib) generated 1 warning (run `cargo fix --lib -p metal-plan` to apply 1 suggestion)
+   Compiling runner-tablet v0.1.0 (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/rust/runner-tablet)
+warning: `backend-linux-msm` (lib test) generated 7 warnings (7 duplicates)
+   Compiling native-metal-v2-ffi v0.1.0 (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/rust/native-metal-v2-ffi)
+warning: unused variable: `unlocked_tunnel`
+    --> rust/native-metal-v2-ffi/src/lib.rs:2898:13
+     |
+2898 |         let unlocked_tunnel: Option<(u32, u32)> = None;
+     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_unlocked_tunnel`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `batch_write_filter` and `scoped_idx_scratch` are never read
+   --> rust/native-metal-v2-ffi/src/lib.rs:654:5
+    |
+580 | struct DeviceInner {
+    |        ----------- fields in this struct
+...
+654 |     batch_write_filter: Arc<AtomicBloom128K>,
+    |     ^^^^^^^^^^^^^^^^^^
+...
+669 |     scoped_idx_scratch: metal_plan::FxHashMap<u64, usize>,
+    |     ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `batch_write_filter` and `imported_token_filter` are never read
+   --> rust/native-metal-v2-ffi/src/lib.rs:687:5
+    |
+681 | struct BatchPools {
+    |        ---------- fields in this struct
+...
+687 |     batch_write_filter: Option<Arc<AtomicBloom128K>>,
+    |     ^^^^^^^^^^^^^^^^^^
+688 |     imported_token_filter: Option<Arc<AtomicBloom128K>>,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `MAX_POOLED_WIRE_BUF_CAP` is never used
+   --> rust/native-metal-v2-ffi/src/lib.rs:694:7
+    |
+694 | const MAX_POOLED_WIRE_BUF_CAP: usize = 8 * 1024 * 1024;
+    |       ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `checkout_plan`, `checkin_plan`, `checkout_wire_buf`, `checkin_wire_buf`, and `checkin_prepared_vecs` are never used
+   --> rust/native-metal-v2-ffi/src/lib.rs:710:8
+    |
+708 | impl BatchPools {
+    | --------------- methods in this implementation
+709 |     /// A plan for a new command buffer: a pooled one when available, e...
+710 |     fn checkout_plan(&mut self, batch_id: u64, chip_id: u32) -> Command...
+    |        ^^^^^^^^^^^^^
+...
+741 |     fn checkin_plan(&mut self, mut plan: CommandPlan) {
+    |        ^^^^^^^^^^^^
+...
+748 |     fn checkout_wire_buf(&mut self) -> Vec<u8> {
+    |        ^^^^^^^^^^^^^^^^^
+...
+752 |     fn checkin_wire_buf(&mut self, mut buf: Vec<u8>) {
+    |        ^^^^^^^^^^^^^^^^
+...
+766 |     fn checkin_prepared_vecs(&mut self, mut vecs: metal_plan::PreparedV...
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `checkout_plan` and `checkout_prepared_vecs` are never used
+   --> rust/native-metal-v2-ffi/src/lib.rs:789:8
+    |
+788 | impl DeviceInner {
+    | ---------------- methods in this implementation
+789 |     fn checkout_plan(&mut self, batch_id: u64) -> CommandPlan {
+    |        ^^^^^^^^^^^^^
+...
+808 |     fn checkout_prepared_vecs(&mut self) -> metal_plan::PreparedVecs {
+    |        ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `checkout_wire_buf` and `checkin_wire_buf` are never used
+    --> rust/native-metal-v2-ffi/src/lib.rs:1563:8
+     |
+1503 | impl NmV2Device {
+     | --------------- methods in this implementation
+...
+1563 |     fn checkout_wire_buf(&self) -> Vec<u8> {
+     |        ^^^^^^^^^^^^^^^^^
+...
+1571 |     fn checkin_wire_buf(&self, buf: Vec<u8>) {
+     |        ^^^^^^^^^^^^^^^^
+
+warning: function `nm_pm4_a740_emit_batch_inprocess_borrowed` is never used
+   --> rust/native-metal-v2-ffi/src/lib.rs:256:8
+    |
+256 |     fn nm_pm4_a740_emit_batch_inprocess_borrowed(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `nm_pm4_a740_emit_batch_inprocess_borrowed_with_oq` is never used
+   --> rust/native-metal-v2-ffi/src/lib.rs:263:8
+    |
+263 |     fn nm_pm4_a740_emit_batch_inprocess_borrowed_with_oq(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `nm_pm4_a740_take_last_failure` is never used
+   --> rust/native-metal-v2-ffi/src/lib.rs:280:8
+    |
+280 |     fn nm_pm4_a740_take_last_failure(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:11859:17
+      |
+11859 |             let mut lrz_va = 0u64;
+      |                 ----^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+      |
+      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:11860:17
+      |
+11860 |             let mut lrz_bytes = 0u32;
+      |                 ----^^^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:11861:17
+      |
+11861 |             let mut lrz_reset = false;
+      |                 ----^^^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:11862:17
+      |
+11862 |             let mut vsc_va = 0u64;
+      |                 ----^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:11863:17
+      |
+11863 |             let mut vsc_bytes = 0u32;
+      |                 ----^^^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:12080:17
+      |
+12080 |             let mut prof_va = 0u64;
+      |                 ----^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:12081:17
+      |
+12081 |             let mut prof_cpu = 0usize;
+      |                 ----^^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:12082:17
+      |
+12082 |             let mut prof_tok: Option<NmResourceToken> = None;
+      |                 ----^^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:12083:17
+      |
+12083 |             let mut prof_from_trigger = false;
+      |                 ----^^^^^^^^^^^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:12084:17
+      |
+12084 |             let mut prof_want_ctrs = false;
+      |                 ----^^^^^^^^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: variable does not need to be mutable
+     --> rust/native-metal-v2-ffi/src/lib.rs:12085:17
+      |
+12085 |             let mut prof_trigger_path: Option<String> = None;
+      |                 ----^^^^^^^^^^^^^^^^^
+      |                 |
+      |                 help: remove this `mut`
+
+warning: unused variable: `prof_want_ctrs`
+     --> rust/native-metal-v2-ffi/src/lib.rs:11641:205
+      |
+11641 | ..., prof_from_trigger, prof_want_ctrs, prof_trigger_path, fb_adapt_c...
+      |                         ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prof_want_ctrs`
+
+warning: unused variable: `prof_plan_us`
+     --> rust/native-metal-v2-ffi/src/lib.rs:12548:13
+      |
+12548 |         let prof_plan_us = if prof_ts_va != 0 {
+      |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_prof_plan_us`
+
+warning: unused variable: `skip_compute`
+     --> rust/native-metal-v2-ffi/src/lib.rs:13088:13
+      |
+13088 |         let skip_compute = diag.skip_compute;
+      |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_skip_compute`
+
+warning: unused variable: `skip_shaders`
+     --> rust/native-metal-v2-ffi/src/lib.rs:13089:13
+      |
+13089 |         let skip_shaders = diag.skip_shaders;
+      |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_skip_shaders`
+
+warning: unused variable: `dump_pm4_dir`
+     --> rust/native-metal-v2-ffi/src/lib.rs:13090:13
+      |
+13090 |         let dump_pm4_dir = diag.dump_pm4_dir.as_deref();
+      |             ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_dump_pm4_dir`
+
+warning: fields `sig`, `promote_gmem`, `gmem_ttl`, and `cooldown` are never read
+   --> rust/native-metal-v2-ffi/src/lib.rs:338:5
+    |
+337 | struct LinearFbAdaptSlot {
+    |        ----------------- fields in this struct
+338 |     sig: u64,
+    |     ^^^
+339 |     promote_gmem: bool,
+    |     ^^^^^^^^^^^^
+340 |     gmem_ttl: u16,
+    |     ^^^^^^^^
+341 |     cooldown: u16,
+    |     ^^^^^^^^
+    |
+    = note: `LinearFbAdaptSlot` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `seen_candidate`, `pending`, and `slots` are never read
+   --> rust/native-metal-v2-ffi/src/lib.rs:346:5
+    |
+345 | struct LinearFbAdaptTracker {
+    |        -------------------- fields in this struct
+346 |     seen_candidate: bool,
+    |     ^^^^^^^^^^^^^^
+347 |     probe_bo: Option<(u64, NmResourceToken, u64, usize)>,
+348 |     pending: Option<(u64, Vec<NmPm4LinearFbProbeEntry>)>,
+    |     ^^^^^^^
+349 |     slots: [LinearFbAdaptSlot; 16],
+    |     ^^^^^
+
+warning: methods `upsert` and `tick_and_collect` are never used
+   --> rust/native-metal-v2-ffi/src/lib.rs:353:8
+    |
+352 | impl LinearFbAdaptTracker {
+    | ------------------------- methods in this implementation
+353 |     fn upsert(&mut self, sig: u64, promote_gmem: bool, gmem_ttl: u16, c...
+    |        ^^^^^^
+...
+374 |     fn tick_and_collect(&mut self) -> ([u64; 16], u32, [u64; 16], u32) {
+    |        ^^^^^^^^^^^^^^^^
+
+warning: struct `NmPm4PassProfileEntry` is never constructed
+   --> rust/native-metal-v2-ffi/src/lib.rs:405:8
+    |
+405 | struct NmPm4PassProfileEntry {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: field `scoped_idx_scratch` is never read
+   --> rust/native-metal-v2-ffi/src/lib.rs:669:5
+    |
+580 | struct DeviceInner {
+    |        ----------- field in this struct
+...
+669 |     scoped_idx_scratch: metal_plan::FxHashMap<u64, usize>,
+    |     ^^^^^^^^^^^^^^^^^^
+
+warning: methods `checkin_plan` and `checkin_prepared_vecs` are never used
+   --> rust/native-metal-v2-ffi/src/lib.rs:741:8
+    |
+708 | impl BatchPools {
+    | --------------- methods in this implementation
+...
+741 |     fn checkin_plan(&mut self, mut plan: CommandPlan) {
+    |        ^^^^^^^^^^^^
+...
+766 |     fn checkin_prepared_vecs(&mut self, mut vecs: metal_plan::PreparedV...
+    |        ^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `cleanup_freed_root_metadata` is never used
+    --> rust/native-metal-v2-ffi/src/lib.rs:1298:8
+     |
+ 869 | impl DeviceInner {
+     | ---------------- method in this implementation
+...
+1298 |     fn cleanup_freed_root_metadata(&mut self, tok: NmResourceToken, ma...
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple fields are never read
+     --> rust/native-metal-v2-ffi/src/lib.rs:11577:13
+      |
+11572 |         struct CommitDiagEnv {
+      |                ------------- fields in this struct
+...
+11577 |             dump_min: u64,
+      |             ^^^^^^^^
+11578 |             dump_max: u64,
+      |             ^^^^^^^^
+11579 |             dump_custom_range: bool,
+      |             ^^^^^^^^^^^^^^^^^
+11580 |             dump_large_cs_min: usize,
+      |             ^^^^^^^^^^^^^^^^^
+11581 |             dump_render_only: bool,
+      |             ^^^^^^^^^^^^^^^^
+11582 |             skip_batch_id: Option<u64>,
+      |             ^^^^^^^^^^^^^
+11583 |             skip_huge_words: usize,
+      |             ^^^^^^^^^^^^^^^
+
+warning: `native-metal-v2-ffi` (lib) generated 9 warnings
+warning: `native-metal-v2-ffi` (lib test) generated 25 warnings (run `cargo fix --lib -p native-metal-v2-ffi --tests` to apply 17 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.23s
+     Running unittests src/lib.rs (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/target/debug/build/backend-linux-msm/e65a26bc6a0ef18f/out/backend_linux_msm-e65a26bc6a0ef18f)
+
+running 2 tests
+test tests::ioctl_numbers_match_linux_msm_drm_h ... ok
+test tests::wc_fallback_reports_non_coherent_honestly ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/target/debug/build/backend-xnu-adreno/b3e449d95d8f9ffe/out/backend_xnu_adreno-b3e449d95d8f9ffe)
+
+running 29 tests
+test annibale::tests::live_825_params_match_kgsl_and_mesa ... ok
+test annibale::tests::annibale_method_layout_is_24_bytes ... ok
+test annibale::tests::abi_methods_map_to_annibale_selectors ... ok
+test tests::iova_allocator_falls_back_from_preferred_alignment_when_fragmented ... ok
+test tests::dpu_anchor_never_maps_and_releases_failed_queries ... ok
+test tests::audit_v6_pass_c2_backend_regressions ... ok
+test tests::nm02_ib2_intra_bo_packing_patching_and_fail_closed_validation ... ok
+test tests::mid_call_error_cleanup_leaks_zero_bos_tokens_or_iova ... ok
+test tests::p3_scanout_cancel_flag_and_error_classification ... ok
+test tests::p1_2_quarantines_iova_when_bo_free_fails ... ok
+test tests::nm04a_reset_ubwc_flag_plane_reinits_flags_to_0xff ... ok
+test tests::phase5_import_ro_coherent_and_alias_class_fallback ... ok
+test tests::r5_client_iosurface_rw_coherent_and_uncached_fallback ... ok
+test tests::r6_wc_uncached_import_probe_skips_maint_and_cached_fallback_preserves_maint ... ok
+test tests::r5_adaptive_pm4_ring_promotes_and_sweeps_idle_pools ... ok
+test tests::tunnel_selector_discovery_probes_0_to_256 ... ok
+test tests::init_ubwc_flag_plane_at_offset_sets_only_subrange_flags ... ok
+test tests::ubw0_unpair_wire_format_and_re_pair_recovery ... ok
+test tests::reset_ubwc_flag_plane_zeroes_pixel_area_like_fresh_bo ... ok
+test tests::xnu_backend_r21_status_page_zero_trap_and_fault_fallback ... ok
+test tests::xnu_backend_owned_coherent_vs_iosurface_host_import_cache_contract ... ok
+test tests::nm02_coherent_import_ro_manifest_filter_and_trunc_reason ... ok
+test tests::xnu_backend_method19_submit_manifest_seed_and_legacy ... ok
+test tests::p4_ubwc_companion_state_protocol_and_bit_separation ... ok
+test tests::nm04a_pm4_ring_arena_wrap_rollback_status_retire_and_fault_purge ... ok
+test tests::nm02_status_page_proactive_ib_retire_and_pow2_pool_eviction ... ok
+test tests::method21_flex_manifest_carries_up_to_160_accesses_and_falls_back_to_method19 ... ok
+test tests::iova_reclamation_and_coalescing_survive_1000x_loops_in_tiny_va_window ... ok
+test tests::stage_b_run9_ib_bo_pool_bounds_reuses_and_purges_on_fault_and_pressure ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/target/debug/build/harness-host/f89990a209609cad/out/harness_host-f89990a209609cad)
+
+running 7 tests
+test tests::sha256_nist_abc_vector ... ok
+test smoke_3d::tests::offline_smoke_3d_batches_emit_run4_br_preamble_and_decode_via_cffdump ... ok
+test tests::tier2_audits_170_rd_manifest_with_contract7_honesty ... ok
+test tests::tier1_verifies_real_7_golden_raw_files_and_marks_tile_probe_unsupported ... ok
+test tests::tier3_streams_metal_trace_honestly ... ok
+test smoke_frame2::tests::offline_frame2_batches_emit_valid_pm4_and_decode_via_cffdump ... ok
+test tests::rpc_client_chunks_17mib_bo_read_across_multiple_frames ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+     Running unittests src/main.rs (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/target/debug/build/harness-host/de48540f06f9ca9c/out/nm_harness-de48540f06f9ca9c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/target/debug/build/metal-plan/d4a6d2aeda5d7bb8/out/metal_plan-d4a6d2aeda5d7bb8)
+
+running 52 tests
+test batch_builder::plan_arena_tests::planned_op_is_a_small_copy_record ... ok
+test batch_builder::occlusion_query_tests::cd88bu_empty_plan_scoped_fence_and_render_barrier ... ok
+test batch_builder::occlusion_query_tests::cd88bs_use_resource_sp_stages_cs_tex_barrier_and_indirect_clean_only ... ok
+test batch_builder::occlusion_query_tests::oq_zero_overhead_when_visibility_buffer_absent ... ok
+test batch_builder::plan_arena_tests::rolled_back_transaction_drops_its_arena_payloads ... ok
+test batch_builder::deferred_store_action_tests::deferred_depth_and_stencil_store_actions_update_independently ... ok
+test batch_builder::occlusion_query_tests::oq_validation_bounds_and_aliases_pass_attachment ... ok
+test layout::a825_tests::a825_live_hardware_constants_and_gmem_budget ... ok
+test batch_builder::deferred_store_action_tests::deferred_color_store_action_can_clear_resolve_and_rejects_invalid_args ... ok
+test batch_builder::deferred_store_action_tests::deferred_color_store_action_enables_msaa_resolve_and_leases_target ... ok
+test layout::a825_tests::a825_pipeline_cache_key_accepted ... ok
+test batch_builder::occlusion_query_tests::v417_lazy_gpu_ubwc_flag_init_for_aliased_heap_textures ... ok
+test batch_builder::occlusion_query_tests::oq_reset_vs_accumulate_hazards_relocs_and_gmem_fusion_skip ... ok
+test render_pass::tests::guardband_matches_mesa_fd_calc_guardband ... ok
+test batch_builder::deferred_store_action_tests::nm03_layered_fb_fetch_rejected_and_msaa_demoted ... ok
+test tests::a740_has_no_8bpp_single_plane_ubwc ... ok
+test tests::msaa_resolve_into_unpadded_linear_target_stays_in_gmem ... ok
+test tests::msaa_clear_in_sysmem_refusal_names_its_reason ... ok
+test tests::packed16_pixel_formats_are_2bpp_linear_or_tiled_without_ubwc ... ok
+test tests::audit_v6_pass_c1_regressions ... ok
+test tests::non_uniform_dispatch_compute_encodes_last_local_size ... ok
+test tests::bc1_to_bc7_block_layouts_and_blit_validation ... ok
+test tests::phase3_layer3_ubwc4_layout_gmem_and_transitions ... ok
+test batch_builder::plan_arena_tests::pooled_plan_records_without_allocating_and_freezes_like_a_fresh_plan ... ok
+test tests::r3_written_ranges_and_ro_cache_preserve_raw_war_waw ... ok
+test tests::phase3_layer6_and_layer7_indirect_mipgen_events_mrt4 ... ok
+test tests::phase3_layer4_and_layer5_msaa4x_resolve_vp16_present_edr ... ok
+test tests::phase3_sysmem_3d_render_pass_plan_relocs_and_validation ... ok
+test tests::phase3_layer8a_desktop_formats_depth_bias_buf_tex_telemetry_and_237_fixes ... ok
+test tests::r5_domain_cache_rejects_same_address_registry_replacement_and_reregistration ... ok
+test tests::phase5_arena_bindless_offset_and_vbo_clamp ... ok
+test tests::r4_heap_bbox_btree_split_ro_cache_and_lease_set_fastpath ... ok
+test tests::r7_ro_cache_stage_mask_and_16_slot_domain_cache_soundness ... ok
+test tests::pr71_multitile_linear_ui_sysmem_and_etc2_astc_layouts ... ok
+test tests::rule2_bindless_descriptor_not_reused_before_fence_completion ... ok
+test tests::regression_164_multi_queue_out_of_order_retirement_and_duplicate_token ... ok
+test tests::regression_164_view_texture_heap_ancestor_chain_and_dispatch_relocs ... ok
+test tests::rule1_3_5_heap_aliasing_inserts_barrier_and_retains_parent_heap ... ok
+test tests::r6_prepare_scratch_reuse_and_heap_alias_domain_equivalence ... ok
+test tests::rule5_7_cache_ownership_obeys_visibility_contract_without_guessing ... ok
+test tests::rule6_9_gmem_ubwc_backend_gate_scanout_and_pipeline_key ... ok
+test tests::rule4_8_device_reset_bumps_generation_and_zeroes_inflight ... ok
+test tests::regression_203_bindless_refs_leases_hazards_cache_and_cs_imm_words ... ok
+test tests::phase3_layer2_gmem_selection_feedback_and_unpadded_fallback ... ok
+test tests::test_r16_heap_range_read_after_read_war_and_raw ... ok
+test tests::unpadded_1x_linear_render_target_stays_in_gmem_without_load ... ok
+test tests::r5_chrome_blit_to_msaa4x_clear_hoists_barrier_and_tracks_depth_passes ... ok
+test tests::stage_b_run8_stencil8_and_persistent_d32s8_plan_and_gmem_fusion ... ok
+test tests::single_draw_load_store_pass_renders_in_sysmem ... ok
+test tests::phase5a_legal_gmem_pass_fusion_and_strict_hazard_negatives ... ok
+test tests::phase5_o1_hazard_tracker_oracle_equivalence_and_10k_stress ... ok
+test tests::rule1_4_8_deferred_destruction_and_1000x_zero_leak_loop ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/target/debug/build/native-metal-schema/a64cdcaeeaf72f70/out/native_metal_schema-a64cdcaeeaf72f70)
+
+running 4 tests
+test tests::crc32_matches_standard_vector ... ok
+test rpc::tests::rpc_frame_roundtrip_and_errors ... ok
+test command_batch::tests::rejects_stale_resource_generation ... ok
+test command_batch::tests::roundtrip_and_corruption_detection ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/target/debug/build/native-metal-v2-ffi/3537828f0fd62886/out/native_metal_v2_ffi-3537828f0fd62886)
+
+running 44 tests
+test tests::bgr10a2_unorm_texture_alloc_and_format_map ... ok
+test tests::ffi_maps_packed16_mtl_pixel_formats_and_allocates_linear_textures ... ok
+test tests::ffi_batch_write_timestamp_validates_args_and_records_a_write ... ok
+test tests::ffi_device_resource_blit_commit_wait_and_deferred_destroy ... ok
+test tests::ffi_deferred_store_actions_and_padded_300x150_msaa_gmem_commit ... ok
+test tests::audit_v6_pass_c2_ffi_regressions ... ok
+test tests::bc1_to_bc7_ffi_mapping_validation_and_views ... ok
+test tests::ffi_oq_render_pass_visibility_and_zero_overhead_contract ... ok
+test tests::ffi_method19_import_seeds_and_r21_status_page_and_pressure_trim ... ok
+test tests::committed_plans_are_pooled_and_reused_by_the_next_command_buffer ... ok
+test tests::nm02_validate_and_slice_segments_with_ib2_routes_and_rejects_bad_patches ... ok
+test tests::ffi_layer15_bindless_ubo_prefetch_stencil_and_pipeline_cache_key ... ok
+test tests::ffi_draw_indexed_prim_restart_ex_payload_serialization ... ok
+test tests::ffi_ubwc_unpair_ubw0_and_no_resources_mapping ... ok
+test tests::ffi_phase3_layer1_sysmem_3d_render_pass_and_indexed_draw ... ok
+test tests::heap_ubwc_alloc_inits_flags_when_unaliased_and_preserves_live_overlap ... ok
+test tests::gles_line_loop_and_triangle_fan_emit ... ok
+test tests::ffi_phase3_layer8a_desktop_formats_depth_bias_buftex_telemetry_and_237 ... ok
+test tests::nm03_opt_nm1_gmem_fb_fetch_and_status_page_view_retire ... ok
+test tests::ffi_phase5a_gmem_pass_fusion_telemetry ... ok
+test tests::p0_1_full_linkage_bind_and_p1_2_ffi_bounds_hardening ... ok
+test tests::r5_lrz_pin_blocks_premature_free_and_sweep_reports_retry_ms ... ok
+test tests::phase5_resource_destroy_ex_tracks_freed_pending_and_retry ... ok
+test tests::r1c_draw_bundle_fb_fetch_barrier_sets_fb_fetch_only ... ok
+test tests::p4_ffi_ubwc_companion_state_lifecycle ... ok
+test tests::stage_b_run8_stencil8_format_map_and_persistent_stencil_commit ... ok
+test tests::phase5_import_ro_ffi_and_deferred_retire_drain_retry ... ok
+test tests::nm04a_draw_bundle_byte_identical_to_unbundled_and_sds_and_reuse_retire ... ok
+test tests::p3_batch_commit_maps_display_cancel_strictly ... ok
+test tests::stage_b_run9_followup_regressions ... ok
+test tests::test_cd88bu_empty_batch_elision_and_scoped_sync_ffi ... ok
+test tests::test_phase3_layer4_and_layer5_msaa4x_resolve_vp16_present_edr_ycbcr ... ok
+test tests::test_phase3_layer3_ubwc4_ffi_gmem_and_layout_transitions ... ok
+test tests::test_opengl_mode_viewport_and_depth_bias_flags_serialize_into_batch ... ok
+test tests::test_vsc_bo_commit_pin_deferred_free_and_size_override ... ok
+test tests::wait_spin_budget_timeout_and_status_page_guards ... ok
+test tests::test_cd88bp_lock_split_batch_pools_pending_destroys_and_pin_disarm ... ok
+test tests::xr10_is_a_frontend_alias_only_and_fp16_views_share_their_backing ... ok
+test tests::test_r14_draw_indexed_multi_wire_pool_and_last_use_fences ... ok
+test tests::test_phase3_layer6_and_layer7_ffi_heap_indirect_mipgen_events_mrt4 ... ok
+test tests::test_r15_managed_nocopy_dcache_skip_compute_bundle_and_lease_pool ... ok
+test tests::stage_b_run7_desktop_quota_high_draw_and_last_error_regressions ... ok
+test tests::phase5_arena_ffi_bindless_vbo_and_ro_compute_access ... ok
+test tests::test_phase3_layer2_gmem_ffi_and_iosurface_gmem_gate ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (/Users/ht/WorkBuddy/NativeAdrenoMetalV2-onyx-A825/source/nativemetal-825/target/debug/build/runner-tablet/6ea1a637a87a9c1a/out/pm4_runner-6ea1a637a87a9c1a)
+
+running 2 tests
+test tests::live_mode_without_drm_rejects_bo_alloc_with_unsupported_contract7 ... ok
+test tests::mock_mode_session_bo_hang_coredump_reset_and_disconnect_cleanup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests backend_linux_msm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests backend_xnu_adreno
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests harness_host
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests metal_plan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests native_metal_schema
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests native_metal_v2_ffi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

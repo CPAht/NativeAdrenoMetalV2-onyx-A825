@@ -22,7 +22,11 @@ static NmPm4A825ChipConfig live_825_config() {
 int main() {
     assert(NM_A825_GMEM_BYTES == 0x00260000u);
     assert(NM_A825_GMEM_BYTES == 2432u * 1024u);
-    assert(NM_A825_GMEM_USABLE_BYTES == 0x0023B000u);
+    /* Mesa 85fda3b fd6_gmem_cache.h gen8 branch: 0x260000 - 4*(dc 262144 + cc 16384 +
+     * vpc pos 24576 + attr 49152 + bvpos 24576) = 0xF0000 (gmem_probe golden). */
+    assert(NM_A825_GMEM_USABLE_BYTES == 0x000F0000u);
+    assert(NM_A825_GMEM_USABLE_BYTES ==
+           NM_A825_GMEM_BYTES - 4u * (262144u + 16384u + 24576u + 49152u + 24576u));
     assert(NM_A825_CHIP_ID == 0x44030000u);
     assert(NM_A825_GOP_STRIDE_BYTES == 1280u * 4u);
     assert(NM_A825_UBWC_SWIZZLE == 6u); /* DT sde-ubwc-swizzle */

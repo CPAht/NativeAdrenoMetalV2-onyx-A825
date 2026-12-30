@@ -1,0 +1,8 @@
+Mutation test for gmem_a825 golden (temporarily edited copy of src/gmem_a825.cpp, then restored):
+  mutant: drop alignment mask in GMEM block allocation
+    from: max2((gmem_blocks * alloc.cpp / cpp_total) & ~(align - 1u), align)
+    to:   max2((gmem_blocks * alloc.cpp / cpp_total), align)
+  result:
+    FAIL 1280x2772_bgra8_d32s8_msaa4 att1.stoff[layout=0]: got=901120 exp=884736
+    mutant rc=1
+Conclusion: golden detects a single-bit allocation alignment defect (33-case / 31,943-check suite fails on case 4).

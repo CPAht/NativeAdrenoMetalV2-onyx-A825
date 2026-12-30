@@ -1,0 +1,48 @@
+[NM-V2 pid=83909] HW-VSC active: vsc_passes=1 vsc_tiles=3 promoted_3d=0 non_vsc_gmem=102
+[NM-V2 pid=83909] empty-pass elide: elided=1 last=1024x1024 mrt=3 tiles=6 ds=1
+scanout layout=0 words=21 events=5 waits=3 thread_controls=2
+scanout layout=1 words=21 events=5 waits=3 thread_controls=2
+PASS: GBGR422/BGRG422 buffer<->texture and texture copies emit as raw 16-bit A2D/M2M copies
+PASS: R1c A2D BLIT_FILL_BUFFER/CLEAR_TEXTURE regs + memoryless-DS GMEM FB-fetch barrier
+PASS: R6 A740 high-tile pre-VSC SYSMEM demote + post-emitter pass stats
+PASS: test_r11c_gl_yflip_empty_viewport_and_scissor
+PASS: test_occlusion_queries (ZeroOverhead/Counting/Boolean/Reset/Accumulate/GmemMultiBin/Reuse/AutoClose/Negatives)
+PASS: test_pr71_fastsync_a740_vsc_gate_and_etc2_astc
+PASS: test_vsc_binning_vs_only_earlypreamble_epilogue_and_fence
+PASS: R15 indirect compute dispatch 64B bindless alignment
+PASS: R16 zero-copy borrowed PM4 TLS emit + reentrancy guard
+PASS: GLES LineLoop/TriangleFan + OpenGL [-1,1] Z-clip + vp_xform_disable PM4
+PASS: Track A empty-pass elision, 0-draw LINEAR SYSMEM demote, and BLIT/CS_IND P0-1 profiling
+PASS: Track A cross-BLIT CP_MEMCPY coalescing and CP_MEM_WRITE UCHE safety
+PASS: Track B a740_3d_sysmem_1x, desktop 2D GMEM preservation, 12-slot LRZ, D32F/D32S8 alias, and read-only depth LRZ
+PASS: Track D cd88br unaligned/widened B2T A2D, SYSMEM clear clip, and shader-to-shader UCHE FastSync
+PASS: Track E cd88bs A740 UBWC4 UCHE coherency, A750 isolation, and INDIRECT_READ CACHE_CLEAN-only
+PASS: Track G cd88bu A740 fast submit-end, fast static-init, scoped MTLFence, and empty-batch prof guard
+PASS: Track H cd88bv A740 CACHE_CLEAN-only UCHE writeback, CP_MEM_WRITE keeps CACHE_FLUSH7
+PASS: Track H cd88bv MTLEvent signal writeback-only, wait still invalidates
+PASS: nm_a740_pack_buffer_descriptor 573MB clamp (no HEIGHT bitfield wrap)
+PASS: In-pass SYSMEM NM_CMD_BARRIER dispatches to slim 1-WFI emit_a740_fb_fetch_barrier
+PASS: sysmem_mrt_dirty_mask_ skips redundant MRT writes and resets on all boundaries
+PASS: sysmem_fast_chain_ fast-chains 1x 1-MRT non-layered SYSMEM passes with all 6 safety guards
+PASS: NM-1 A740 FLUSH_PER_OVERLAP + NM-2 null texture descriptor + NM-3 SP_GFX_BINDLESS_BASE segment-split restore
+PASS: Persistent PSO disk cache PM4 SDS bit-for-bit relocation parity (sharded .nmpso + flat Seatbelt functions<u64>.data)
+PASS: pm4_a740_test (Compute/Blit/Sysmem3D/BindlessDesc/GMEM-L2/UBWC4-L3/MSAA4x-VP16-L5/L67/L8A/Phase5A-GmemFusion/P0-1-LinkageSysvals/Run3-BlendVtx/Run4-BR-Init-BGR10A2/Run5-Frame2/AuditV6-PassA/Run7-HighDrawPassSplit/Run8-Stencil8-D32S8-BFStencil/InProcessEmitParity/RG11B10ClearRNE/Run18-PrimRestart-GmemTileReset-DescSwiz/MesaFlushOrder/NM02-GmemIB2/NM04a-UnalignedPreload-SDS-NoReloc/FbFetchFsTexOrder-FusedSdsSeam/Packed16Formats/Rgb9e5Snorm16Clear/GmemScissorClip/BoRefIndex/PacketCapacity/BC1toBC7-BlockDescLayoutBlit/FsPrefetchAfterPipeBind/#164+#179+#199+#214+#225+#228+#237+#240+#546, ASan/UBSan clean)
+PASS: compiler_shim_test (ASan/UBSan clean)
+PASS: pm4_a825_hw live truth + A740/A830 leak rejection + GMEM tile budget
+pm4-a825 S5 emitter test (Adreno 825 / onyx / 0x44030000)
+  ok: A8XX GRAS 0x85xx / TPL1 0xb2d2 / SP 0xa9bf / RB 0x8cxx register truth
+  ok: chip gate rejects 0x43050a01/0x43051401/0x44050001, keeps 0x44030000
+  ok: validate_sysmem_clear rejects zero/misaligned/oversize/undersize pitch
+  ok: RGBA8 R2D_UNORM8 colour packing (linear, sRGB, NaN/clamp)
+  ok: A2D clear sequence emits 39 dwords, A8XX 0x85xx bank only, CP_BLIT op=SCALE
+  ok: emit errors leave the IB untouched
+  ok: budget split re-emits preamble; max_segments / unsplittable pass refuse cleanly
+  ok: .rd export carries RD_CHIP_ID=0x44030000 and pm4-a825 tag
+  ok: IbWriter primitives + context_reg_bunch bank guard
+PASS: pm4-a825 IB writer + sysmem A2D clear emitter (ASan/UBSan clean)
+pm4-a825 T2 A8XX bindless descriptor packer test
+PASS: pm4-a825 A8XX descriptors bit-exact vs Mesa 85fda3b golden (26 tex + 5 buf + 8 sampler + null/UBO + negative)
+PASS: pm4-a825 ubwc_a825 layout golden (58 Mesa FD825 fdl6_layout_image cases, 2461 checks) + format info + negative cases
+PASS: pm4-a825 gmem_a825 planner golden (33 FD825 passes, 31943 checks) + invariants
+PASS: pm4-a825 gmem_a825 negative + helper + carveout consistency checks
+PASS: pm4_a740_test ASan/UBSan passed (SKIP: cffdump packet cross-check; set NM_CFFDUMP to enable)

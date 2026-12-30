@@ -2,6 +2,7 @@
 
 > 基线：Mesa `85fda3b36405bcaea8bffc64aa4f2651dc90770d`（FD825 `0x44030000`），对拍源码为 `src/freedreno/fdl/fd6_layout.c`、`src/freedreno/vulkan/tu_sampler.cc`、`src/freedreno/fdl/fd6_view.cc`、`src/freedreno/common/fd6_gmem_cache.h` 与 `freedreno_devices.py:1396-1428`。
 > 全部结论来自本机 host（macOS x86_64，g++ 20 / ASan+UBSan）实际编译与运行；**主机对拍通过 ≠ 真机原生 A825 栈跑通**。本轮未上机，也没有 `cffdump` 交叉校验。
+> 续篇（T2.2 GMEM 常量同步 + FD825 GMEM tile / VSC binning planner）：[`T2-gmem-planner-20261230.md`](T2-gmem-planner-20261230.md)。
 
 ---
 
@@ -10,7 +11,7 @@
 1. **A8XX 描述符打包器已落地并逐比特对拍**：`descriptors_a825.h/.cpp` 覆盖 64B 纹理/图像/YCbCr/buffer 描述符、SSBO / R8_UINT buffer / UBO、safe null 描述符与 16B sampler 描述符；对 Mesa 85fda3b 生成的 26 个 texture、5 个 buffer、8 个 sampler golden 加 null/UBO/负例**全部逐比特一致**。
 2. **UBWC5 / 图像布局计算器已落地并对拍**：`ubwc_a825.h/.cpp` 完整移植 FD825 `fdl6_layout_image`；58 个 Mesa golden 用例、2461 项检查**逐位一致**（含 linear fallback、D/S `tile_all`、3D min layer size、3D+mip 禁 UBWC、MSAA blocksize 特例、r8g8、NV12/D32S8 平面模型、UBWC flag 前置布局）。变异测试（把 cpp==2 的 `pitchalign_rel` 由 2 改 1）立即触发 8+ 项失败，证明 golden 有鉴别力。
 3. **格式属性表为实测而非手抄**：`format_probe` 遍历 128 个 `NmPixelFormat`，120 个单平面/可映射格式的 blocksize、ncomp、depth/stencil 属性由 Mesa `util_format` 直接读出并生成 `ubwc_a825.cpp` 的 `kFormats[120]`；`NONE / GBGR422 / BGRG422 / YCBCR_P010` 返回不支持。
-4. **FD825 GMEM 真值已取到，且与仓内旧常量冲突**：`fd_dev_info_raw(0x44030000)` + `fd6_calc_gmem_cache_offsets` 给出 `usable_gmem = 0xF0000`（983,040 B），而仓内 `NM_A825_GMEM_USABLE_BYTES` / `rust/metal-plan/src/layout.rs` 仍写 `0x23B000`。本轮**以 Mesa 公式为裁决依据**记录差异，但**尚未改旧常量**（改动需同步 rust/测试，列为下一步第一项，不静默替换）。
+4. **FD825 GMEM 真值已取到并已同步（T2.2）**：`fd_dev_info_raw(0x44030000)` + `fd6_calc_gmem_cache_offsets` 给出 `usable_gmem = 0xF0000`（983,040 B），与仓内旧常量 `0x23B000` 冲突；T2.2 已按 Mesa 公式把 `pm4_a825_hw.h` / `pm4_a825_test.cpp` / `rust/metal-plan/src/layout.rs` 三处同步为 `0xF0000`，`run_cpp_tests.py` 全 PASS、`cargo test --workspace` 140 项 ok，详见 [`T2-gmem-planner-20261230.md`](T2-gmem-planner-20261230.md) §1。
 5. **T2 未完成**：gmem planner（`gmem_a825`）、`sysmem_3d`、MSAA/MRT 发射、描述符接入 PM4 state 包尚未做；`pm4-a825` 目前仍只有 S5 的 39 dword sysmem A2D clear 发射器。
 
 ---
@@ -119,7 +120,7 @@ gmem=2490368 -> usable_gmem=983040 (0xf0000)
 | `rust/metal-plan/src/layout.rs:17-38` | `0x23B000` | 同上 | 同上，需同步 |
 | `tests` 内期望值 | 依 `0x23B000` | 同上 | 需改为 `0xF0000`（并在测试注释记录出处） |
 
-**本轮动作边界**：按「不猜改、不静默改」原则，先在此记录新真值及其可复核来源（Mesa `freedreno_devices.py:1396-1428` 的 FD825 表 + `common/fd6_gmem_cache.h` 的 `fd6_calc_gmem_cache_offsets` + 本机 `gmem_probe` 实测），**未改动旧常量**；下一步立即同步 `pm4_a825_hw.h`、`rust/metal-plan/src/layout.rs`、`pm4_a825_test.cpp` 期望并复跑 `run_cpp_tests.py` / `cargo test --workspace` / `verify_rust_cpp_e2e.py`。上机后仍以 KGSL `gpu-model`/GMEM probe 交叉复核（diag45a 已给 `0x260000` 总量，未给 usable 分区）。
+**后续动作（已在 T2.2 执行）**：按「不猜改、不静默改」原则，T2.1 只记录新真值及其可复核来源（Mesa `freedreno_devices.py:1396-1428` 的 FD825 表 + `common/fd6_gmem_cache.h` 的 `fd6_calc_gmem_cache_offsets` + 本机 `gmem_probe` 实测）；T2.2 已同步 `pm4_a825_hw.h`、`pm4_a825_test.cpp`、`rust/metal-plan/src/layout.rs` 并用 `run_cpp_tests.py` 与 `cargo test --workspace`（140 ok）复跑（`verify_rust_cpp_e2e.py` 仍被本机缺 `cffdump` 阻塞）。上机后仍以 KGSL `gpu-model`/GMEM probe 交叉复核（diag45a 已给 `0x260000` 总量，未给 usable 分区）。
 注：探针中第二行 `gmem=0x200000` 是灵敏度对照（非设备真值），该尺寸下 sysmem `depth_ccu_offset` 出现下溢（`4294672384`），说明 Mesa 公式按真实 16 MiB 分区假设书写，不可外推到任意 gmemsize；记录在案，不作为真值。
 
 ---
@@ -128,7 +129,7 @@ gmem=2490368 -> usable_gmem=983040 (0xf0000)
 
 1. **仅主机对拍**：没有上机 `[NM-V2]` 证据，没有 `cffdump` 反汇编交叉校验（本机无 cffdump）；golden 是 Mesa 同源产出，能证明「与 Mesa 一致」，不能证明「硬件一定接受」。
 2. **描述符打包器不等于 PM4 发射**：`descriptors_a825` 只产出 64B/16B 描述符 dword，尚未接入 `SET_*_BUF`/bindless 基址/状态包；`pm4-a825` 发射器仍是 S5 的 39 dword sysmem A2D clear。
-3. **GMEM 常量尚未同步**：新真值 `0xF0000` 已记录但旧常量 `0x23B000` 仍在代码与测试中，存在「文档新、代码旧」的过渡态，下一步第一项必须清掉，避免两套数并存。
+3. **GMEM 常量已在 T2.2 同步**：`0x23B000` 旧值已从 `pm4_a825_hw.h`、`pm4_a825_test.cpp`、`rust/metal-plan/src/layout.rs` 清除，三处统一为 `0xF0000` 并带出处注释；`cargo test --workspace` 140 项通过。
 4. **格式表 120 项**：`depth32f-stencil8` 不在 `kFormats`（双平面路径处理）；`P010` 等 4 个格式不支持；`NM_FMT_Y8` 仅作为 `YCBCR_420V/420F` plane0 使用，独立 `Y8` 纹理需通过 420V plane0 建模。
 5. **`ubwc_a825` 仅算布局**：不生成 PM4，也不写 UBWC flag 区内容（swizzle 6 的数据面填充由后续 emitter/清屏路径负责）；`nm_a825_image_*` 只做布局查询与越界返回 0。
 6. **T2 未完**：gmem planner、`sysmem_3d`、MSAA/MRT、per-tile state 与描述符→PM4 接线都还没做。
@@ -137,7 +138,8 @@ gmem=2490368 -> usable_gmem=983040 (0xf0000)
 
 ## 6. 下一步（T2 续）
 
-1. **GMEM 常量同步**：`NM_A825_GMEM_USABLE_BYTES` → `0xF0000`，同步 `rust/metal-plan/src/layout.rs`、`pm4_a825_test.cpp` 期望与注释出处；复跑 `run_cpp_tests.py`、`cargo test --workspace`、`verify_rust_cpp_e2e.py`。
-2. **`gmem_a825.h/.cpp`**：以 `cpp/pm4-a740/include/pm4_a740/gmem_a740.h`（157 行）+ `src/gmem_a740.cpp`（3740 行）为蓝本，改用 FD825 真值（tile_align 64×32、tile_max 16384、num_vsc_pipes 32、cs_shared 32768、usable 0xF0000、gmem 内部 cache 偏移 depth_ccu 0xF0000 / color_ccu 0x1F0000 / vpc_pos 0x200000 / vpc_attr 0x218000 / vpc_bvpos 0x248000）+ golden 测试。
-3. **`sysmem_3d` 与 MSAA/MRT**：按 A8XX 真值移植/重写 `sysmem_3d_a740.cpp`（5335 行）与 MRT 状态；把 `descriptors_a825`/`ubwc_a825` 接入 PM4 状态发射。
-4. **Linux 侧 `cffdump`** 交叉校验 PM4 包等价性（本机 macOS 暂缺）。
+1. ~~GMEM 常量同步~~ **已完成（T2.2）**：见 [`T2-gmem-planner-20261230.md`](T2-gmem-planner-20261230.md) §1。
+2. ~~`gmem_a825.h/.cpp`~~ **已完成（T2.2，仅规划层）**：`gmem_a825` 按 Mesa `tu_pass.cc`/`tu_util.cc` 实现双 layout + VSC pipe + divisor 1..6，33 用例 31,943 项 golden 一致（`T2-gmem-planner-20261230.md` §2-3）。**尚未发射 PM4**。
+3. **GMEM binning PM4 发射**：`SET_BIN_SIZE` / `VSC_PIPE_CONFIG` / binning pass / tile begin/end / resolve；把 `descriptors_a825`/`ubwc_a825`/`gmem_a825` 接入 PM4 状态发射。
+4. **`sysmem_3d` 与 MSAA/MRT**：按 A8XX 真值移植/重写 `cpp/pm4-a740/src/sysmem_3d.cpp`（5335 行）与 MRT 状态。
+5. **Linux 侧 `cffdump`** 交叉校验 PM4 包等价性（本机 macOS 暂缺）。
