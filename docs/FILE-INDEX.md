@@ -19,17 +19,18 @@
 
 ## `.` (1 个文件)
 
-- `README.md` — 7,644 B
+- `README.md` — 8,722 B
 
-## `docs` (8 个文件)
+## `docs` (9 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 34,751 B
-- `GAP-ANALYSIS.md` — 12,439 B
-- `STATUS.md` — 14,901 B
+- `FILE-INDEX.md` — 36,220 B
+- `GAP-ANALYSIS.md` — 13,631 B
+- `STATUS.md` — 15,324 B
 - `T0-live-capture-20261230.md` — 9,154 B
+- `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `TRUTH.md` — 8,910 B
 
 ## `docs/source-reports` (9 个文件)
@@ -86,6 +87,25 @@
 - `33-gfxinfo-framestats.txt` — 0 B
 - `34-gpu-work.txt` — 114 B
 - `35-interrupts.txt` — 121 B
+
+## `evidence/T1-mesa-gen8-a825` (16 个文件)
+
+- `a740-CoreImage.err` — 0 B
+- `a740-CoreImage.ir3.bin` — 896 B
+- `a740-CoreImage.log` — 8,071 B
+- `a825-CoreImage.err` — 0 B
+- `a825-CoreImage.ir3.bin` — 896 B
+- `a825-CoreImage.log` — 8,071 B
+- `a825-ImageIO.err` — 176 B
+- `a825-ImageIO.log` — 0 B
+- `a825-SceneKit.err` — 120 B
+- `a825-SceneKit.log` — 0 B
+- `a825-SwiftUI.err` — 179 B
+- `a825-SwiftUI.log` — 0 B
+- `a825-VideoToolbox.err` — 0 B
+- `a825-VideoToolbox.ir3.bin` — 4,096 B
+- `a825-VideoToolbox.log` — 126,696 B
+- `a825-sweep.txt` — 1,393 B
 
 ## `evidence/W0/GPU` (1 个文件)
 
@@ -331,6 +351,11 @@
 
 - `0036-onyx-stop-zero-address-reap-unmap-from-killing-BO-st.patch` — 4,029 B
 - `9901-onyx-gpu-diag46-56-uncommitted.patch` — 49,722 B
+
+## `patches/t1` (2 个文件)
+
+- `0001-mesa85fda3b-air-a825-ir3.patch` — 875,850 B
+- `0002-native-a825-compiler-dispatch.patch` — 3,329 B
 
 ## `reference/hakios-onyx-27.2` (1 个文件)
 
@@ -750,7 +775,7 @@
 - `air_imageblock.inc` — 13,075 B
 - `air_metadata.cpp` — 29,093 B
 - `air_to_nir.cpp` — 889,586 B
-- `air_to_nir_cabi.cpp` — 150,498 B
+- `air_to_nir_cabi.cpp` — 150,347 B
 - `air_to_nir_internal.hpp` — 1,843 B
 - `bitcode_reader.cpp` — 102,399 B
 - `ir3_pipeline.cpp` — 660,804 B
@@ -783,7 +808,7 @@
 
 ## `source/nativemetal-825/cpp/compiler-shim/src` (1 个文件)
 
-- `compiler_shim.cpp` — 19,697 B
+- `compiler_shim.cpp` — 19,523 B
 
 ## `source/nativemetal-825/cpp/compiler-shim/tests` (1 个文件)
 
@@ -1057,6 +1082,7 @@
 - `p3_watch.py` — 11,034 B
 - `repack_boot.py` — 5,522 B
 - `sxnu_control.py` — 4,014 B
+
 ---
 
-**合计：702 个文件**（不含 `.git`）。
+**合计：721 个文件**（不含 `.git`）。

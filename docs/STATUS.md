@@ -10,7 +10,7 @@
 **两条线要分开看，不能混成一个「成功」：**
 
 1. **内核 GPU 线（K90 Annibale GP / `bsd/dev/adreno8`）已在真机跑通桌面与主屏**：`diag35` / `diag36g` / `diag45a` / `diag50` / `diag56` 多轮 RAM-only `fastboot boot` 通过关键判据（`BO_FAIL=0`、`wrc=0`、`didFinishFirstBoot=1`、`smmu_fault=0`），并把零地址解映射、64 位 TLBIVA 高位截断、非 4 KiB 对齐 IB 误判三条致命链修掉。
-2. **用户态 `NativeAdrenoMetalV2` 线已真机出现 `[NM-V2 pid=...]` 绘图提交与 `FENCE-DONE`，但 A825 原生编译/发射/传输/扫描输出链路尚未闭环**：`diag50` 有 1039 条 `[NM-V2 pid=...]`、78 条 `FENCE-DONE`，`diag56` 中 Preferences/Maps 等 App 提交 `rc=0` 且完成；但 `cpp/air-to-nir` 对 `NM_AIR_CHIP_ADRENO_825` **明确拒绝编译**（Mesa pin `85fda3b3` 无 gen8 IR3），`cpp/pm4-a825` 只有真值壳 + IBWriter + sysmem A2D clear 39 dword 发射器，`AnnibaleTransport` 与 120 Hz GOP 对接未做。
+2. **用户态 `NativeAdrenoMetalV2` 线已真机出现 `[NM-V2 pid=...]` 绘图提交与 `FENCE-DONE`，但 A825 原生发射/传输/扫描输出链路尚未闭环**：`diag50` 有 1039 条 `[NM-V2 pid=...]`、78 条 `FENCE-DONE`，`diag56` 中 Preferences/Maps 等 App 提交 `rc=0` 且完成；**T1（2026-12-30）已解除编译器硬阻塞**：把 AIR 前端与 `--chip-id` 合入 Mesa `85fda3b`（FD825），主机编出 `libair.a` + `libfreedreno_ir3.a` + `ir3_compiler`，`--chip-id 0x44030000` 已把 CoreImage / VideoToolbox 真实 Apple AIR 编成 117 / 516 指令的 A825 IR3（详见 [`T1-mesa-gen8-a825-ir3-20261230.md`](T1-mesa-gen8-a825-ir3-20261230.md)）；但 `cpp/pm4-a825` 仍只有真值壳 + IBWriter + sysmem A2D clear 39 dword 发射器，120 Hz GOP 对接与真机原生栈未做。
 
 **纯离线主机测试通过 ≠ 真机原生 A825 栈跑通；真机 `[NM-V2]` 提交 ≠ A825 原生编译链闭合。**
 
@@ -59,7 +59,7 @@
 
 | 项 | 当前状态 | 影响 |
 |---|---|---|
-| **Mesa gen8 IR3 静态库与编译链** | ❌ 未做；S3 直接拒绝 A825 | 无法把 Apple AIR 编成 A825 IR3 指令，原生栈不能用 |
+| **Mesa gen8 IR3 静态库与编译链** | 🟢 **T1 主机完成、真机未验收** | `patches/t1/0001` 把 AIR 前端 + `--chip-id` 合入 Mesa `85fda3b`（FD825）；主机 `libair.a` 301 KB / `libfreedreno_ir3.a` 1.1 MB；A825 真实 AIR 编出 117/516 指令；`air_run` 像素回读与 iOS 侧未做 |
 | **`cpp/pm4-a825` 全量发射器** | 🟡 仅 sysmem A2D clear（39 dword）+ IBWriter + 真值壳 | 缺 gmem / ubwc5 / descriptors / sysmem_3d / MSAA / MRT / 间接绘制 / per-tile state，无法替代 `cpp/pm4-a740` |
 | **A825 描述符与 UBWC5 布局** | 🟡 `a8xx-descriptor-layout.md` 已按 Mesa 26.2.5 重排，未进生成代码 | 纹理/采样描述符与 UBWC5/宏块真值未进 PM4 路径 |
 | **`MACROTILE_MODE` 真值** | ❌ DT / KGSL 均无对应字段，现按 diag18 固定 1 | 未逐寄存器对照 Mesa a8xx 定义复核，**不猜改** |

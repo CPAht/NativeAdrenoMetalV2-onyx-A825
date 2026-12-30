@@ -265,14 +265,10 @@ extern "C" {
 NmAirStatus nm_air_compiler_create(uint32_t chip_id, NmAirCompiler **out_compiler) {
     if (!out_compiler) return NM_AIR_ERR_INVALID_ARGUMENT;
     *out_compiler = nullptr;
-    if (chip_id == NM_AIR_CHIP_ADRENO_825) {
-        // Adreno 825 is recognised as a target chip, but this build pins Mesa
-        // 85fda3b36405 whose IR3 backend only supports gen7 (fd_dev_gen == 7).
-        // Do not emit gen7 IR3 for gen8 silicon: upgrade the Mesa pin to an
-        // a8xx-capable tree (Mesa main / FD825) before enabling compilation.
-        return NM_AIR_ERR_UNSUPPORTED_CHIP;
-    }
-    if (chip_id != NM_AIR_CHIP_ADRENO_740 && chip_id != NM_AIR_CHIP_ADRENO_750) {
+    // Mesa 85fda3b36405 carries both FD825 (gen8 / 0x44030000) and the A740/A750
+    // (gen7) device tables; dispatch by chip_id so gen8 silicon never gets gen7 IR3.
+    const bool is_a825 = (chip_id == NM_AIR_CHIP_ADRENO_825);
+    if (!is_a825 && chip_id != NM_AIR_CHIP_ADRENO_740 && chip_id != NM_AIR_CHIP_ADRENO_750) {
         return NM_AIR_ERR_UNSUPPORTED_CHIP;
     }
 
@@ -283,7 +279,7 @@ NmAirStatus nm_air_compiler_create(uint32_t chip_id, NmAirCompiler **out_compile
 #ifdef NM_AIR_HAS_MESA
     ctx->dev_id.chip_id = chip_id;
     const struct fd_dev_info *info = fd_dev_info_raw(&ctx->dev_id);
-    if (!info || fd_dev_gen(&ctx->dev_id) != 7) {
+    if (!info || fd_dev_gen(&ctx->dev_id) != (is_a825 ? 8 : 7)) {
         std::free(ctx);
         return NM_AIR_ERR_UNSUPPORTED_CHIP;
     }

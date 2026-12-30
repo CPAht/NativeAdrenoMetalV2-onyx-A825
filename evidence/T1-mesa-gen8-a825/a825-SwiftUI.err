@@ -1,0 +1,1 @@
+ir3_compiler: textEffectGlimmer: library: argument 2 is none of a scalar, a vector, a metal::texture, a metal::sampler or a constant pointer, which is all this wrapper can supply

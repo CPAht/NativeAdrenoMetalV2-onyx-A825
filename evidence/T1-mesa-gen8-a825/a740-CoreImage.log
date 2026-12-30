@@ -1,0 +1,186 @@
+; AIR: convert_rgb8_to_rgba8_texture, 3 resources, 0 varyings, 0 render targets
+shader: MESA_SHADER_COMPUTE
+name: convert_rgb8_to_rgba8_texture
+workgroup_size: 0, 0, 0 (variable)
+num_ubos: 1
+num_ssbos: 2
+num_images: 1
+images_used: 0x00000000'00000001
+max_subgroup_size: 128
+min_subgroup_size: 1
+decl_function main () (entrypoint)
+
+impl main {
+    block b0:    // preds:
+    32      %0 = undefined
+    32      %1 = undefined
+    8       %2 = undefined
+    32      %3 = undefined
+    8       %4 = undefined
+    8       %5 = undefined
+    32      %6 = undefined
+    8       %7 = undefined
+    32      %8 = undefined
+    64      %9 = load_const (0x0000000000000000)
+    32     %10 = load_const (0x00000002)
+    32     %11 = load_const (0x00000000 = 0.000000)
+    32     %12 = load_const (0x00000001 = 0.000000)
+    64     %13 = load_const (0x0000000000000001)
+    32     %14 = load_const (0x0000000c = 12)
+    8      %15 = load_const (0xff = -1 = 255)
+    64     %16 = load_const (0x0000000000000003 = 0.000000)
+    16     %17 = load_const (0x1c04 = 0.003922)
+    16     %18 = mov %17 (0x1c04)
+    16     %19 = load_const (0x1c04 = 0.003922)
+    16     %20 = mov %19 (0x1c04)
+    16     %21 = load_const (0x1c04 = 0.003922)
+    16     %22 = mov %21 (0x1c04)
+    16     %23 = load_const (0x1c04 = 0.003922)
+    16     %24 = mov %23 (0x1c04)
+    16x4   %25 = vec4 %18, %20, %22, %24
+    16     %26 = load_const (0x0001)
+    8x4    %27 = vec4 %7, %7, %7, %15 (0xff)
+    32     %28 = load_const (0x00000007 = 0.000000)
+    32     %29 = load_const (0x00000003 = 0.000000)
+    32x4   %30 = vec4 %28 (0x7), %6, %6, %29 (0x3)
+    32     %31 = load_const (0x00000000 = 0.000000)
+    32     %32 = load_const (0x00000004 = 0.000000)
+    32     %33 = load_const (0x00000005 = 0.000000)
+    32     %34 = load_const (0x00000003 = 0.000000)
+    32x4   %35 = vec4 %31 (0x0), %32 (0x4), %33 (0x5), %34 (0x3)
+    16     %36 = load_const (0x0002)
+    32     %37 = load_const (0x00000006 = 0.000000)
+    32x4   %38 = vec4 %37 (0x6), %28 (0x7), %6, %29 (0x3)
+    32     %39 = load_const (0x00000000 = 0.000000)
+    32     %40 = load_const (0x00000001 = 0.000000)
+    32     %41 = load_const (0x00000004 = 0.000000)
+    32     %42 = load_const (0x00000003 = 0.000000)
+    32x4   %43 = vec4 %39 (0x0), %40 (0x1), %41 (0x4), %42 (0x3)
+    16     %44 = load_const (0x0003)
+    32     %45 = load_const (0x00000005 = 0.000000)
+    32     %46 = load_const (0x00000006 = 0.000000)
+    32     %47 = load_const (0x00000007 = 0.000000)
+    32     %48 = load_const (0x00000003 = 0.000000)
+    32x4   %49 = vec4 %45 (0x5), %46 (0x6), %47 (0x7), %48 (0x3)
+    32x3   %50 = @load_global_invocation_id
+    32x2   %51 = mov %50.xy
+    16x2   %52 = u2u16 %51
+    32     %53 = u2u32 %9 (0x0)
+    16     %54 = mov %52.x
+    16     %55 = mov %52.y
+    32     %56 = load_const (0x00000001)
+    1      %57 = ilt %53, %56 (0x1)
+    16     %58 = bcsel %57, %54, %55
+    32     %59 = u2u32 %58
+    32     %60 = ishl %59, %10 (0x2)
+    32     %61 = load_const (0x00000000)
+    32     %62 = load_const (0x00000000 = 0.000000)
+    32     %63 = @load_ubo (%62 (0x0), %61 (0x0)) (access=none, align_mul=4, align_offset=0, range_base=0, range=-1)
+    1      %64 = ult %60, %63
+                 @nop
+                 // succs: b1 b2
+    if %64 {
+        block b1:    // preds: b0
+        32     %65 = load_const (0x00000004)
+        32     %66 = load_const (0x00000000 = 0.000000)
+        32     %67 = @load_ubo (%66 (0x0), %65 (0x4)) (access=none, align_mul=4, align_offset=0, range_base=0, range=-1)
+        32     %68 = u2u32 %13 (0x1)
+        16     %69 = mov %52.x
+        16     %70 = mov %52.y
+        32     %71 = load_const (0x00000001)
+        1      %72 = ilt %68, %71 (0x1)
+        16     %73 = bcsel %72, %69, %70
+        32     %74 = u2u32 %73
+        32     %75 = imul %67, %74
+        64     %76 = u2u64 %75
+        32     %77 = u2u32 %76
+        32     %78 = imul %59, %14 (0xc)
+        64     %79 = u2u64 %78
+        32     %80 = u2u32 %79
+        32     %81 = iadd %77, %80
+        32     %82 = load_const (0x00000001 = 0.000000)
+        8x4    %83 = @load_ssbo (%82 (0x1), %81) (access=none, align_mul=4, align_offset=0, offset_shift=0)
+        32     %84 = load_const (0x00000004)
+        32     %85 = iadd %81, %84 (0x4)
+        32     %86 = load_const (0x00000001 = 0.000000)
+        8x4    %87 = @load_ssbo (%86 (0x1), %85) (access=none, align_mul=4, align_offset=0, offset_shift=0)
+        32     %88 = load_const (0x00000008)
+        32     %89 = iadd %81, %88 (0x8)
+        32     %90 = load_const (0x00000001 = 0.000000)
+        8x4    %91 = @load_ssbo (%90 (0x1), %89) (access=none, align_mul=4, align_offset=0, offset_shift=0)
+        16     %92 = u2u16 %60
+        16x2   %93 = vec2 %92, %52.y
+        8x4    %94 = vec4 %83.x, %83.y, %83.z, %15 (0xff)
+        16x4   %95 = u2f16 %94
+        16x4   %96 = fmul %95, %25
+        32x2   %97 = u2u32 %93
+        32     %98 = load_const (0x00000000 = 0.000000)
+        32x4   %99 = vec4 %97.x, %97.y, %8, %8
+        32    %100 = load_const (0x00000000 = 0.000000)
+        32    %101 = load_const (0x00000000 = 0.000000)
+                     @image_store (%98 (0x0), %99, %100 (0x0), %96, %101 (0x0)) (image_dim=2D, image_array=false, format=none, access=none, range_base=0, src_type=float16)
+        16    %102 = ior %92, %26 (0x1)
+        16x2  %103 = vec2 %102, %93.y
+        8     %104 = mov %83.w
+        8     %105 = mov %27.w
+        8x4   %106 = vec4 %104, %5, %4, %105
+        8     %107 = mov %106.x
+        8     %108 = mov %87.x
+        8     %109 = mov %87.y
+        8     %110 = mov %106.w
+        8x4   %111 = vec4 %107, %108, %109, %110
+        16x4  %112 = u2f16 %111
+        16x4  %113 = fmul %112, %25
+        32x2  %114 = u2u32 %103
+        32    %115 = load_const (0x00000000 = 0.000000)
+        32x4  %116 = vec4 %114.x, %114.y, %3, %3
+        32    %117 = load_const (0x00000000 = 0.000000)
+        32    %118 = load_const (0x00000000 = 0.000000)
+                     @image_store (%115 (0x0), %116, %117 (0x0), %113, %118 (0x0)) (image_dim=2D, image_array=false, format=none, access=none, range_base=0, src_type=float16)
+        16    %119 = ior %92, %36 (0x2)
+        16x2  %120 = vec2 %119, %103.y
+        8     %121 = mov %87.z
+        8     %122 = mov %87.w
+        8     %123 = mov %27.w
+        8x4   %124 = vec4 %121, %122, %2, %123
+        8     %125 = mov %124.x
+        8     %126 = mov %124.y
+        8     %127 = mov %91.x
+        8     %128 = mov %124.w
+        8x4   %129 = vec4 %125, %126, %127, %128
+        16x4  %130 = u2f16 %129
+        16x4  %131 = fmul %130, %25
+        32x2  %132 = u2u32 %120
+        32    %133 = load_const (0x00000000 = 0.000000)
+        32x4  %134 = vec4 %132.x, %132.y, %1, %1
+        32    %135 = load_const (0x00000000 = 0.000000)
+        32    %136 = load_const (0x00000000 = 0.000000)
+                     @image_store (%133 (0x0), %134, %135 (0x0), %131, %136 (0x0)) (image_dim=2D, image_array=false, format=none, access=none, range_base=0, src_type=float16)
+        16    %137 = ior %92, %44 (0x3)
+        16x2  %138 = vec2 %137, %120.y
+        8     %139 = mov %91.y
+        8     %140 = mov %91.z
+        8     %141 = mov %91.w
+        8     %142 = mov %27.w
+        8x4   %143 = vec4 %139, %140, %141, %142
+        16x4  %144 = u2f16 %143
+        16x4  %145 = fmul %144, %25
+        32x2  %146 = u2u32 %138
+        32    %147 = load_const (0x00000000 = 0.000000)
+        32x4  %148 = vec4 %146.x, %146.y, %0, %0
+        32    %149 = load_const (0x00000000 = 0.000000)
+        32    %150 = load_const (0x00000000 = 0.000000)
+                     @image_store (%147 (0x0), %148, %149 (0x0), %145, %150 (0x0)) (image_dim=2D, image_array=false, format=none, access=none, range_base=0, src_type=float16)
+                     @nop
+                     // succs: b3
+    } else {
+        block b2:  // preds: b0, succs: b3
+    }
+    block b3:// preds: b1 b2
+    @nop
+    // succs: b4
+    block b4:
+}
+
+; CL: NIR compiler
+; IR3: stage=CL bin=0x7f928f1059a0 info.size=896 instructions=112

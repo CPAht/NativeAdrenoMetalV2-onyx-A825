@@ -1,0 +1,1 @@
+ir3_compiler: xdr::convert_image_to_image_reduce: interface: member 2 of the argument buffer imgIn is described by air.struct_type_info and not by five fields and a descriptor

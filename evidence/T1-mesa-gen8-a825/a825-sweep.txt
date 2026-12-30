@@ -1,0 +1,12 @@
+# T1 A825 (--chip-id 0x44030000) real Apple AIR sweep, host x86_64 macOS
+# Format: framework | rc | AIR function | IR3 size/instrs | sha256 | stderr
+
+CoreImage | rc=0 | ; AIR: convert_rgb8_to_rgba8_texture, 3 resources, 0 varyings, 0 render targets | ; IR3: stage=CL bin=0x7fd088904a00 info.size=896 instructions=117 | 280dbda42260855ed67e91aa34ae95a7e950b056b6709cbcba89c49e92f7fdd9 | 
+VideoToolbox | rc=0 | ; AIR: VTMTSComputeFunction1x1, 32 resources, 0 varyings, 0 render targets | ; IR3: stage=CL bin=0x7ff2b7808230 info.size=4096 instructions=516 | eac6888b32b45480ac74aae9b6caaed2a23530880e216c9d7c932476523a8dd6 | 
+SwiftUI | rc=1 | - | - | - | ir3_compiler: textEffectGlimmer: library: argument 2 is none of a scalar, a vector, a metal::texture, a metal::sampler or a constant pointer, which is all this wrapper can supply
+SceneKit | rc=1 | - | - | - | ir3_compiler: compute_equi_from_cube: instruction: a pointer where a number belongs (block 4, instruction 3, opcode 17)
+ImageIO | rc=1 | - | - | - | ir3_compiler: xdr::convert_image_to_image_reduce: interface: member 2 of the argument buffer imgIn is described by air.struct_type_info and not by five fields and a descriptor
+
+# A740 control (--chip-id 0x43050a01) on CoreImage.default.metallib
+; IR3: stage=CL bin=0x7f928f1059a0 info.size=896 instructions=112
+sha256=05df042aa6077f7cdf42059e568952e08ad259fe25f9929667ff8813e17e0c9d

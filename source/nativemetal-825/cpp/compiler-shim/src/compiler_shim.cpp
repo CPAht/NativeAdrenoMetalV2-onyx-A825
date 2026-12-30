@@ -312,12 +312,8 @@ NmCompilerStatus nm_compiler_create(uint32_t chip_id, NmCompilerContext **out_ct
         return NM_COMPILER_ERR_INVALID_ARGUMENT;
     }
     *out_ctx = nullptr;
-    if (chip_id == NM_ADRENO825_CHIP_ID) {
-        // M3 blocker: pinned Mesa 85fda3b36405 IR3 backend is gen7-only.
-        // Recognised but refused until the Mesa pin is upgraded to an a8xx-capable tree.
-        return NM_COMPILER_ERR_UNSUPPORTED_CHIP;
-    }
-    if (chip_id != NM_ADRENO740_CHIP_ID) {
+    const bool is_a825 = (chip_id == NM_ADRENO825_CHIP_ID);
+    if (!is_a825 && chip_id != NM_ADRENO740_CHIP_ID) {
         return NM_COMPILER_ERR_UNSUPPORTED_CHIP;
     }
     auto *ctx = static_cast<NmCompilerContext *>(std::calloc(1, sizeof(NmCompilerContext)));
@@ -329,7 +325,7 @@ NmCompilerStatus nm_compiler_create(uint32_t chip_id, NmCompilerContext **out_ct
 #ifdef NM_COMPILER_HAS_MESA
     ctx->dev_id.chip_id = chip_id;
     const struct fd_dev_info *info = fd_dev_info_raw(&ctx->dev_id);
-    if (!info || fd_dev_gen(&ctx->dev_id) != 7) {
+    if (!info || fd_dev_gen(&ctx->dev_id) != (is_a825 ? 8 : 7)) {
         std::free(ctx);
         return NM_COMPILER_ERR_UNSUPPORTED_CHIP;
     }

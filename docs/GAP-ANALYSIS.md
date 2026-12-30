@@ -91,3 +91,13 @@
 - **内核 ABI 桥已落地一环**：`AnnibaleTransport`（`integration/annibale_transport.rs`）实现 `NativeAdrenoABI v2` → `AnnibaleGPU 0x4147` 隧道并通过 31/31 离线测试；尚待接入 `NmV2Device` 与上机验证。
 
 另需注意：`defixoff` 的 onyx GPU 真机 100.3 FPS 是 `metal2vulkan + Turnip` 的成绩，其原生 `HakiosMetal` 栈真机成绩在 redwood/A642，不能合并统计成「A825 原生 Metal V2 已跑通」。
+
+---
+
+## 6. 2026-12-30 T1 增量裁决（编译器合一完成，主机验收）
+
+详见 [`docs/T1-mesa-gen8-a825-ir3-20261230.md`](T1-mesa-gen8-a825-ir3-20261230.md)。对 §1/§2 的「编译器后端」差距作如下修正：
+
+- **主机编译器后端已从 🔴 降为 🟢（限主机）**：18 文件补丁 `patches/t1/0001` 将 AIR 前端 + `ir3_cmdline.c` + `--chip-id` 接入带 FD825 的 Mesa `85fda3b`，并对齐 Mesa 25→26 NIR API；`patches/t1/0002` 解除 `air_to_nir_cabi.cpp` / `compiler_shim.cpp` 对 A825 的硬拒绝，按 `chip_id` 分派 `fd_dev_gen 8 vs 7`。
+- **实证**：`libair.a` + `libfreedreno_ir3.a` + `ir3_compiler` 编译产出；`--chip-id 0x44030000` 将 CoreImage/VideoToolbox 真实 Apple AIR 编成 117/516 指令的 A825 IR3；同 CoreImage 函数在 A740 下为 112 指令且 SHA-256 不同；`verify_mesa_pin.py` PASS。
+- **仍未追平**：`air_run` 像素回读（需 iOS DRM 环境）、复杂 AIR 结构（SwiftUI/SceneKit/ImageIO 3/5 被前端明确拒绝）、PM4 A825 全量发射（T2）、`NmV2Device` 与 120 Hz GOP（T3）、真机 FPS/p99/长稳（T4）。**不得把主机 IR3 编译成功表述为真机原生 Metal V2 跑通。**

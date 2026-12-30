@@ -7,9 +7,9 @@
 
 ## 一句话结论
 
-**内核 GPU 线已在真机跑通并修掉三条致命链；用户态 `NativeAdrenoMetalV2` 已真机产生 `[NM-V2 pid=...]` 提交与 `FENCE-DONE`；`AnnibaleTransport` 已落地并通过 31/31 离线测试。剩余硬缺口是 A825 原生编译链（Mesa gen8 IR3 与 AIR 前端合一）、`pm4-a825` 全量发射器、120 Hz GOP 对接与系统级性能验收。**
+**内核 GPU 线已在真机跑通并修掉三条致命链；用户态 `NativeAdrenoMetalV2` 已真机产生 `[NM-V2 pid=...]` 提交与 `FENCE-DONE`；`AnnibaleTransport` 已落地并通过 31/31 离线测试；T1 已把 Mesa `85fda3b`（FD825）与 AIR 前端合一，主机 `--chip-id 0x44030000` 可把真实 Apple AIR 编成 A825 Gen8 IR3。剩余硬缺口是 `pm4-a825` 全量发射器、120 Hz GOP 对接、iOS 真机原生栈闭环与系统级性能验收。**
 
-对标 GitHub 最成功的 `NativeAdrenoMetalV2` 项目 [`breezeczz/UniXNU-caihong`](https://github.com/breezeczz/UniXNU-caihong)（77★，A750，9/9 项真机验收、CP2077 44.57 FPS）与最可比的 Gen8+iOS26 项目 [`chashaochang/NativeMetal-Adreno830`](https://github.com/chashaochang/NativeMetal-Adreno830)（93 提交、Mesa.patch 22 文件、120 FPS 游戏真机），最大差距是 **「能编译 A825 IR3 的 Mesa 后端」+「完整 A825 PM4 发射器」+「工程验收/CI 闭环」**。详见 [`docs/GAP-ANALYSIS.md`](docs/GAP-ANALYSIS.md)。
+对标 GitHub 最成功的 `NativeAdrenoMetalV2` 项目 [`breezeczz/UniXNU-caihong`](https://github.com/breezeczz/UniXNU-caihong)（77★，A750，9/9 项真机验收、CP2077 44.57 FPS）与最可比的 Gen8+iOS26 项目 [`chashaochang/NativeMetal-Adreno830`](https://github.com/chashaochang/NativeMetal-Adreno830)（93 提交、Mesa.patch 22 文件、120 FPS 游戏真机），当前差距是 **「完整 A825 PM4 发射器」+「iOS 真机原生栈与工程验收/CI 闭环」**（编译器后端已于 T1 达成主机可用）。详见 [`docs/GAP-ANALYSIS.md`](docs/GAP-ANALYSIS.md)。
 
 2026-12-30 新增同机型一手对标：[`defixoff/hakios-onyx-27.2 @ 90766d16`](https://github.com/defixoff/hakios-onyx-27.2) 的 onyx A825 GPU 已真机 100.3 FPS 平均（走 `metal2vulkan + Turnip`），其原生 Metal 栈 `HakiosMetal` 在 redwood/A642 iOS 27.2 跑通 Liquid Glass；本仓已收录其 GPU 源码与补丁作为 [`reference/hakios-onyx-27.2/`](reference/hakios-onyx-27.2/NOTICE.md)，并给出合并本机两棵 Mesa 树的可执行路线：[`docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md`](docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md)。
 
@@ -27,6 +27,7 @@
 | [`docs/AI-PROMPTS.md`](docs/AI-PROMPTS.md) | 可直接复制的 AI 提示词：总纲、外脑、单变量改码、T1/T2/T3、上机判据、止损 |
 | [`docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md`](docs/2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md) | **同机型 GPU 深度拆解与落地路线**（2026-12-30，含 A825 真值对照、Mesa 两树合一、手机只读采集命令） |
 | [`docs/T0-live-capture-20261230.md`](docs/T0-live-capture-20261230.md) | **T0 真机只读补采裁决**（35 份原始输出在 `evidence/T0-live-20261230/`）：`ACTLR=0x32b`、fuse `0xf2`→bin 2、四固件名、GMU 500/650 MHz 全闭合 |
+| [`docs/T1-mesa-gen8-a825-ir3-20261230.md`](docs/T1-mesa-gen8-a825-ir3-20261230.md) | **T1 编译器合一验收**（`patches/t1/` 两份补丁）：AIR 前端 + `--chip-id` 合入 Mesa `85fda3b`（FD825），主机编出 `libair.a` / `libfreedreno_ir3.a` / `ir3_compiler`，A825 真实 AIR→IR3 117/516 指令，A740 对照 112 指令 |
 
 ---
 
@@ -44,8 +45,13 @@
 │                              已弃用 m2v+Turnip 插件，仅作对照（不是 NativeAdrenoMetalV2）
 ├── patches/
 │   ├── 0036-*.patch           内核零地址解映射致命链修复
-│   └── 9901-onyx-gpu-diag46-56-uncommitted.patch
-│                              diag46–56 内核 GPU 未提交差异（583 行，首次进版本控制）
+│   ├── 9901-onyx-gpu-diag46-56-uncommitted.patch
+│   │                          diag46–56 内核 GPU 未提交差异（583 行，首次进版本控制）
+│   └── t1/
+│       ├── 0001-mesa85fda3b-air-a825-ir3.patch
+│       │                      Mesa 85fda3b + AIR 前端 + --chip-id（18 文件，dry-run PASS）
+│       └── 0002-native-a825-compiler-dispatch.patch
+│                              本仓 air_to_nir_cabi / compiler_shim A825 gen8 分派
 ├── integration/
 │   └── annibale_transport.rs  NativeAdrenoABI v2 → AnnibaleGPU 0x4147 隧道（31/31 离线测试通过）
 ├── reference/hakios-onyx-27.2/
@@ -53,6 +59,8 @@
 └── evidence/
     ├── W0/GPU, W1/GPU, W02/GPU, W03/GPU
     │                          全部 GPU 取证报告、上机日志、外脑分析、Android 固件真值、DT 文本
+    ├── T0-live-20261230/      35 份 Android 现场只读输出
+    ├── T1-mesa-gen8-a825/     A825 sweep 原始日志 + .ir3.bin + A740 对照
     ├── onyx-ios26-docs/       全量进展/分析/计划/外脑文档
     └── binary-manifest.sha256 408 个未上传厂商二进制/大日志的路径与 SHA-256
 ```
@@ -68,7 +76,7 @@
 - **`cpp/pm4-a825` 离线真值壳 + IBWriter + 39 dword sysmem A2D clear**：ASan/UBSan 0 warning，9 项测试通过，`run_cpp_tests.py` 已接线（`evidence/W03/GPU/S5-pm4-a825-emitter.md`）。
 
 ### 未做到 / 还缺
-- **S3 编译器**：`air_to_nir_cabi.cpp` 对 A825 **拒绝编译**（Mesa pin `85fda3b3` 无 gen8 IR3）→ 缺 Mesa gen8 静态构建树与 `ir3_pipeline` 参数化。
+- **S3 编译器（T1 主机已完成，真机未验收）**：`patches/t1/0001` + `0002` 解除 A825 拒绝，主机 `ir3_compiler --chip-id 0x44030000` 可编出 A825 IR3；仍缺 `air_run` 像素回读（iOS DRM 环境）、复杂 AIR 结构支持与真机 `[NM-V2]` 原生编译闭环。
 - **S5 PM4 全量**：缺 gmem / UBWC5 / descriptors / sysmem_3d / MSAA / MRT / 间接绘制 / `cffdump` 校验。
 - **S6 传输**：`AnnibaleTransport` 已实现并离线 31/31 测试通过（`integration/annibale_transport.rs`），但尚未接入 `NmV2Device` 并上机验证 21 方法；S7 120 Hz GOP 常量未接 XNU 显示路径；`MACROTILE_MODE` 无真值。
 - **S7 验收**：无 onyx 自身 FPS / p99 / GPU ms / 温度 / 长稳 soak；所有 GPU 上机仍是 RAM-only `fastboot boot`。
