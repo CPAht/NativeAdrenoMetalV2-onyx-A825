@@ -320,3 +320,20 @@
    **GAP**：EROFS 未解析（7-Zip 实测无 EROFS），`a825_*.fw`/`libGLESv2_adreno.so` 清单仍缺。
 6. **不可吸收**：`flash_all*.sh`（会覆盖 A/B 两槽 uefi/boot/abl，毁 iOS 引导链）；`dtbo.img` 只是差分 overlay，GPU 全量在
    `vendor_boot` 的 dtb 里，面板只在 dtbo 里；`devinfo` 的 XML 尺寸写 0，判槽只能信 GPT。
+
+## 26. 2026-12-31 EROFS 解开后的增量裁决（GPU 模块 / gen8 固件 / Adreno 库 / zap 真实来源）
+
+1. **工具链**：`erofs-utils 1.9.4`（brew，lz4+lzma）。`dump.erofs` 只读查询 + `fsck.erofs --extract=DIR` 抽取；
+   **`dump.erofs --path` 与 `fsck.erofs --extract` 不能合用**（实测 `Failed to extract filesystem`），单文件必须走
+   `dump.erofs --cat --path=…`。本机 7-Zip 无 EROFS。
+2. **`vendor_dlkm_a`**：400 个 .ko，GPU 四个（`msm_kgsl.ko` 3,225,464 B / `governor_gpubw_mon.ko` / `governor_msm_adreno_tz.ko` /
+   `gpu_dump_skip_cdev.ko`）。`msm_kgsl.ko` 自述 `6.6.57-android15-8-4k`，553 个含 `gen8_` 前缀符号，
+   `gen8_hwsched_*` + `gen8_gmu_hfi_probe` + `gen8_hfi_irq_handler` ⇒ **安卓走 GMU HFI + hwsched**，与我们 RB 路径不同。
+3. **gen8 固件只四件**：`gen80000_sqe.fw`(111,892) / `gen80000_gmu.bin`(88,896) / `gen80000_aqe.fw`(25,340) /
+   `gen80600_gmu.bin`(88,964)。**Adreno 825 用 `gen80600_gmu.bin`** 被厂商包直接证实（此前只是我们内核侧代码里的别名猜测）。
+4. **`gen80000_zap.mbn` 不在 vendor_a**，在 **`odm_a:/firmware/`**（12,088 B，ELF 头 `7f454c46`，sha256 `f159b075…`）。
+   ⇒ `adreno8_zap.c` 的分区来源必须改；vendor 里只有 gen7 的两份 zap（同 12,088 B 但内容不同）。
+5. **Adreno 用户态库**：`egl/libGLESv2_adreno.so` 6,215,288 B（`V@0800.75.1`）、`hw/vulkan.adreno.so` 5,350,296 B、
+   `libgsl.so` 2,284,152 B；`/lib64/libGLESv2_adreno.so` 是 23 B 软链，别当空文件。
+6. **GAP**：① `msm_kgsl.ko` 导出符号表未解析（553 是字符串计数，含 bpf/kcfi 符号）；② zap 三种同尺寸但内容不同，
+   跨代可替换性未验证；③ `system_a`/`product_a`/`mi_ext_a` 未解；④ vendor 闭源 blob **不入库**，只留 sha256 清单。

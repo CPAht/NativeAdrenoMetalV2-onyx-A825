@@ -34,14 +34,14 @@
 ## `docs` (31 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 14,623 B
+- `2026-12-31-integration-log.md` — 16,179 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 48,740 B
-- `FW-onyx-OS4.0.4.0-20261231.md` — 12,573 B
-- `GAP-ANALYSIS.md` — 79,772 B
-- `STATUS.md` — 41,596 B
+- `FILE-INDEX.md` — 48,878 B
+- `FW-onyx-OS4.0.4.0-20261231.md` — 17,821 B
+- `GAP-ANALYSIS.md` — 81,628 B
+- `STATUS.md` — 42,304 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
@@ -81,12 +81,14 @@
 
 - `binary-manifest.sha256` — 73,471 B
 
-## `evidence/FW-onyx-OS4.0.4.0` (5 个文件)
+## `evidence/FW-onyx-OS4.0.4.0` (7 个文件)
 
+- `fw-manifest.txt` — 2,525 B
 - `gpu-dtb-truth.txt` — 2,986 B
 - `lun-partitions.txt` — 13,956 B
 - `panel-o10u.txt` — 71,437 B
 - `super-partitions.txt` — 1,733 B
+- `vendor-dlkm-modules.txt` — 6,718 B
 - `vendor-ramdisk-gpu.txt` — 383 B
 
 ## `evidence/T0-live-20261230` (36 个文件)
@@ -1389,10 +1391,12 @@
 - `crosscheck_a8xx_regs.py` — 8,624 B
 - `gen_file_index.py` — 2,879 B
 
-## `tools/fw` (6 个文件)
+## `tools/fw` (8 个文件)
 
+- `README.md` — 2,593 B
 - `dtb_gpu_truth.py` — 1,610 B
 - `dtb_node.py` — 1,034 B
+- `erofs_asset_manifest.py` — 1,142 B
 - `fdt_probe.py` — 5,384 B
 - `lp_probe.py` — 6,666 B
 - `lz4legacy_cpio.py` — 3,585 B
@@ -1400,4 +1404,4 @@
 
 ---
 
-**合计：936 个文件**（不含 `.git`）。
+**合计：940 个文件**（不含 `.git`）。

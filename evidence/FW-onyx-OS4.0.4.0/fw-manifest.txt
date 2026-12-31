@@ -1,0 +1,38 @@
+75b2c1757ef5709924d068a25e8e6ae485d6342af30ba14090fa53dafe76a61a       81348  firmware__gen71700_gmu.bin
+1ad8175e6cd01ea76c64d20b83600038c52dd29844b48d57b11b769b038863a5       88896  firmware__gen80000_gmu.bin
+9c8f009bea112d7c06dd2ccb67e889999459e53b92f0f4859f5ea0db067ad6b5      111892  firmware__gen80000_sqe.fw
+75b3282a40e5411a1c154f698b923a916d1a6c8336d0ada677feabb15155a80e       88964  firmware__gen80600_gmu.bin
+24f504f68f4a74e60d77e51fdb24871ccbd9bdc149c9660a60e121153c076974       83960  lib64__egl__libEGL_adreno.so
+50244eca40cc4df79a9e243ec897631beffca7b984c3e47f392094cd79dd030a     6215288  lib64__egl__libGLESv2_adreno.so
+c0dde40bdfce6bf1723bfea385d80a0b9957750fa745c24c125b707304ca0c91     5350296  lib64__hw__vulkan.adreno.so
+da945696ec74dcdacc929d7b410cda655ba8c661e2aa0e03ec71c45c4c15ddf1          20  lib64__libEGL_adreno.so
+25810004efce712078a63626194460db4ad993587a4c95cb2cdc772fc7c85635          23  lib64__libGLESv2_adreno.so
+c5b44c1d6e28c95c65b1d681c6a4bbca31524ff442a28b341a7633659e7d5a06      134224  lib64__libadreno_utils.so
+bbd7aad0fbf48ae5d07faa803837101d81ecb81c157d7fafacad5e072ca374a3     2284152  lib64__libgsl.so
+# 11 file(s) under extract/vendor_sel
+# msm_kgsl.ko (vendor_dlkm_a/lib/modules)
+cc3f4d3406c6faa3329e68a0ce26b0ff561ddea3ef9478da9beda26efa5ba79b       41416  governor_gpubw_mon.ko
+c5c9f7a11715d4f8ff7fe4cb067d356bcbcc1067da39d24c987728a6702dba35       56648  governor_msm_adreno_tz.ko
+1b083f1ca287791770fc1de74e785a010805823046285b6e891e688facdeaef5       42000  gpu_dump_skip_cdev.ko
+e18c573200239c66eefff8ba69319381da34e4d8850855d21372da4958ee7049     3225464  msm_kgsl.ko
+
+# kgsl derived facts
+license=GPL v2
+vermagic=6.6.57-android15-8-4k SMP preempt mod_unload modversions aarch64
+name=msm_kgsl
+gen8_ symbol strings: 553
+gen8 fw names referenced by msm_kgsl.ko:
+gen80000_aqe.fw
+gen80000_gmu.bin
+gen80000_sqe.fw
+gen80000_zap.mbn
+gen80300_gmu.bin
+gen80300_sqe.fw
+gen80300_zap.mbn
+gen80600_gmu.bin
+
+# gen8 zap shader — NOT in vendor_a; it ships on the ODM partition
+f159b075e77a997ad1d7c9982122c3d4dc84ae28a134584c9465e327a1789c70        12088  odm_a:/firmware/gen80000_zap.mbn   (ELF, 7f 45 4c 46)
+4ee516f155219c010aaf7d822ad118ed98dd59608cb1fcd83ddd3ea8cd447a69        12088  vendor_a:/firmware/gen70900_zap.mbn
+2b810117c03ae7115ea52b19d15a8dd5a33c417d2db1118cb0469608f455df60        12088  vendor_a:/firmware/gen70e00_zap.mbn
+# 三者同尺寸(12088)、内容不同 ⇒ zap 是"ELF 包装 + 定长"，但每代一份，不能互相替代（未验证跨代能否加载）

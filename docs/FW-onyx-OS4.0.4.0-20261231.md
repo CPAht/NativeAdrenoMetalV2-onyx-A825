@@ -182,3 +182,88 @@ qcom,ipc-core = <0x400000 0x140000>
 3. §3 的「描述符在 80/92/104/116」是**按本包实测反推**的布局，不是 AOSP 头文件结论；换厂商/换版本可能又变，脚本里已加三重自洽断言。
 4. `dtb_size=966,906` 与实读 483,533 不符，差额为 padding，未逐字节核对。
 5. 没有解 EROFS，因此「vendor 里有 `a825_sqe.fw`/`a825_gmu.bin` 之类文件」这句话**尚未被证实**，只是 Android 15 的常规布局推断。
+
+---
+
+## 9. 2026-12-31 补：EROFS 已解开 —— GPU 模块、gen8 固件、Adreno 用户态库全部落地
+
+上一版留的「EROFS 未解」已经补上：`brew install erofs-utils`（1.9.4，带 lz4/lzma）后 `dump.erofs` / `fsck.erofs` 可用，
+`vendor_dlkm_a`、`vendor_a`、`odm_a` 三个分区按 §3 的 extent 表抽出后全部可读。
+
+### 9.1 `vendor_dlkm_a`（409 inode / 405 文件 / 4 目录，398 个压缩，120.9 MB → 56.1 MB）
+
+`lib/modules` 下共 **400 个 .ko**，GPU 相关的四个：
+
+| 模块 | 大小 | sha256 前缀 |
+|---|---|---|
+| `msm_kgsl.ko` | 3,225,464 B | `e18c5732…` |
+| `governor_gpubw_mon.ko` | 41,416 B | `cc3f4d34…` |
+| `governor_msm_adreno_tz.ko` | 56,648 B | `c5c9f7a1…` |
+| `gpu_dump_skip_cdev.ko` | 42,000 B | `1b083f1c…` |
+
+`msm_kgsl.ko` 自述：`vermagic=6.6.57-android15-8-4k SMP preempt mod_unload modversions aarch64`，`license=GPL v2`；
+含 **553 个 `gen8_*` 符号**，其中能直接定位架构成因的一批是 `gen8_hwsched_submit_drawobj`、`gen8_hwsched_send_recurring_cmdobj`、
+`gen8_gmu_hfi_probe`、`gen8_hfi_irq_handler`、`gen8_gmu_gx_is_on`、`gen8_gmu_handle_watchdog`、`gen8_hwsched_create_hw_fence`。
+⇒ 安卓侧走的是 **GMU HFI + hwsched** 提交模型，不是 RB 轮询模型；这与我们 iOS 线 `bsd/dev/adreno8` 现在的 RB 路径是两套东西（§9.4）。
+
+### 9.2 gen8 固件（`vendor_a:/firmware`，全目录仅 63 个文件）
+
+| 文件 | 大小 | sha256 |
+|---|---|---|
+| `gen80000_sqe.fw` | 111,892 B | `9c8f009b…`（头 `00000000 81005001 446d0001 …`，PM4 形） |
+| `gen80000_gmu.bin` | 88,896 B | `1ad8175e…` |
+| `gen80600_gmu.bin` | 88,964 B | `75b3282a…` ← **onyx / Adreno 825 专用别名** |
+| `gen80000_aqe.fw` | 25,340 B | — |
+| `gen71700_gmu.bin` | 81,348 B | `75b2c175…` |
+| `gen70900_zap.mbn` / `gen70e00_zap.mbn` | 均 12,088 B | `4ee516f1…` / `2b810117…` |
+
+**kgsl 里引用的名字集合**（`strings` 实证）：`gen80000_{sqe.fw,aqe.fw,gmu.bin,zap.mbn}`、`gen80300_{sqe.fw,gmu.bin,zap.mbn}`、
+`gen80600_gmu.bin`、`gen71100_*`、`gen71700_gmu.bin`，另有整代历史 `a6xx/a7xx` 名。
+
+### 9.3 `gen80000_zap.mbn` 不在 vendor —— 它在 **odm_a**
+
+`vendor_a:/firmware` 里没有 gen8 的 zap，只有 gen7 的两份。改从 `odm_a` 抽，命中：
+
+| 项 | 值 |
+|---|---|
+| 路径 | `odm_a:/firmware/gen80000_zap.mbn` |
+| 大小 / sha256 | 12,088 B / `f159b075…` |
+| 头 | `7f 45 4c 46 01 01 01` → **ELF 包装** |
+| 与 gen7 zap 对比 | 三份同为 12,088 B，但内容各不相同（sha256 互不相等）⇒ 「定长 + 每代一份」，不能互相顶替（跨代能否加载未验证） |
+
+⇒ 这条直接命中 iOS 侧：`adreno8_zap.c:141` 请求 `gen80000_zap.mbn`，如果只从 `vendor` 分区找，必然找不到；**onyx 的 zap 在 odm 分区**。
+
+### 9.4 与内核侧四处对账（`$K/xnu-src/xnu-11417.140.69-annibale18/bsd/dev/adreno8/`）
+
+| 内核侧请求 | 包里是否存在 | 结论 |
+|---|---|---|
+| `gen80000_sqe.fw`（`adreno8_gpu.c:188`） | ✅ 111,892 B | 名字与文件都对上 |
+| `gen80000_aqe.fw`（同处） | ✅ 25,340 B | 对上 |
+| `gen80600_gmu.bin`（`adreno8_gmu.c:315` onyx 别名） | ✅ 88,964 B | 对上，且证实「825 用 80600 名字」不是猜的 |
+| `gen80000_zap.mbn`（`adreno8_zap.c:141`） | ✅ 但**在 odm_a** | 分区来源要改；vendor 里没有 |
+
+### 9.5 Adreno 用户态库（`vendor_a:/lib64`，`lib64/egl`）
+
+| 文件 | 大小 | 说明 |
+|---|---|---|
+| `egl/libGLESv2_adreno.so` | 6,215,288 B | 版本串 `V@0800.75.1 (GIT@7cd9369a93, I3835602fb2) (Date:05/26/26)`，`0800` = gen8 驱动系 |
+| `egl/libEGL_adreno.so` | 83,960 B | — |
+| `hw/vulkan.adreno.so` | 5,350,296 B | Vulkan 驱动 |
+| `libgsl.so` | 2,284,152 B | kgsl 用户态封装，含 `KGSL_PROP_IS_LPAC_ENABLED`/`KGSL_PROP_UCHE_TRAP_BASE` 等 property 名 |
+| `libadreno_utils.so` | 134,224 B | — |
+| `lib64/libGLESv2_adreno.so` | **23 B** | 软链 → `egl/libGLESv2_adreno.so`（不是空文件） |
+
+### 9.6 对两条线的净收益
+
+1. **GPU 线**：`gen80000_*` 四件套齐了（sqe/aqe/gmu×2），且 **Adreno 825 用 `gen80600_gmu.bin`** 被厂商包证实；
+   安卓驱动为 hwsched+HFI ⇒ 我们的 `NmV2Device` 上电路径应该按「GMU 先起、HFI 通道、hwsched」设计，而不是沿用 RB 假设。
+2. **iOS 线**：zap 的真实来源是 **odm 分区**，`adreno8_zap.c` 的取文件逻辑要么改分区，要么把 zap 预置到 fw 目录。
+3. **不做的事**：vendor blob（约 15 MB：6 MB GLES + 5 MB Vulkan + 3.2 MB kgsl + 固件）**没有提交进仓库**，只提交 sha256 清单，
+   避免把厂商闭源二进制塞进 git。
+
+### 9.7 诚实边界
+
+- 大小与哈希是实测；但「gen80000_aqe.fw 未被 kgsl 在 hwsched 路径请求」只按字符串出现判断，未做运行验证。
+- `msm_kgsl.ko` 的 **导出符号表未解析**（只按字符串统计），553 这个数含 `__bpf_trace_*`/`__kcfi_typeid_*` 前缀的符号，不是函数个数。
+- zap 三份同尺寸但内容不同，是否「同尺寸是因为 ELF 头 + 固定 payload」未展开验证。
+- 未解 `system_a` / `product_a` / `mi_ext_a`，也没查 `odm_a` 其它目录（只按 `/firmware` 定位）。

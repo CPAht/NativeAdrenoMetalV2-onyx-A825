@@ -124,3 +124,18 @@
   cx/gmu_cx/gx）+ 微码区仅 8 KiB 且与 zap-shader 共用**。另取全面板参数（1280×2772@120、DSI 1.11 GHz、DSC v1.2 640×12）。
 - 证据：`evidence/FW-onyx-OS4.0.4.0/{super-partitions,lun-partitions,gpu-dtb-truth,panel-o10u,vendor-ramdisk-gpu}.txt`。
 - 文档：[`FW-onyx-OS4.0.4.0-20261231.md`](FW-onyx-OS4.0.4.0-20261231.md)；`GAP-ANALYSIS.md` §25；`STATUS.md` §0。
+
+## 10. 2026-12-31 增补：EROFS 解包落地（GPU 模块 / gen8 固件 / Adreno 库 / zap 来源）
+
+- 工具：`brew install erofs-utils`（1.9.4，lz4+lzma）→ `dump.erofs`（只读查询）+ `fsck.erofs --extract=DIR`（抽取）。
+  **坑**：`dump.erofs --path` 不能与 `fsck.erofs --extract` 合用（报 `Failed to extract filesystem`），单文件必须
+  `dump.erofs --cat --path=…`；`/lib64/libGLESv2_adreno.so` 是 23 B 软链（指向 `egl/`）。已写进 `tools/fw/README.md`。
+- 抽分区镜像的新工具 `tools/fw/lp_extract.py`（按 extent 拼回），配合 `dump.erofs` 覆盖 `vendor_dlkm_a` / `vendor_a` / `odm_a`。
+- 结果：`vendor_dlkm_a` 400 个模块 → `msm_kgsl.ko` 3,225,464 B（`6.6.57-android15-8-4k`，553 个 `gen8_*` 字样，
+  `gen8_hwsched_*`+`gen8_gmu_hfi_probe`+`gen8_hfi_irq_handler`）；`vendor_a:/firmware` 的 gen8 四件套
+  `gen80000_sqe.fw`/`gen80000_gmu.bin`/`gen80000_aqe.fw`/`gen80600_gmu.bin`；**`gen80000_zap.mbn` 在 `odm_a:/firmware`**
+  （12,088 B，ELF 头，sha256 `f159b075…`），vendor 里只有 gen7 两份 zap。
+- 与内核侧对账：`adreno8_gpu.c` 的 `gen80000_sqe.fw`+`gen80000_aqe.fw`、`adreno8_gmu.c` 的 onyx 别名 `gen80600_gmu.bin` 全部对上；
+  `adreno8_zap.c` 的 `gen80000_zap.mbn` 需改从 odm 取。
+- 证据：`evidence/FW-onyx-OS4.0.4.0/{fw-manifest.txt,vendor-dlkm-modules.txt}`；工具说明 `tools/fw/README.md`。
+- 文档：[`FW-onyx-OS4.0.4.0-20261231.md`](FW-onyx-OS4.0.4.0-20261231.md) §9；`GAP-ANALYSIS.md` §26；`STATUS.md` §0。
