@@ -31,6 +31,7 @@
 | [`docs/T2-a8xx-descriptors-20261230.md`](docs/T2-a8xx-descriptors-20261230.md) | **T2 第一步：A8XX 描述符 / UBWC5 布局 / 格式表**：`descriptors_a825` 26 tex + 5 buf + 8 sampler golden 逐比特一致；`ubwc_a825` 58 个 FD825 `fdl6_layout_image` 用例 2461 项一致；120 项格式表实测；FD825 GMEM usable 真值 `0xF0000` 与旧常量 `0x23B000` 冲突裁决 |
 | [`docs/T2-gmem-planner-20261230.md`](docs/T2-gmem-planner-20261230.md) | **T2 第二步：FD825 GMEM tile / VSC binning planner**：GMEM 常量同步 `0xF0000`（C++/Rust/测试，`cargo test --workspace` 140 ok）；`gmem_a825`（FULL/AVOID_CCU、附件共享、D32S8 stencil、layers 移位、VSC pipe 32、divisor 1..6）33 pass / 31,943 项检查一致，变异测试有效；仅规划层、未发 PM4 |
 | [`docs/T2-gmem-emit-20261230.md`](docs/T2-gmem-emit-20261230.md) | **T2 第三步：FD825 GMEM binning / bin-size / tile-select 的 PM4 发射**：`gmem_emit_a825`（binning pass begin 66 dword / end `15+18×used`、bin-size 33 dword、window scissor/offset、hw 67 / no-hw 62 dword tile select、`CP_SET_BIN_DATA5_OFFSET` `ABS_MASK`、蛇形 tile 遍历）；7 用例 / 114 份完整 tile dump / 12,095 项逐 dword 对拍，7/7 变异被杀；FDM、cond load/store、resolve/store、sysmem_3d 未做 |
+| [`docs/T2-gmem-tile-20261231.md`](docs/T2-gmem-tile-20261231.md) | **T2 第四步：FD825 tile begin/end、cond load/store 与 tile_render_end 的 PM4 发射**：`gmem_emit_a825` 新增 `tile_render_begin_regs`/`sysmem_render_begin_regs`、`cond_for_load_stores`（`CP_REG_TEST`）、`lrz_before_tile_null`（CRB 17 dword）、`lrz_disable_cntl`、`tile_select_ex`（custom_resolve + cond）、`tile_draw_end`（`END_OF_DRAWS` + cond 重发）、`tile_store_begin`（`BIN_RESOLVE`）、`tile_end`（WFI + `RENDER_END`）、`tile_render_end`（LRZ 禁用/FLUSH + reslist overflow + `CCU_RESOLVE_CLEAN`）；7 用例 / 3,528 项逐 dword 对拍，14/14 变异被杀；T2.3 golden 逐字节未变；resolve/store blit、VSC state 交接、LRZ 启用路径、sysmem_3d 未做 |
 
 ---
 
@@ -67,6 +68,7 @@
     ├── T2-a8xx-descriptors/   FD825 描述符/布局/格式/GMEM 的 Mesa 对拍 oracle 与 golden
     ├── T2-gmem-planner/       FD825 GMEM tile/VSC planner oracle、golden、C++/cargo 测试日志与变异测试
     ├── T2-gmem-emit/          FD825 GMEM binning / bin-size / tile-select 发射 oracle、golden、测试日志与变异测试
+    ├── T2-gmem-tile/          FD825 GMEM tile begin/end / cond load-store / tile_render_end 发射 oracle、golden、测试日志与 14/14 变异测试
     ├── onyx-ios26-docs/       全量进展/分析/计划/外脑文档
     └── binary-manifest.sha256 408 个未上传厂商二进制/大日志的路径与 SHA-256
 ```
@@ -83,10 +85,11 @@
 - **T2 第一步（描述符 / UBWC5 / 格式表，主机对拍）**：`descriptors_a825.h/.cpp`（26 tex + 5 buf + 8 sampler + null/UBO + 负例逐比特一致）、`ubwc_a825.h/.cpp`（58 个 FD825 `fdl6_layout_image` 用例 2461 项检查一致，120 项格式属性表实测，变异测试有鉴别力）、`verify_mesa_pin.py` 13 头 PASS、C11 ABI 检查通过；证据 `evidence/T2-a8xx-descriptors/`，结论见 `docs/T2-a8xx-descriptors-20261230.md`。
 - **T2 第二步（GMEM tile / VSC binning planner，主机对拍）**：GMEM usable 真值 `0xF0000` 已同步（`pm4_a825_hw.h`、`pm4_a825_test.cpp`、`rust/metal-plan/src/layout.rs`）；`gmem_a825.h/.cpp` 移植 Mesa `tu_pass.cc`/`tu_util.cc`，33 pass / 31,943 项检查 golden 一致、变异测试可捕获对齐缺陷、负例与 carveout 一致性通过；`run_cpp_tests.py` 全 PASS、`cargo test --workspace` 140 ok；证据 `evidence/T2-gmem-planner/`，结论见 `docs/T2-gmem-planner-20261230.md`。
 - **T2 第三步（GMEM binning / bin-size / tile-select PM4 发射，主机对拍）**：`gmem_emit_a825.h/.cpp`（145+497 行）把 planner 的 `tile_w/h`、`pipe_config[32]`、`pipe_sizes[32]` 接进 `IbWriter`，发射 binning pass begin/end（含 VSC pipe 表与 overflow test）、binning/gmem 两种 33-dword bin size、window scissor/offset、hw/no-hw tile select 与蛇形 tile 遍历；`pm4_a825_gmem_emit_test.cpp`（2,096 行，内嵌 1,465 行 golden）7 用例 / 114 份完整 tile dump / 12,095 项逐 dword 一致 + 负例/不变量/分段检查，7/7 变异被杀；`run_cpp_tests.py` 全 PASS；证据 `evidence/T2-gmem-emit/`，结论见 `docs/T2-gmem-emit-20261230.md`。
+- **T2 第四步（tile begin/end、cond load/store、tile_render_end PM4 发射，主机对拍）**：`gmem_emit_a825` 扩至 224+700 行，新增 `emit_a825_tile_render_begin_regs` / `sysmem_render_begin_regs`、`cond_for_load_stores`（`CP_REG_TEST`）、`lrz_before_tile_null`（CRB 17 dword）、`lrz_disable_cntl`、`tile_select_ex`（`custom_resolve` + cond 谓词）、`tile_draw_end`（`RM6_BIN_END_OF_DRAWS` + cond 重发）、`tile_store_begin`（`RM6_BIN_RESOLVE`）、`tile_end`（WFI + `RM6_BIN_RENDER_END`）、`tile_render_end`（LRZ 禁用/FLUSH + onchip reslist overflow 复位 + `CCU_RESOLVE_CLEAN`）；`pm4_a825_gmem_tile_test.cpp`（2,383 行，内嵌 1,765 行 golden）7 用例 16 小节 / 3,528 项逐 dword + 结构不变量/负例/分段，14/14 变异被杀；T2.3 golden 逐字节未变；`run_cpp_tests.py` 全 PASS；证据 `evidence/T2-gmem-tile/`，结论见 `docs/T2-gmem-tile-20261231.md`。
 
 ### 未做到 / 还缺
 - **S3 编译器（T1 主机已完成，真机未验收）**：`patches/t1/0001` + `0002` 解除 A825 拒绝，主机 `ir3_compiler --chip-id 0x44030000` 可编出 A825 IR3；仍缺 `air_run` 像素回读（iOS DRM 环境）、复杂 AIR 结构支持与真机 `[NM-V2]` 原生编译闭环。
-- **S5 PM4 全量**：描述符打包、UBWC5 布局计算（T2 第一步）、GMEM tile / VSC binning 规划（T2 第二步）与 binning/bin-size/tile-select 发射（T2 第三步）已主机对拍；**仍缺 tile begin/end 余项与 resolve/store（`RB_BUFFER_CNTL`/`RB_CLEAR_TARGET`/`RB_RESOLVE_OPERATION`/`CCU_RESOLVE*`/`RM6_BIN_RESOLVE`/`RM6_BIN_END`/cond load-store/`CP_REG_TO_MEM` VSC state）、`sysmem_3d`、MSAA/MRT、描述符→PM4 状态发射、间接绘制、`cffdump` 校验**（见 `docs/T2-gmem-emit-20261230.md` §4-5）。
+- **S5 PM4 全量**：描述符打包、UBWC5 布局计算（T2 第一步）、GMEM tile / VSC binning 规划（T2 第二步）、binning/bin-size/tile-select 发射（T2 第三步）与 tile begin/end / cond load-store / tile_render_end（T2 第四步）已主机对拍；**仍缺 resolve/store blit 载荷（`RB_RESOLVE_OPERATION`/`CCU_RESOLVE*`/`RB_CLEAR_TARGET` 切换/store 谓词）、LRZ 启用路径、renderpass begin 的 VSC state 交接（`CP_REG_TO_MEM`/`CP_THREAD_CONTROL`/`CP_BV_BR_COUNT_OPS`/`CP_SET_PSEUDO_REG`/`CP_MEM_TO_SCRATCH_MEM`）、`sysmem_3d`、MSAA/MRT、描述符→PM4 状态发射、间接绘制、`cffdump` 校验**（见 `docs/T2-gmem-tile-20261231.md` §4-5）。
 - **S6 传输**：`AnnibaleTransport` 已实现并离线 31/31 测试通过（`integration/annibale_transport.rs`），但尚未接入 `NmV2Device` 并上机验证 21 方法；S7 120 Hz GOP 常量未接 XNU 显示路径；`MACROTILE_MODE` 无真值。
 - **S7 验收**：无 onyx 自身 FPS / p99 / GPU ms / 温度 / 长稳 soak；所有 GPU 上机仍是 RAM-only `fastboot boot`。
 - **构建可复现**：`tools/build-nativemetal.sh` 依赖的 `build-stage2-ios26-arm64e.sh` 本机不存在，无法一键重建 bundle。

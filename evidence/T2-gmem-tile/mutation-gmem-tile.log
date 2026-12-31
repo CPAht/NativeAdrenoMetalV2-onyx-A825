@@ -1,0 +1,14 @@
+M1 gmem render begin sets z_sysmem: rc=1 KILLED | FAIL rgba8_L0_D1 tirbegin: dword[1] got=00000001 exp=00000000
+M2 sysmem render begin drops rt7: rc=1 KILLED | FAIL rgba8_L0_D1 tirbegin_sys: dword[1] got=000001ff exp=000003ff
+M3 lrz null fc base hi reg wrong: rc=1 KILLED | FAIL rgba8_L0_D1 lrz_null: dword[9] got=00008106 exp=00008107
+M4 cond BIT off by one shift: rc=1 KILLED | FAIL rgba8_L0_D1 cond_noskip: dword[1] got=00440007 exp=00340007
+M5 cond skip_wfm inverted: rc=1 KILLED | FAIL rgba8_L0_D1 cond_noskip: dword[1] got=02340007 exp=00340007
+M6 custom_resolve block skipped: rc=1 KILLED | FAIL rgba8_L0_D1 tile_begin_ex: dword constant got=69 exp=73
+M7 cond gating ignores has_cond_load_store: rc=1 KILLED | FAIL rgba8_L0_D1 tile_begin_ex_structure: word count got=73 exp=75
+M8 END_OF_DRAWS drops USES_GMEM: rc=1 KILLED | FAIL rgba8_L0_D1 tile_draw_end: dword[1] got=00000005 exp=00000085
+M9 render_end INC_BR_COUNT inverted: rc=1 KILLED | FAIL rgba8_L0_D1 renderend[0]: dword[7] got=09060001 exp=09040001
+M10 reslist onchip addr 4: rc=1 KILLED | FAIL rgba8_L0_D1 renderend[0]: dword[8] got=00000004 exp=00000005
+M11 lrz disable enables LRZ: rc=1 KILLED | FAIL rgba8_L0_D1 lrz_dis: dword[1] got=00000001 exp=00000000
+M12 tile_store_begin wrong marker: rc=1 KILLED | FAIL rgba8_L0_D1 tile_store_begin: dword[1] got=00000085 exp=00000086
+M13 tile_end RENDER_END sets USES_GMEM: rc=1 KILLED | FAIL rgba8_L0_D1 tile_end: dword[2] got=00000087 exp=00000007
+M14 render_end LRZ flush event swapped: rc=1 KILLED | FAIL rgba8_L0_D1 renderend[0]: dword[5] got=0000001a exp=00000026

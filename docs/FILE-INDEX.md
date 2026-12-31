@@ -20,25 +20,30 @@
 | `evidence/T2-a8xx-descriptors/` | Mesa 85fda3b FD825 源（2026-12-30） | T2 第一步对拍 oracle 源码、golden（描述符/布局/格式/GMEM）与测试日志（12 文件） |
 | `evidence/T2-gmem-planner/` | Mesa 85fda3b FD825 源（2026-12-30） | T2 第二步 GMEM tile / VSC binning planner 转写 oracle、golden（33 pass 1382 行）、C++/Rust 测试日志与变异测试记录（5 文件） |
 | `evidence/T2-gmem-emit/` | Mesa 85fda3b FD825 源（2026-12-30） | T2 第三步 GMEM binning / bin-size / tile-select 发射转写 oracle、golden（7 用例 1465 行）、C++ 测试日志与 7/7 变异测试记录（4 文件） |
+| `evidence/T2-gmem-tile/` | Mesa 85fda3b FD825 源（2026-12-31） | T2 第四步 tile begin/end / cond load-store / tile_render_end 发射转写 oracle（tileend 模式）、golden（7 用例 1765 行）、C++ 测试日志与 14/14 变异测试记录（4 文件） |
 
+## . (1 个文件)
 
-## `.` (1 个文件)
+- `README.md` — 15,377 B
 
-- `README.md` — 13,363 B
+## . (1 个文件)
 
-## `docs` (12 个文件)
+- `README.md` — 15,377 B
+
+## `docs` (13 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 39,331 B
-- `GAP-ANALYSIS.md` — 22,909 B
-- `STATUS.md` — 19,447 B
+- `FILE-INDEX.md` — 39,930 B
+- `GAP-ANALYSIS.md` — 27,419 B
+- `STATUS.md` — 21,406 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
-- `T2-gmem-emit-20261230.md` — 17,628 B
+- `T2-gmem-emit-20261230.md` — 18,049 B
 - `T2-gmem-planner-20261230.md` — 13,926 B
+- `T2-gmem-tile-20261231.md` — 18,128 B
 - `TRUTH.md` — 8,910 B
 
 ## `docs/source-reports` (9 个文件)
@@ -144,6 +149,13 @@
 - `gmem_oracle.cpp` — 23,326 B
 - `mutation-gmem.log` — 514 B
 - `run_cpp_tests.log` — 4,398 B
+
+## `evidence/T2-gmem-tile` (4 个文件)
+
+- `gmem-tileend-golden.txt` — 139,918 B
+- `gmem_emit_oracle.cpp` — 34,016 B
+- `mutation-gmem-tile.log` — 1,581 B
+- `run_cpp_tests.log` — 4,697 B
 
 ## `evidence/W0/GPU` (1 个文件)
 
@@ -928,7 +940,7 @@
 - `emitter_a825.hpp` — 2,696 B
 - `fail_site.hpp` — 1,394 B
 - `gmem_a825.h` — 8,153 B
-- `gmem_emit_a825.hpp` — 8,192 B
+- `gmem_emit_a825.hpp` — 13,503 B
 - `ib_writer_a825.hpp` — 4,759 B
 - `mesa_a825_regs.hpp` — 2,702 B
 - `pm4_a825_hw.h` — 4,493 B
@@ -939,17 +951,18 @@
 - `descriptors_a825.cpp` — 45,991 B
 - `emitter_a825.cpp` — 7,286 B
 - `gmem_a825.cpp` — 18,289 B
-- `gmem_emit_a825.cpp` — 24,685 B
+- `gmem_emit_a825.cpp` — 35,161 B
 - `ib_writer_a825.cpp` — 10,866 B
 - `pm4_a825_chip.cpp` — 1,629 B
 - `ubwc_a825.cpp` — 25,034 B
 
-## `source/nativemetal-825/cpp/pm4-a825/tests` (6 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/tests` (7 个文件)
 
 - `pm4_a825_descriptors_test.cpp` — 34,946 B
 - `pm4_a825_emitter_test.cpp` — 18,143 B
 - `pm4_a825_gmem_emit_test.cpp` — 149,296 B
 - `pm4_a825_gmem_test.cpp` — 209,764 B
+- `pm4_a825_gmem_tile_test.cpp` — 168,597 B
 - `pm4_a825_test.cpp` — 3,002 B
 - `pm4_a825_ubwc_test.cpp` — 49,346 B
 
@@ -1099,7 +1112,7 @@
 ## `source/nativemetal-825/tools` (7 个文件)
 
 - `generate_rd_manifest.py` — 16,146 B
-- `run_cpp_tests.py` — 35,312 B
+- `run_cpp_tests.py` — 35,902 B
 - `run_objc_tests.py` — 7,688 B
 - `rust_arm64e_pac.cpp` — 5,798 B
 - `verify_mesa_pin.py` — 4,727 B
@@ -1138,4 +1151,4 @@
 
 ---
 
-**合计：760 个文件**（不含 `.git`）。
+**合计：766 个文件**（不含 `.git`）。

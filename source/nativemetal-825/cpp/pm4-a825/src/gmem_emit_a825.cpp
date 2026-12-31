@@ -258,6 +258,75 @@ EmitStatus emit_vsc_overflow_test_seq(IbWriter &w, const NmA825GmemTiling &t,
     return emit_pkt7_0(w, CP_WAIT_MEM_WRITES);
 }
 
+// ---- T2.4 helpers --------------------------------------------------------------------
+
+bool is_pow2_nonzero(uint32_t v) { return v != 0u && (v & (v - 1u)) == 0u; }
+
+// tu_cmd_buffer.cc:1474-1501 tu6_emit_cond_for_load_stores<A8XX> (A7XX+ branch): caller has
+// already checked vsc->binning_possible && pass->has_cond_load_store and pow2(slot_mask).
+EmitStatus emit_cond_for_load_stores_seq(IbWriter &w, uint32_t pipe, uint32_t slot,
+                                         bool skip_wait_for_me) {
+    if (pipe >= NM_A825_NUM_VSC_PIPES || slot >= 32u) return EmitStatus::InvalidArgument;
+    uint32_t v = A6XX_CP_REG_TEST_0_SCRATCH_MEM_OFFSET(pipe) |
+                 A6XX_CP_REG_TEST_0_SOURCE(SOURCE_SCRATCH_MEM) |
+                 A6XX_CP_REG_TEST_0_BIT(slot);
+    if (skip_wait_for_me) v |= A6XX_CP_REG_TEST_0_SKIP_WAIT_FOR_ME;
+    return emit_pkt7_1(w, CP_REG_TEST, v);
+}
+
+// tu_cmd_buffer.cc:1532-1537 / 1540-1558: two pkt4 single-register writes.
+EmitStatus emit_render_begin_regs_seq(IbWriter &w, bool sysmem) {
+    EmitStatus st;
+    if (sysmem) {
+        st = w.reg32(RB_BUFFER_CNTL(A8XX, .z_sysmem = true, .s_sysmem = true,
+                                    .rt0_sysmem = true, .rt1_sysmem = true,
+                                    .rt2_sysmem = true, .rt3_sysmem = true,
+                                    .rt4_sysmem = true, .rt5_sysmem = true,
+                                    .rt6_sysmem = true, .rt7_sysmem = true));
+    } else {
+        st = w.reg32(RB_BUFFER_CNTL(A8XX, .dword = 0u));
+    }
+    if (st != EmitStatus::Ok) return st;
+    return w.reg32(RB_CLEAR_TARGET(A8XX, .clear_mode = sysmem ? CLEAR_MODE_SYSMEM
+                                                              : CLEAR_MODE_GMEM));
+}
+
+// tu_lrz.cc:113-132 tu6_emit_lrz_buffer<A8XX>(cs, NULL). tu_crb::add(reg_lo, reg_hi) emits
+// (reg_lo.reg, val_lo), (reg_lo.reg + 1, val_hi) for 64-bit address registers.
+EmitStatus emit_lrz_buffer_null_seq(IbWriter &w) {
+    const fd_reg_pair base[2] = {GRAS_LRZ_BUFFER_BASE(A8XX, .qword = 0ull)};
+    const fd_reg_pair fc[2] = {A6XX_GRAS_LRZ_FAST_CLEAR_BUFFER_BASE(.qword = 0ull)};
+    if (base[0].reg == 0u || base[1].reg != 0u || !base[0].is_address) {
+        return EmitStatus::InvalidArgument;
+    }
+    if (fc[0].reg == 0u || fc[1].reg != 0u || !fc[0].is_address) {
+        return EmitStatus::InvalidArgument;
+    }
+    const fd_reg_pair pitch = GRAS_LRZ_BUFFER_PITCH(A8XX, .dword = 0u);
+    const fd_reg_pair depth = GRAS_LRZ_DEPTH_BUFFER_INFO(A8XX, .dword = 0u);
+    const fd_reg_pair cb = GRAS_LRZ_CB_CNTL(A8XX, .dword = 0u);
+    const fd_reg_pair slice = GRAS_LRZ_BUFFER_SLICE_PITCH(A8XX, .dword = 0u);
+
+    std::pair<uint32_t, uint32_t> pairs[8];
+    pairs[0] = std::make_pair(base[0].reg, static_cast<uint32_t>(base[0].value));
+    pairs[1] = std::make_pair(base[0].reg + 1u, static_cast<uint32_t>(base[0].value >> 32));
+    pairs[2] = std::make_pair(pitch.reg, static_cast<uint32_t>(pitch.value));
+    pairs[3] = std::make_pair(fc[0].reg, static_cast<uint32_t>(fc[0].value));
+    pairs[4] = std::make_pair(fc[0].reg + 1u, static_cast<uint32_t>(fc[0].value >> 32));
+    pairs[5] = std::make_pair(depth.reg, static_cast<uint32_t>(depth.value));
+    pairs[6] = std::make_pair(cb.reg, static_cast<uint32_t>(cb.value));
+    pairs[7] = std::make_pair(slice.reg, static_cast<uint32_t>(slice.value));
+    return w.context_reg_bunch(pairs, 8u);
+}
+
+// tu_lrz.cc:177-194 tu6_write_lrz_cntl(.enable = false); FD825 lrz_track_quirk == 0 so
+// tu6_write_lrz_reg emits pkt4 (reg, 1) + value for GRAS_LRZ_CNTL then GRAS_LRZ_CNTL2.
+EmitStatus emit_lrz_disable_cntl_seq(IbWriter &w) {
+    EmitStatus st = w.reg32(GRAS_LRZ_CNTL(A8XX, .enable = false));
+    if (st != EmitStatus::Ok) return st;
+    return w.reg32(GRAS_LRZ_CNTL2(A8XX, .disable_on_wrong_dir = false, .fc_enable = false));
+}
+
 } // namespace
 
 // ------------------------------------------------------------------------------------
@@ -425,9 +494,10 @@ EmitStatus emit_a825_binning_pass_end(IbWriter &writer, const NmA825GmemTiling &
     return emit_pkt7_1(writer, CP_SET_MODE, 0x0u);
 }
 
-EmitStatus emit_a825_tile_select(IbWriter &writer, const NmA825GmemTiling &tiling,
-                                 const A825TileGeom &tile, bool hw_binning,
-                                 uint32_t draw_pitch, uint32_t prim_pitch) {
+EmitStatus emit_a825_tile_select_ex(IbWriter &writer, const NmA825GmemTiling &tiling,
+                                    const A825TileGeom &tile, bool hw_binning,
+                                    uint32_t draw_pitch, uint32_t prim_pitch,
+                                    const A825TileSelectOpts &opts) {
     if (!valid_pitch(draw_pitch) || !valid_pitch(prim_pitch)) return EmitStatus::InvalidArgument;
     if (!valid_tiling_common(tiling, hw_binning)) return EmitStatus::InvalidArgument;
     if (!valid_tile_geom(tiling, tile)) return EmitStatus::InvalidArgument;
@@ -436,14 +506,23 @@ EmitStatus emit_a825_tile_select(IbWriter &writer, const NmA825GmemTiling &tilin
         const uint64_t prim_off = static_cast<uint64_t>(tile.pipe) * prim_pitch;
         if (draw_off > 0xFFFFFFFFull || prim_off > 0xFFFFFFFFull) return EmitStatus::InvalidArgument;
     }
+    const bool cond = is_pow2_nonzero(tile.slot_mask) &&
+                      tiling.binning_possible != 0u && opts.has_cond_load_store;
+    uint32_t dwords = hw_binning ? kA825TileSelectHwDwords : kA825TileSelectNoHwDwords;
+    if (opts.custom_resolve) dwords += kA825TileRenderBeginDwords;
+    if (cond) dwords += kA825CondLoadStoreDwords;
     if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
-    const uint32_t dwords = hw_binning ? kA825TileSelectHwDwords : kA825TileSelectNoHwDwords;
     EmitStatus st = writer.ensure_budget(dwords);
     if (st != EmitStatus::Ok) return st;
 
-    // tu_cmd_buffer.cc:1559-1859 (no-FDM; tuple6_emit_cond_for_load_stores boundary skipped).
+    // tu_cmd_buffer.cc:1559-1859 (no-FDM; FDM patchpoints not modeled).
     st = emit_set_render_mode_seq(writer, RM6_BIN_RENDER_START, true);
     if (st != EmitStatus::Ok) return st;
+    if (opts.custom_resolve) {
+        // tu_cmd_buffer.cc:1613-1618: re-emit for custom_resolve on the final subpass.
+        st = emit_render_begin_regs_seq(writer, false);
+        if (st != EmitStatus::Ok) return st;
+    }
     st = emit_bin_size_gmem_seq(writer, tiling.tile_w, tiling.tile_h, hw_binning);
     if (st != EmitStatus::Ok) return st;
     st = writer.reg32(A6XX_VFD_RENDER_MODE(.render_mode = RENDERING_PASS));
@@ -479,6 +558,12 @@ EmitStatus emit_a825_tile_select(IbWriter &writer, const NmA825GmemTiling &tilin
         if (st != EmitStatus::Ok) return st;
     }
 
+    // tu_cmd_buffer.cc:1679-1680: predicate between BIN_DATA5 and VISIBILITY_OVERRIDE.
+    if (cond) {
+        st = emit_cond_for_load_stores_seq(writer, tile.pipe, tile.slot, hw_binning);
+        if (st != EmitStatus::Ok) return st;
+    }
+
     st = emit_pkt7_1(writer, CP_SET_VISIBILITY_OVERRIDE, hw_binning ? 0u : 1u);
     if (st != EmitStatus::Ok) return st;
     st = emit_pkt7_1(writer, CP_SET_MODE, 0x0u);
@@ -492,6 +577,124 @@ EmitStatus emit_a825_tile_select(IbWriter &writer, const NmA825GmemTiling &tilin
         if (st != EmitStatus::Ok) return st;
     }
     return EmitStatus::Ok;
+}
+
+EmitStatus emit_a825_tile_select(IbWriter &writer, const NmA825GmemTiling &tiling,
+                                 const A825TileGeom &tile, bool hw_binning,
+                                 uint32_t draw_pitch, uint32_t prim_pitch) {
+    const A825TileSelectOpts opts{false, false, false};
+    return emit_a825_tile_select_ex(writer, tiling, tile, hw_binning, draw_pitch, prim_pitch,
+                                    opts);
+}
+
+EmitStatus emit_a825_tile_render_begin_regs(IbWriter &writer) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825TileRenderBeginDwords);
+    if (st != EmitStatus::Ok) return st;
+    return emit_render_begin_regs_seq(writer, false);
+}
+
+EmitStatus emit_a825_sysmem_render_begin_regs(IbWriter &writer) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825SysmemRenderBeginDwords);
+    if (st != EmitStatus::Ok) return st;
+    return emit_render_begin_regs_seq(writer, true);
+}
+
+EmitStatus emit_a825_lrz_before_tile_null(IbWriter &writer) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825LrzBufferNullDwords);
+    if (st != EmitStatus::Ok) return st;
+    return emit_lrz_buffer_null_seq(writer);
+}
+
+EmitStatus emit_a825_lrz_disable_cntl(IbWriter &writer) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825LrzDisableCntlDwords);
+    if (st != EmitStatus::Ok) return st;
+    return emit_lrz_disable_cntl_seq(writer);
+}
+
+EmitStatus emit_a825_cond_for_load_stores(IbWriter &writer, uint32_t pipe, uint32_t slot,
+                                          bool skip_wait_for_me) {
+    if (pipe >= NM_A825_NUM_VSC_PIPES || slot >= 32u) return EmitStatus::InvalidArgument;
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825CondLoadStoreDwords);
+    if (st != EmitStatus::Ok) return st;
+    return emit_cond_for_load_stores_seq(writer, pipe, slot, skip_wait_for_me);
+}
+
+EmitStatus emit_a825_tile_draw_end(IbWriter &writer, const NmA825GmemTiling &tiling,
+                                   const A825TileGeom &tile, bool hw_binning,
+                                   const A825TileSelectOpts &opts) {
+    if (!valid_tiling_common(tiling, hw_binning)) return EmitStatus::InvalidArgument;
+    if (!valid_tile_geom(tiling, tile)) return EmitStatus::InvalidArgument;
+    const bool cond = opts.draw_cs_writes_to_cond_pred && is_pow2_nonzero(tile.slot_mask) &&
+                      tiling.binning_possible != 0u && opts.has_cond_load_store;
+    const uint32_t dwords = (hw_binning ? 2u : 0u) +
+                            (cond ? kA825CondLoadStoreDwords : 0u);
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    if (dwords != 0u) {
+        const EmitStatus st = writer.ensure_budget(dwords);
+        if (st != EmitStatus::Ok) return st;
+    }
+    if (hw_binning) {
+        // tu_cmd_buffer.cc:3715-3717: RM6_BIN_END_OF_DRAWS uses_gmem = true.
+        const EmitStatus st = emit_set_render_mode_seq(writer, RM6_BIN_END_OF_DRAWS, true);
+        if (st != EmitStatus::Ok) return st;
+    }
+    if (cond) {
+        // tu_cmd_buffer.cc:3721-3724: predicate is re-emitted after the draw IB.
+        return emit_cond_for_load_stores_seq(writer, tile.pipe, tile.slot, false);
+    }
+    return EmitStatus::Ok;
+}
+
+EmitStatus emit_a825_tile_store_begin(IbWriter &writer) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825TileStoreBeginDwords);
+    if (st != EmitStatus::Ok) return st;
+    // tu_cmd_buffer.cc:2106 tu6_emit_tile_store_cs: { .mode = RM6_BIN_RESOLVE, .uses_gmem = true }.
+    return emit_set_render_mode_seq(writer, RM6_BIN_RESOLVE, true);
+}
+
+EmitStatus emit_a825_tile_end(IbWriter &writer) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825TileEndDwords);
+    if (st != EmitStatus::Ok) return st;
+    // tu_cmd_buffer.cc:3728-3730: tu_cs_emit_wfi(cs); tu_set_render_mode<CHIP>(cs, {RM6_BIN_RENDER_END}).
+    st = emit_pkt7_0(writer, CP_WAIT_FOR_IDLE);
+    if (st != EmitStatus::Ok) return st;
+    return emit_set_render_mode_seq(writer, RM6_BIN_RENDER_END, false);
+}
+
+EmitStatus emit_a825_tile_render_end(IbWriter &writer, bool hw_binning) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825TileRenderEndDwords);
+    if (st != EmitStatus::Ok) return st;
+
+    // tu_cmd_buffer.cc:3754 tu_lrz_tiling_end<A8XX> without an LRZ image view.
+    st = emit_lrz_disable_cntl_seq(writer);
+    if (st != EmitStatus::Ok) return st;
+    // tu_lrz.cc:854-855 (gpu_dir_tracking false branch): FD_LRZ_FLUSH -> LRZ_CACHE_FLUSH.
+    st = emit_event_seq(writer, LRZ_CACHE_FLUSH);
+    if (st != EmitStatus::Ok) return st;
+
+    // tu_cmd_buffer.cc:3764-3776: CP_EVENT_WRITE7(4) onchip resource-list overflow reset.
+    const fd_reg_pair ev = CP_EVENT_WRITE7_0(.event = DUMMY_EVENT,
+                                             .write_src = EV_WRITE_USER_32B,
+                                             .write_dst = EV_DST_ONCHIP,
+                                             .write_enabled = true);
+    uint32_t flags = static_cast<uint32_t>(ev.value) |
+                     CP_EVENT_WRITE7_0_CLEAR_RENDER_RESOURCE |
+                     (hw_binning ? CP_EVENT_WRITE7_0_INC_BR_COUNT : 0u);
+    // TU_ONCHIP_CB_RESLIST_OVERFLOW == 5 (tu_common.h enum tu_onchip_addr).
+    const uint32_t body[4] = {flags, 5u, 0u, 0u};
+    st = writer.pkt7(CP_EVENT_WRITE7, body, 4u);
+    if (st != EmitStatus::Ok) return st;
+
+    // tu_cmd_buffer.cc:3778: FD_CCU_CLEAN_BLIT_CACHE -> CCU_RESOLVE_CLEAN (needs_seqno=false).
+    return emit_event_seq(writer, CCU_RESOLVE_CLEAN);
 }
 
 } // namespace nm::pm4::a825

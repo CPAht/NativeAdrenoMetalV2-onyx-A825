@@ -832,6 +832,20 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_gmem_emit)], check=True)
 
+        if (a825_dir / "tests/pm4_a825_gmem_tile_test.cpp").is_file():
+            bin_gmem_tile = Path(td) / "pm4_a825_gmem_tile_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/gmem_emit_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_gmem_tile_test.cpp"),
+                    "-o", str(bin_gmem_tile),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_gmem_tile)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]
