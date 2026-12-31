@@ -132,6 +132,36 @@ EmitStatus A825ControlPointLog::resolve(IbWriter &writer, bool enable_cb, bool o
         }
         }
     }
+    local.entry_enable_cb = enable_cb;
+    if (report != nullptr) *report = local;
+    return EmitStatus::Ok;
+}
+
+EmitStatus resolve_queue(A825QueueResolveItem *items, uint32_t count, bool enable_cb,
+                        A825QueueResolveReport *report) {
+    A825QueueResolveReport local;
+    if (count != 0u && items == nullptr) return EmitStatus::InvalidArgument;
+
+    // tu_queue.cc:309-331: walk the submission backwards.
+    for (uint32_t i = count; i-- > 0;) {
+        A825QueueResolveItem &item = items[i];
+        local.cmdbufs += 1u;
+        // tu_queue.cc:313-317: a simultaneous-use command buffer is treated as a CB barrier and its
+        // control points are left exactly as emitted.
+        if (item.simultaneous_use) {
+            enable_cb = false;
+            local.simultaneous_skipped += 1u;
+            continue;
+        }
+        if (item.writer == nullptr || item.log == nullptr) return EmitStatus::InvalidArgument;
+        A825ResolveReport sub;
+        const EmitStatus st = item.log->resolve(*item.writer, enable_cb, item.one_time_submit, &sub);
+        if (st != EmitStatus::Ok) return st;
+        local.patched += sub.patched;
+        local.restored += sub.restored;
+        local.left_untouched += sub.left_untouched;
+        enable_cb = sub.entry_enable_cb;
+    }
     if (report != nullptr) *report = local;
     return EmitStatus::Ok;
 }

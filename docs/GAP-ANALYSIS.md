@@ -221,3 +221,14 @@
 - **诚实边界**：只复现机制，不复现 `cb_control_points` 那 9 个调用点的上层决策；解析是**单 cmdbuf 内**模型，跨 cmdbuf 倒序与 `SIMULTANEOUS_USE` 语义未建模（T2.9c 随队列层补）；Va64 无上游证据；patchpoint 从未上机；`patch_u32` 无线程安全契约。
 - **下一步**：T2.9c（`CP_WAIT_TIMESTAMP` / `CP_WAIT_REG_MEM` / `CP_MODIFY_TIMESTAMP` + 队列层跨 cmdbuf 解析）、T2.10（LRZ 启用路径）。
 - 证据：`evidence/T2-patchpoint/{patchpoint_oracle.cpp,patchpoint-golden.txt,run_cpp_tests.log,mutation-patchpoint.log}`、`docs/T2-patchpoint-20261231.md`。
+
+## 18. 2026-12-31 T2 第十一步增量裁决（同步包 `sync_emit_a825` + 队列层 `resolve_queue`，主机对拍）
+
+- **裁决**：T2.9b 只给了回填工具和"单 cmdbuf 内"的解析模型，喂的两种形状都不带 64 位操作数。真正逼出 Va64 patchpoint 的是同步包：`CP_WAIT_REG_MEM(6)` 等的是内存里的一个 dword（操作数 64 位 IOVA，提交前不确定）、`CP_WAIT_TIMESTAMP(3)` 虽等 on-chip 槽位但 Mesa 仍按 `tu_cs_emit_qw()` 发 qw、`CP_MODIFY_TIMESTAMP(1)` / `CP_EVENT_WRITE7` 的 on-chip 写是 LRZ 三连的配对计数。同时 T2.9b 缺 `SIMULTANEOUS_USE` 与跨 cmdbuf `enable_cb` 延续，而"能不能并发"本就是跨提交决定的。故本步一次补两件：同步包发射器 + 队列层倒序解析。
+- **落点**：`sync_emit_a825.{hpp,cpp}` 六个入口（`wait_reg_mem` / `wait_onchip_val` / `wait_reg_mem_reloc` / `wait_onchip_timestamp` / `write_onchip_timestamp` / `modify_timestamp`）与四个长度常量（7/4/3/2 dword）；`ib_patchpoint_a825` 新增 `A825QueueResolveItem` / `A825QueueResolveReport` / `resolve_queue`，并在 `A825ResolveReport` 补 `entry_enable_cb` 作为跨 cmdbuf 的继承状态。
+- **下标事实（关键）**：`CP_WAIT_REG_MEM` 载荷布局 `[hdr, cond, lo, hi, ref, mask, delay]`，**payload word 0 是条件词**，64 位操作数低半在**绝对下标 `at + 2`**。首版写 `at + 1`，golden 表现为"回填把条件词 `00000013` 写成地址低半 `bc000000`"，7 个 check 直接失败——真机上的后果是包仍可解析、CP 却卡在永不成立的条件上。
+- **验证**：235 项断言（ASan+UBSan、`-Werror`）；7 个 golden 用例逐 dword，含 `tu_lrz.cc:935-962` 的 **27 dword BV 前置块**（patchpoint 落绝对下标 22、`original_value = 0x08000001`）与 4 个队列用例；双路径等价（占位 + 回填 vs 直接发真值，回填后逐 dword 相同，`restore` 后占位复原且包仍过 `ib_validate`）；**28/28 变异 KILLED**。
+- **变异逼出来的三件事**：① `CP_WAIT_REG_MEM_3_REF/_4_MASK/_5_DELAY_LOOP_CYCLES` 三个字段宏是 identity（shift 0 / mask `0xffffffff`），"宏换裸值"是**等价变异**，任何测试杀不掉——改成 ref/mask 互换、ref 硬编 1、delay 硬编 0 才 KILLED；② `emit_a825_wait_reg_mem_reloc` 里独立的 `valid_va(placeholder_iova)` 与紧随其后的 `emit_a825_wait_reg_mem(emitted)` 校验在**任何输入下行为不可区分**，属"变异无法施压的防御"，已删；③ `M12/M13` 首轮 SURVIVED 是因为用例被下一个检查遮住（on-chip 拒绝对照用了默认 `mem_iova = 0`），补 `onchip.mem_iova = final_va` 才真正施压——**用例必须把被测分支孤立出来**。
+- **诚实边界**：只复现机制不复现决策（Mesa 那 9 个登记 patchpoint 的调用点没搬）；`resolve_queue` 是队列层模型，不涉及 fence/信号量顺序与 `tu_queue` 真装填；on-chip 时间戳的硬件语义（`TS_WAIT_GE_TIMESTAMP_SUM` 是否真按 sum 计数、`MODIFY_TIMESTAMP` 的 ADD 域是否 8 位）只有 Mesa 单来源，无第二来源无真机读数；无 cffdump，所有 dword 都靠源码 + 生成头对拍；`REF_CMD`（ref 选择值/寄存器）Mesa 四个调用点都不用，故不发明参数；`patched/restored` 计数不含被 `SIMULTANEOUS_USE` 跳过的 cmdbuf（只记 `simultaneous_skipped`），已知且写死。
+- **下一步**：T2.10 LRZ 启用路径（`CP_RESOURCE_LIST` + `CP_EVENT_WRITE7` + `tu_lrz_before_sysmem_br` 包头 patch，把 `emit_a825_lrz_cb_begin` 与 27 dword 块接成完整 LRZ 生命周期）、T2.11 IB 统计基线。
+- 证据：`evidence/T2-sync-wait/{sync_oracle.cpp,sync-golden.txt,run_cpp_tests.log,mutation-sync.log}`、`docs/T2-sync-wait-20261231.md`。

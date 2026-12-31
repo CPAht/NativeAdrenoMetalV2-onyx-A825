@@ -1,0 +1,71 @@
+case modify_timestamp_local_add1
+  as_emitted words=2
+    701c0001 20000001
+case write_onchip_timestamp_bv
+  as_emitted words=3
+    70460002 09200001 00000001
+case wait_onchip_timestamp_bv
+  as_emitted words=4
+    70948003 00000012 00000001 00000000
+case wait_onchip_val_reslist_overflow
+  as_emitted words=7
+    70bc8006 00000033 00000005 00000000
+    00000000 ffffffff 00000000
+case wait_mem_poll_memory
+  as_emitted words=7
+    70bc8006 00000013 bc000000 0000000a
+    00000001 ffffffff 00000014
+case lrz_disable_predraw_bv_block
+  as_emitted words=27
+    70970001 00000003 701c0001 20000001
+    70970001 00000002 70bc8006 00000033
+    00000005 00000000 00000000 ffffffff
+    00000000 70980004 00000000 85000001
+    00000000 00000001 70460002 09200001
+    00000001 70970001 08000001 70948003
+    00000012 00000001 00000000
+  points=1 patch_idx=22
+case queue_three_cmdbufs
+  cmdbuf 2 simultaneous=0 one_time=0
+    patched=0 restored=1 untouched=0 entry_enable_cb=0
+  cmdbuf 1 simultaneous=0 one_time=0
+    patched=1 restored=0 untouched=0 entry_enable_cb=1
+  cmdbuf 0 simultaneous=0 one_time=0
+    patched=1 restored=0 untouched=0 entry_enable_cb=1
+  cmdbuf0 words=2
+    70970001 00000001
+  cmdbuf1 words=2
+    70970001 00000001
+  cmdbuf2 words=2
+    70970001 08000001
+case queue_simultaneous_middle
+  cmdbuf 2 simultaneous=0 one_time=0
+    patched=0 restored=1 untouched=0 entry_enable_cb=0
+  cmdbuf 1 simultaneous=1 one_time=0
+    skipped (SIMULTANEOUS_USE)
+  cmdbuf 0 simultaneous=0 one_time=0
+    patched=0 restored=1 untouched=0 entry_enable_cb=0
+  cmdbuf0 words=2
+    70970001 08000001
+  cmdbuf1 words=2
+    70970001 08000001
+  cmdbuf2 words=2
+    70970001 08000001
+case queue_simultaneous_after_cb
+  cmdbuf 2 simultaneous=0 one_time=0
+    patched=1 restored=0 untouched=0 entry_enable_cb=1
+  cmdbuf 1 simultaneous=1 one_time=0
+    skipped (SIMULTANEOUS_USE)
+  cmdbuf 0 simultaneous=0 one_time=0
+    patched=0 restored=1 untouched=0 entry_enable_cb=0
+  cmdbuf0 words=2
+    70970001 08000001
+  cmdbuf1 words=2
+    70970001 08000001
+  cmdbuf2 words=2
+    70970001 00000001
+case queue_one_time_submit
+  cmdbuf 0 simultaneous=0 one_time=1
+    patched=0 restored=0 untouched=1 entry_enable_cb=0
+  cmdbuf0 words=2
+    70970001 08000001

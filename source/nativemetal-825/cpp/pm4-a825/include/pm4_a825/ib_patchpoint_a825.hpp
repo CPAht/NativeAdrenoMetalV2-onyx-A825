@@ -73,6 +73,10 @@ struct A825ResolveReport {
     uint32_t restored = 0;     // written with original_value / original_va
     uint32_t left_untouched = 0; // one-time submit without CB: placeholder stays
     uint32_t skipped = 0;        // barriers / CB_ENABLED markers
+    // Value of `enable_cb` once the reverse walk reached the *beginning* of this command buffer,
+    // i.e. the state a submit-order predecessor inherits (tu_queue.cc:307-331 carries it across
+    // cmdbufs; this field is how the queue layer gets it back).
+    bool entry_enable_cb = false;
 };
 
 class A825ControlPointLog {
@@ -105,6 +109,29 @@ public:
 private:
     std::vector<A825ControlPoint> points_;
 };
+
+// One command buffer in submit order (tu_queue.cc:305-333): the writer to patch, its control points,
+// and the two usage flags that change the decision.
+struct A825QueueResolveItem {
+    IbWriter *writer = nullptr;
+    A825ControlPointLog *log = nullptr;
+    bool one_time_submit = false;
+    bool simultaneous_use = false;
+};
+
+struct A825QueueResolveReport {
+    uint32_t cmdbufs = 0;        // items visited
+    uint32_t simultaneous_skipped = 0; // items whose control points were not touched
+    uint32_t patched = 0;
+    uint32_t restored = 0;
+    uint32_t left_untouched = 0;
+};
+
+// tu_queue.cc:305-333, across command buffers. Iterates `items` in REVERSE (last submitted first),
+// carries `enable_cb` from one command buffer into the previous one, and drops every command buffer
+// submitted with SIMULTANEOUS_USE (Mesa treats it as a hard CB barrier rather than patching it).
+EmitStatus resolve_queue(A825QueueResolveItem *items, uint32_t count, bool enable_cb,
+                         A825QueueResolveReport *report = nullptr);
 
 // tu7_set_thread_br_patchpoint (tu_cmd_buffer.cc:458-483): 2 dwords.
 // `log == nullptr` behaves like force_disable_cb (nothing to patch later).

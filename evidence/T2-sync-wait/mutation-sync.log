@@ -1,0 +1,30 @@
+baseline: PASS pm4_a825_sync_test: 235 checks
+M01_operand_index_off_by_one: KILLED
+M02_onchip_poll_uses_memory: KILLED
+M03_memory_poll_uses_onchip: KILLED
+M04_write_eq_dropped: KILLED
+M05_ref_mask_swapped: KILLED
+M06_ref_forced_one: KILLED
+M07_delay_forced_zero: KILLED
+M08_operand_high_limb_reuses_low: KILLED
+M09_null_iova_allowed: KILLED
+M10_unaligned_iova_allowed: KILLED
+M11_onchip_range_unchecked: KILLED
+M12_reloc_onchip_allowed: KILLED
+M13_placeholder_not_substituted: KILLED
+M14_reloc_not_registered: KILLED
+M15_wait_ts_dst_dropped: KILLED
+M16_wait_ts_src_dropped: KILLED
+M17_wait_ts_high_limb_polluted: KILLED
+M18_write_ts_write_enabled_dropped: KILLED
+M19_write_ts_src_dropped: KILLED
+M20_modify_op_dropped: KILLED
+M21_modify_add_other_allowed: KILLED
+M22_modify_add_zero: KILLED
+M23_queue_forward_iteration: KILLED
+M24_queue_does_not_carry_cb: KILLED
+M25_queue_ignores_simultaneous: KILLED
+M26_simultaneous_keeps_cb: KILLED
+M27_entry_cb_not_reported: KILLED
+M28_null_item_unchecked: KILLED
+# 28/28 mutations KILLED
