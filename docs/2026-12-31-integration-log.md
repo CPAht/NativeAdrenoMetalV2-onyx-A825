@@ -202,3 +202,18 @@
 - 验证：**313 checks**（+13）/ **28/28 变异 KILLED**（+M26/M27/M28）/ 全套 **60 PASS**。
 - 证据：`evidence/T2-lrz-begin/{lrz_begin_oracle.cpp,oracle-output.txt,mutations.txt}`。
 - 文档：[`T2.21-lrz-slow-chain-20261231.md`](T2.21-lrz-slow-chain-20261231.md)、`GAP-ANALYSIS.md` §30、`STATUS.md` §0。
+
+## 15. 2026-12-31 增补：LRZ 结束侧 + 结束链 lint E1–E7（T2.22）
+
+本轮把渲染结束侧的 LRZ 链补齐，形成"BV begin（T2.20/T2.21）→ per-tile before_tile → BR tiling_end"的闭合。
+
+| 项 | 内容 |
+|---|---|
+| 新增模块 | `include/pm4_a825/lrz_end_a825.hpp` + `src/lrz_end_a825.cpp`：`emit_a825_lrz_before_tile`（31 / 23 / 17 dword）、`emit_a825_lrz_tiling_end`（29 / 25 / 23 / 25 / 6 dword）、`a825_check_lrz_end_order`（E1–E7 全 fatal） |
+| 真值锚 | Mesa `85fda3b` `src/freedreno/vulkan/tu_lrz.cc:700-735`（before_tile）、`:808-856`（tiling_end）、`:113-196`（buffer 17 dword + CNTL/CNTL2 拆分） |
+| golden | `evidence/T2-lrz-end/lrz_end_oracle.cpp` 独立复算 7 组：31 / 23 / 17 / 29 / 6 / 25 / 23，落 `tests/lrz_end_golden_a825.hpp` |
+| 测试 | `tests/pm4_a825_lrz_end_test.cpp` **98 checks**；`run_cpp_tests.py` 注册后全套 **61 项 PASS** |
+| 变异 | `tools/mutate_lrz_end.py` 26 源码 + 2 头文件，**28/28 KILLED**；首轮 M09（fc-only 无段流）、M18（`base_mip_level` 未验证）存活 → 补 golden 与双路径拒绝用例后杀 |
+| 方法论 | 变异脚本改为"依赖 TU/测试 TU 预编一次 + 每条只重编被测 TU"，29 条从 >3 min 降到 ~60 s（GAP §31.5） |
+| 认知修正 | flip 是**双层**谓词、外层长度写 5；Mesa **先 flip 后清 `FIRST_TILE`**（lint E6 语义据此改写）；`tiling_end` 的分支决定"写不写 buffer 寄存器"而非"清不清" |
+| 未做（登记） | `tu_lrz_before_sysmem_br`（首帧 errata 绕过，需 `CP_COND_EXEC`/`CP_MEM_TO_REG`）、`sysmem_begin/end`、`tu_disable_lrz`、`tu_lrz_clear_depth_image`、`lrz_track_quirk` 建模 |

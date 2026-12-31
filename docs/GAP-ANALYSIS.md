@@ -383,3 +383,16 @@
 | 30.2 | 134 / 124 / 93 三个慢清分支原先只有计数断言 | **134 补成逐 dword golden**（37+28+28+41）；124（无 dir）与 93（`fc_size==0`）仍只有计数，继续登记 | 同上 §1、§5.2 |
 | 30.3 | `lrz_clear_height = lrz_height × array_layers`（`freedreno_lrz_layout.h:235`），`>16384` 整张关（`TooTallToClear`） | 1 层用例下 `clear_height == height`，故「传 height 而非 clear_height」是**等价变异**，不记缺口；多层用例才是分叉点 | 同上 §5.3 |
 | 30.4 | 第二 buffer 的 `DEST_BASE = lrz_iova + buffer_size`；清同一块会让第二个 LRZ buffer 永久脏 | 用 M27（步长写 1）证明 golden 抓得住 | 同上 §3、`mutate_lrz_begin.py` |
+
+## 31. 2026-12-31 T2 第二十二步裁决（LRZ 结束侧 + 结束链 lint，T2.22）
+
+| # | 发现 | 裁决 | 落到哪 |
+|---|---|---|---|
+| 31.1 | `before_tile` 的 flip 是**双层**谓词：`CB_ENABLED{ FIRST_TILE{ FD_LRZ_FLIP } }`，外层 `CP_COND_REG_EXEC` 的长度字段必须写 **5**（内层 3 + 事件 2） | 单独成 `seq_nested_flip`（8 dword），并用 M02（长度 5→4）证明 golden 抓得住 | `docs/T2.22-lrz-end-20261231.md §1`、`mutate_lrz_end.py` |
+| 31.2 | Mesa 是**先 flip、再清 `FIRST_TILE`**（`tu_lrz.cc:722-733`）。首版 lint E6 写成"flip 前必须先清"，把自己发射器的合法 trace 判成 fatal | E6 改成"flip 之后必须有一个 PredClear"（后置判定 `flip_pending`）；E6 的用例也改成 `Buffer,Flip,View`（无 PredClear）才应报 | 同上 §1.2、§4 |
+| 31.3 | `tiling_end` 的分支不是"要不要清"，而是"要不要写 buffer 寄存器"：`fast_clear \|\| gpu_dir_tracking` 为真才发 17 dword CRB，否则只写 `CNTL{enable=0}` 4 + flush 2 | 8 个分支各自给计数；其中 **fc-only（fast 开、dir 关）= 17+4+2 = 23** 必须有独立 golden，因为只靠计数会被"该发不发 / 不该发却发"互相抵消 | 同上 §2、§5（M09 首轮存活） |
+| 31.4 | 首轮变异 `M09_writes_state_ignores_fast_clear` 与 `M18_view_mip_not_validated` **存活** | 二者都是**真实覆盖缺口**（不是等价变异）：补 fc-only golden + `base_mip_level=0x10` 双路径拒绝用例后 2/2 KILLED | 同上 §5 |
+| 31.5 | 变异脚本"每条用例都重编 7 个 TU"要 ~7 s/条，29 条 >3 分钟 | 改成 **依赖 TU 与测试 TU 只编一次、每条只重编被测 TU + 链接**，29 条降到 **~60 s**；`-I td` 仍保证变异头遮蔽真头 | `tools/mutate_lrz_end.py` |
+| 31.6 | `lrz_track_quirk` 为真时 `tu6_write_lrz_reg` 会把每个 `GRAS_LRZ_*` 写改成 `CP_REG_WRITE(TRACK_LRZ)`；本仓一律 pkt4 | 等价于假设 quirk = false，**未验证**；登记为诚实边界，不硬猜 | `docs/T2.22-…md §6.1`、`lrz_end_a825.hpp` 头注 |
+| 31.7 | oracle 里 `GRAS_LRZ_BUFFER_BASE(A8XX, .qword=…)` 展开为 `(reg), {.reg=0}` **两个元素** | 必须 `fd_reg_pair base[2] = {GRAS_LRZ_BUFFER_BASE(...)};` 再取 `base[0].reg/value`；否则编译不过或取到第二个元素 | `evidence/T2-lrz-end/lrz_end_oracle.cpp` |
+| 31.8 | 事件/reg 写入不能落到 T2.21 oracle 里那个全局 `g_out`（会被 dirty-fc 段吃掉） | end oracle 自带 `chain_pkt4/pkt7/event7` 与 `dump()`，每个数组独立 `clear()` | 同上 |

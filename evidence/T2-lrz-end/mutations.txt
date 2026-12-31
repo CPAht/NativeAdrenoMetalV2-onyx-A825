@@ -1,0 +1,30 @@
+baseline: PASS lrz_end_a825: 98 checks
+M01_flip_event_is_cache_flush: KILLED
+M02_outer_bracket_length_short: KILLED
+M03_inner_bracket_wrong_predicate: KILLED
+M04_flip_ignores_reuse: KILLED
+M05_pred_clear_sets_instead_of_clears: KILLED
+M06_pred_clear_wrong_bit: KILLED
+M07_before_tile_view_dropped: KILLED
+M08_before_tile_dwords_ignore_reuse: KILLED
+M09_writes_state_ignores_fast_clear: KILLED
+M10_cntl_enable_always_on: KILLED
+M11_cntl_fc_enable_dropped: KILLED
+M12_cntl_disable_on_wrong_dir_dropped: KILLED
+M13_disable_tail_always: KILLED
+M14_lrz_clear_event_dropped: KILLED
+M15_flush_event_is_clear: KILLED
+M16_dwords_disable_tail_miscount: KILLED
+M17_dwords_buffer_miscount: KILLED
+M18_view_mip_not_validated: KILLED
+M19_before_tile_validates_null_branch: KILLED
+M20_lint_E1_missing_flush: KILLED
+M21_lint_E2_flush_not_last: KILLED
+M22_lint_E3_cntl_without_buffer: KILLED
+M23_lint_E4_clear_without_invalid_view: KILLED
+M24_lint_E5_invalid_view_without_clear: KILLED
+M25_lint_E6_flip_never_cleared: KILLED
+M26_lint_E7_flip_in_end_chain: KILLED
+M27_trace_capacity_too_small: KILLED
+M28_nested_flip_dwords_constant: KILLED
+# 28/28 mutations KILLED

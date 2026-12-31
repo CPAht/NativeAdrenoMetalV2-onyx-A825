@@ -1126,6 +1126,27 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_lrz_begin)], check=True)
 
+        if (a825_dir / "src/lrz_end_a825.cpp").is_file():
+            # T2.22: the LRZ "end" side of the pass (tu_lrz_before_tile: buffer -> [flip] ->
+            # FIRST_TILE clear -> view; tu_lrz_tiling_end: buffer -> view -> CNTL/CNTL2 ->
+            # [invalid view -> LRZ_CLEAR] -> LRZ_CACHE_FLUSH) plus the end-chain order lint E1-E7.
+            # The seven goldens come from evidence/T2-lrz-end/lrz_end_oracle.cpp.
+            bin_lrz_end = Path(td) / "pm4_a825_lrz_end_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    f"-I{a825_dir / 'tests'}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/lrz_emit_a825.cpp"),
+                    str(a825_dir / "src/vsc_state_emit_a825.cpp"),
+                    str(a825_dir / "src/lrz_end_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_lrz_end_test.cpp"),
+                    "-o", str(bin_lrz_end),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_lrz_end)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

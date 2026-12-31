@@ -31,17 +31,17 @@
 
 - `README.md` — 34,846 B
 
-## `docs` (35 个文件)
+## `docs` (36 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 22,549 B
+- `2026-12-31-integration-log.md` — 24,241 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 50,010 B
+- `FILE-INDEX.md` — 50,377 B
 - `FW-onyx-OS4.0.4.0-20261231.md` — 26,779 B
-- `GAP-ANALYSIS.md` — 90,792 B
-- `STATUS.md` — 47,755 B
+- `GAP-ANALYSIS.md` — 93,346 B
+- `STATUS.md` — 49,101 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
@@ -65,6 +65,7 @@
 - `T2.19-r2d-lrz-clear-20261231.md` — 12,617 B
 - `T2.20-lrz-begin-20261231.md` — 11,315 B
 - `T2.21-lrz-slow-chain-20261231.md` — 4,929 B
+- `T2.22-lrz-end-20261231.md` — 8,909 B
 - `TRUTH.md` — 8,910 B
 - `UPSTREAM-PR-AUDIT-20261231.md` — 36,574 B
 - `onyx-GPU-bringup-decision-20261231.md` — 7,891 B
@@ -229,6 +230,12 @@
 - `lrz_begin_oracle.cpp` — 16,814 B
 - `mutations.txt` — 1,129 B
 - `oracle-output.txt` — 3,756 B
+
+## `evidence/T2-lrz-end` (3 个文件)
+
+- `lrz_end_oracle.cpp` — 8,230 B
+- `mutations.txt` — 1,148 B
+- `oracle-output.txt` — 3,072 B
 
 ## `evidence/T2-lrz-layout` (5 个文件)
 
@@ -1133,7 +1140,7 @@
 - `adreno_pm4.xml` — 94,755 B
 - `ocmem.xml` — 1,783 B
 
-## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (26 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (27 个文件)
 
 - `blit_emit_a825.hpp` — 6,943 B
 - `desc_state_a825.hpp` — 8,214 B
@@ -1149,6 +1156,7 @@
 - `ib_writer_a825.hpp` — 5,929 B
 - `lrz_begin_a825.hpp` — 8,102 B
 - `lrz_emit_a825.hpp` — 5,556 B
+- `lrz_end_a825.hpp` — 6,517 B
 - `lrz_layout_a825.hpp` — 5,121 B
 - `mesa_a825_regs.hpp` — 2,702 B
 - `pm4_a825_hw.h` — 4,493 B
@@ -1162,7 +1170,7 @@
 - `ubwc_a825.h` — 9,149 B
 - `vsc_state_emit_a825.hpp` — 10,940 B
 
-## `source/nativemetal-825/cpp/pm4-a825/src` (24 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/src` (25 个文件)
 
 - `blit_emit_a825.cpp` — 10,285 B
 - `desc_state_a825.cpp` — 7,765 B
@@ -1177,6 +1185,7 @@
 - `ib_writer_a825.cpp` — 11,319 B
 - `lrz_begin_a825.cpp` — 17,778 B
 - `lrz_emit_a825.cpp` — 9,018 B
+- `lrz_end_a825.cpp` — 11,360 B
 - `lrz_layout_a825.cpp` — 6,113 B
 - `pm4_a825_chip.cpp` — 1,629 B
 - `r2d_clear_a825.cpp` — 9,691 B
@@ -1189,9 +1198,10 @@
 - `ubwc_a825.cpp` — 25,034 B
 - `vsc_state_emit_a825.cpp` — 15,001 B
 
-## `source/nativemetal-825/cpp/pm4-a825/tests` (27 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/tests` (29 个文件)
 
 - `lrz_begin_golden_a825.hpp` — 3,756 B
+- `lrz_end_golden_a825.hpp` — 3,072 B
 - `pm4_a825_blit_vsc_test.cpp` — 48,009 B
 - `pm4_a825_desc_state_test.cpp` — 20,156 B
 - `pm4_a825_descriptors_test.cpp` — 34,946 B
@@ -1204,6 +1214,7 @@
 - `pm4_a825_ib_stats_test.cpp` — 23,449 B
 - `pm4_a825_ib_validate_test.cpp` — 13,389 B
 - `pm4_a825_lrz_begin_test.cpp` — 24,656 B
+- `pm4_a825_lrz_end_test.cpp` — 15,826 B
 - `pm4_a825_lrz_layout_test.cpp` — 12,228 B
 - `pm4_a825_lrz_test.cpp` — 14,202 B
 - `pm4_a825_patchpoint_test.cpp` — 21,275 B
@@ -1362,7 +1373,7 @@
 
 - `schema_layout_test.cpp` — 14,690 B
 
-## `source/nativemetal-825/tools` (21 个文件)
+## `source/nativemetal-825/tools` (22 个文件)
 
 - `generate_rd_manifest.py` — 16,146 B
 - `ib_stats_baseline.py` — 11,603 B
@@ -1372,6 +1383,7 @@
 - `mutate_ib_validate.py` — 6,429 B
 - `mutate_lrz.py` — 10,453 B
 - `mutate_lrz_begin.py` — 8,597 B
+- `mutate_lrz_end.py` — 11,086 B
 - `mutate_lrz_layout.py` — 6,902 B
 - `mutate_patchpoint.py` — 8,706 B
 - `mutate_r2d_clear.py` — 7,783 B
@@ -1379,7 +1391,7 @@
 - `mutate_store_load_pred.py` — 7,215 B
 - `mutate_sync.py` — 8,791 B
 - `mutate_tex_load.py` — 16,368 B
-- `run_cpp_tests.py` — 49,017 B
+- `run_cpp_tests.py` — 50,122 B
 - `run_objc_tests.py` — 7,688 B
 - `rust_arm64e_pac.cpp` — 5,798 B
 - `verify_mesa_pin.py` — 4,727 B
@@ -1438,4 +1450,4 @@
 
 ---
 
-**合计：968 个文件**（不含 `.git`）。
+**合计：977 个文件**（不含 `.git`）。

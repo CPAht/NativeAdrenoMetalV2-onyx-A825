@@ -1,0 +1,50 @@
+static const uint32_t kGoldenLrzBeforeTile[] = {
+    0x70dc0010u, 0x00008104u, 0x40000000u, 0x00008105u, 0x00000002u, 0x00008108u, 0x000b0004u, 0x00008106u,
+    0x50000000u, 0x00008107u, 0x00000002u, 0x0000810fu, 0x00000003u, 0x00008101u, 0x0002c000u, 0x00008110u,
+    0x00016000u, 0x70c70002u, 0x10080000u, 0x00000005u, 0x70c70002u, 0x10140000u, 0x00000002u, 0x70460001u,
+    0x00000024u, 0x70b98003u, 0x82000000u, 0x00000020u, 0x00000000u, 0x48810a01u, 0x00010000u, 
+};
+static constexpr uint32_t kGoldenLrzBeforeTile_count = 31;   // 期望 31 dword
+
+static const uint32_t kGoldenLrzBeforeTileReuse[] = {
+    0x70dc0010u, 0x00008104u, 0x40000000u, 0x00008105u, 0x00000002u, 0x00008108u, 0x000b0004u, 0x00008106u,
+    0x50000000u, 0x00008107u, 0x00000002u, 0x0000810fu, 0x00000003u, 0x00008101u, 0x0002c000u, 0x00008110u,
+    0x00016000u, 0x70b98003u, 0x82000000u, 0x00000020u, 0x00000000u, 0x48810a01u, 0x00010000u, 
+};
+static constexpr uint32_t kGoldenLrzBeforeTileReuse_count = 23;   // 期望 23 dword
+
+static const uint32_t kGoldenLrzBeforeTileNull[] = {
+    0x70dc0010u, 0x00008104u, 0x00000000u, 0x00008105u, 0x00000000u, 0x00008108u, 0x00000000u, 0x00008106u,
+    0x00000000u, 0x00008107u, 0x00000000u, 0x0000810fu, 0x00000000u, 0x00008101u, 0x00000000u, 0x00008110u,
+    0x00000000u, 
+};
+static constexpr uint32_t kGoldenLrzBeforeTileNull_count = 17;   // 期望 17 dword
+
+static const uint32_t kGoldenLrzTilingEnd[] = {
+    0x70dc0010u, 0x00008104u, 0x40000000u, 0x00008105u, 0x00000002u, 0x00008108u, 0x000b0004u, 0x00008106u,
+    0x50000000u, 0x00008107u, 0x00000002u, 0x0000810fu, 0x00000003u, 0x00008101u, 0x0002c000u, 0x00008110u,
+    0x00016000u, 0x48810a01u, 0x00010000u, 0x48821201u, 0x00000001u, 0x40810b01u, 0x00000003u, 0x48810a01u,
+    0xf7ff07ffu, 0x70460001u, 0x00000025u, 0x70460001u, 0x00000026u, 
+};
+static constexpr uint32_t kGoldenLrzTilingEnd_count = 29;   // 期望 29 dword
+
+static const uint32_t kGoldenLrzTilingEndBare[] = {
+    0x48821201u, 0x00000000u, 0x40810b01u, 0x00000000u, 0x70460001u, 0x00000026u, 
+};
+static constexpr uint32_t kGoldenLrzTilingEndBare_count = 6;   // 期望 6 dword
+
+static const uint32_t kGoldenLrzTilingEndDirFlush[] = {
+    0x70dc0010u, 0x00008104u, 0x40000000u, 0x00008105u, 0x00000002u, 0x00008108u, 0x000b0004u, 0x00008106u,
+    0x50000000u, 0x00008107u, 0x00000002u, 0x0000810fu, 0x00000003u, 0x00008101u, 0x0002c000u, 0x00008110u,
+    0x00016000u, 0x48810a01u, 0x00010000u, 0x48821201u, 0x00000001u, 0x40810b01u, 0x00000001u, 0x70460001u,
+    0x00000026u, 
+};
+static constexpr uint32_t kGoldenLrzTilingEndDirFlush_count = 25;   // 期望 25 dword
+
+static const uint32_t kGoldenLrzTilingEndFcOnly[] = {
+    0x70dc0010u, 0x00008104u, 0x40000000u, 0x00008105u, 0x00000002u, 0x00008108u, 0x000b0004u, 0x00008106u,
+    0x50000000u, 0x00008107u, 0x00000002u, 0x0000810fu, 0x00000003u, 0x00008101u, 0x0002c000u, 0x00008110u,
+    0x00016000u, 0x48821201u, 0x00000001u, 0x40810b01u, 0x00000002u, 0x70460001u, 0x00000026u, 
+};
+static constexpr uint32_t kGoldenLrzTilingEndFcOnly_count = 23;   // 期望 23 dword
+
