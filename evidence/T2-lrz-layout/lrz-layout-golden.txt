@@ -1,0 +1,29 @@
+1080x2400 s1 L1 sl2 -> {'pitch': 128, 'height': 608, 'slice_pitch': 77824, 'layer_size': 155648, 'buffer_size': 155648, 'fc_size': 192, 'fc_offset': 311296, 'total': 343872, 'clear_h': 608}
+1920x1080 s1 L1 sl2 -> {'pitch': 128, 'height': 288, 'slice_pitch': 36864, 'layer_size': 73728, 'buffer_size': 73728, 'fc_size': 128, 'fc_offset': 147456, 'total': 180032, 'clear_h': 288}
+2560x1440 s1 L6 sl2 -> {'pitch': 192, 'height': 384, 'slice_pitch': 73728, 'layer_size': 147456, 'buffer_size': 884736, 'fc_size': 1152, 'fc_offset': 1769472, 'total': 1802048, 'clear_h': 2304}
+1080x2400 s4 L1 sl2 -> {'pitch': 192, 'height': 1216, 'slice_pitch': 233472, 'layer_size': 466944, 'buffer_size': 466944, 'fc_size': 512, 'fc_offset': 933888, 'total': 966464, 'clear_h': 1216}
+1080x2400 s2 L1 sl2 -> {'pitch': 128, 'height': 1216, 'slice_pitch': 155648, 'layer_size': 311296, 'buffer_size': 311296, 'fc_size': 320, 'fc_offset': 622592, 'total': 655168, 'clear_h': 1216}
+1080x2400 s8 L1 sl2 -> {'pitch': 192, 'height': 2400, 'slice_pitch': 460800, 'layer_size': 921600, 'buffer_size': 921600, 'fc_size': 960, 'fc_offset': 1843200, 'total': 1875776, 'clear_h': 2400}
+512x512 s1 L1 sl1 -> {'pitch': 64, 'height': 64, 'slice_pitch': 8192, 'layer_size': 8192, 'buffer_size': 8192, 'fc_size': 64, 'fc_offset': 16384, 'total': 48960, 'clear_h': 64}
+512x512 s1 L1 sl4 -> {'pitch': 64, 'height': 128, 'slice_pitch': 4096, 'layer_size': 16384, 'buffer_size': 16384, 'fc_size': 128, 'fc_offset': 32768, 'total': 65344, 'clear_h': 128}
+1x1 s1 L1 sl2 -> {'pitch': 64, 'height': 32, 'slice_pitch': 2048, 'layer_size': 4096, 'buffer_size': 4096, 'fc_size': 64, 'fc_offset': 8192, 'total': 40768, 'clear_h': 32}
+128x128 s1 L3 sl3 -> {'pitch': 64, 'height': 48, 'slice_pitch': 2048, 'layer_size': 6144, 'buffer_size': 18432, 'fc_size': 384, 'fc_offset': 36864, 'total': 69440, 'clear_h': 144}
+8192x8192 s1 L2 sl2 -> {'pitch': 512, 'height': 2048, 'slice_pitch': 1048576, 'layer_size': 2097152, 'buffer_size': 4194304, 'fc_size': 0, 'fc_offset': 8388608, 'total': 8421184, 'clear_h': 4096}
+16384 边界 -> {'pitch': 256, 'height': 4096, 'slice_pitch': 1048576, 'layer_size': 2097152, 'buffer_size': 2097152, 'fc_size': 2048, 'fc_offset': 4194304, 'total': 4226880, 'clear_h': 4096}
+超界 -> {'pitch': 256, 'height': 5024, 'slice_pitch': 1286144, 'layer_size': 2572288, 'buffer_size': 2572288, 'fc_size': 0, 'fc_offset': 5144576, 'total': 5177152, 'clear_h': 5024}
+1080x2400 s1 L1 sl2 -> {'pitch': 128, 'height': 608, 'slice_pitch': 77824, 'layer_size': 155648, 'buffer_size': 155648, 'fc_size': 192, 'fc_offset': 311296, 'total': 343872, 'clear_h': 608}
+1920x1080 s1 L1 sl2 -> {'pitch': 128, 'height': 288, 'slice_pitch': 36864, 'layer_size': 73728, 'buffer_size': 73728, 'fc_size': 128, 'fc_offset': 147456, 'total': 180032, 'clear_h': 288}
+2560x1440 s1 L6 sl2 -> {'pitch': 192, 'height': 384, 'slice_pitch': 73728, 'layer_size': 147456, 'buffer_size': 884736, 'fc_size': 1152, 'fc_offset': 1769472, 'total': 1802048, 'clear_h': 2304}
+1080x2400 s4 L1 sl2 -> {'pitch': 192, 'height': 1216, 'slice_pitch': 233472, 'layer_size': 466944, 'buffer_size': 466944, 'fc_size': 512, 'fc_offset': 933888, 'total': 966464, 'clear_h': 1216}
+1080x2400 s2 L1 sl2 -> {'pitch': 128, 'height': 1216, 'slice_pitch': 155648, 'layer_size': 311296, 'buffer_size': 311296, 'fc_size': 320, 'fc_offset': 622592, 'total': 655168, 'clear_h': 1216}
+1080x2400 s8 L1 sl2 -> {'pitch': 192, 'height': 2400, 'slice_pitch': 460800, 'layer_size': 921600, 'buffer_size': 921600, 'fc_size': 960, 'fc_offset': 1843200, 'total': 1875776, 'clear_h': 2400}
+512x512 s1 L1 sl1 -> {'pitch': 64, 'height': 64, 'slice_pitch': 8192, 'layer_size': 8192, 'buffer_size': 8192, 'fc_size': 64, 'fc_offset': 16384, 'total': 48960, 'clear_h': 64}
+512x512 s1 L1 sl4 -> {'pitch': 64, 'height': 128, 'slice_pitch': 4096, 'layer_size': 16384, 'buffer_size': 16384, 'fc_size': 128, 'fc_offset': 32768, 'total': 65344, 'clear_h': 128}
+1x1 s1 L1 sl2 -> {'pitch': 64, 'height': 32, 'slice_pitch': 2048, 'layer_size': 4096, 'buffer_size': 4096, 'fc_size': 64, 'fc_offset': 8192, 'total': 40768, 'clear_h': 32}
+128x128 s1 L3 sl3 -> {'pitch': 64, 'height': 48, 'slice_pitch': 2048, 'layer_size': 6144, 'buffer_size': 18432, 'fc_size': 384, 'fc_offset': 36864, 'total': 69440, 'clear_h': 144}
+8192x8192 s1 L2 sl2 -> {'pitch': 512, 'height': 2048, 'slice_pitch': 1048576, 'layer_size': 2097152, 'buffer_size': 4194304, 'fc_size': 0, 'fc_offset': 8388608, 'total': 8421184, 'clear_h': 4096}
+16384 边界 -> {'pitch': 256, 'height': 4096, 'slice_pitch': 1048576, 'layer_size': 2097152, 'buffer_size': 2097152, 'fc_size': 2048, 'fc_offset': 4194304, 'total': 4226880, 'clear_h': 4096}
+超界 -> {'pitch': 256, 'height': 5024, 'slice_pitch': 1286144, 'layer_size': 2572288, 'buffer_size': 2572288, 'fc_size': 0, 'fc_offset': 5144576, 'total': 5177152, 'clear_h': 5024}
+4096x4096 s8 L1 sl2 -> {'pitch': 512, 'height': 4096, 'slice_pitch': 2097152, 'layer_size': 4194304, 'buffer_size': 4194304, 'fc_size': 0, 'fc_offset': 8388608, 'total': 8421184, 'clear_h': 4096}
+1024x4608 s1 L1 sl3 -> {'pitch': 64, 'height': 1728, 'slice_pitch': 73728, 'layer_size': 221184, 'buffer_size': 221184, 'fc_size': 320, 'fc_offset': 442368, 'total': 474944, 'clear_h': 1728}
+1000x1000 s1 L1 sl2 extra(64,32) -> {'pitch': 128, 'height': 288, 'slice_pitch': 36864, 'layer_size': 73728, 'buffer_size': 73728, 'fc_size': 128, 'fc_offset': 147456, 'total': 180032, 'clear_h': 288}

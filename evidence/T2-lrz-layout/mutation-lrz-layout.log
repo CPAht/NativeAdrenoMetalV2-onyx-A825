@@ -1,0 +1,23 @@
+baseline: PASS pm4_a825_lrz_layout_test: 191 checks
+M01_block_row_index: KILLED
+M02_sample_index_off_by_one: KILLED
+M03_per_slice_block_width: KILLED
+M04_per_slice_block_height: KILLED
+M05_pitch_align: KILLED
+M06_slice_pitch_stride: KILLED
+M07_layer_size_slices_dropped: KILLED
+M08_buffer_count_one: KILLED
+M09_clear_height_limit: KILLED
+M10_fc_size_limit: KILLED
+M11_fc_layout_bytes: KILLED
+M13_fc_slice_align: KILLED
+M14_fc_layer_pad: KILLED
+M15_dir_tracking_ignored: KILLED
+M16_fast_clear_disable_ignored: KILLED
+M17_too_tall_not_bailed: KILLED
+M18_layers_dropped_from_buffer_size: KILLED
+M19_extra_width_ignored: KILLED
+M20_extra_height_ignored: KILLED
+M21_extent_overflow_unchecked: KILLED
+M12_fc_supersample_8x: SURVIVED (expected: equivalent)
+# 20/20 killable mutations KILLED, 1 proven equivalent

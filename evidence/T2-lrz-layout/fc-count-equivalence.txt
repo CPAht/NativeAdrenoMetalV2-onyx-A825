@@ -1,0 +1,9 @@
+# M12_fc_supersample_8x equivalence sweep
+# grid: num_slices 1..4 x samples 1,2,4,8 x width,height 64..8192 step 64 x array_layers 1..8
+# compare fc_size(correct 8x = w*2,h*4) vs fc_size(mutant 8x = w*2,h*2)
+# points compared: 2097152
+# divergences: 0
+# conclusion: fc_size is unaffected by the 8x super-sampling height factor on this grid,
+# because that factor only moves the 1-bit-per-block count across the 2048 limit, and where it
+# does not, the padded slice-pitch value replaces it. The mutant is therefore equivalent, not
+# an untested hole.

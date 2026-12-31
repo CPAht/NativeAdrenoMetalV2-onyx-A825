@@ -1069,6 +1069,21 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_order)], check=True)
 
+        if (a825_dir / "src/lrz_layout_a825.cpp").is_file():
+            # T2.17: LRZ buffer/fast-clear layout. This is the missing input for the LRZ clear blit
+            # (T2.18) and for GRAS_LRZ_BUFFER_BASE/PITCH: wrong arithmetic here allocates too few
+            # bytes and the clear then walks off the end of the allocation.
+            bin_lrz_layout = Path(td) / "pm4_a825_lrz_layout_test"
+            subprocess.run(
+                cc + [
+                    str(a825_dir / "src/lrz_layout_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_lrz_layout_test.cpp"),
+                    "-o", str(bin_lrz_layout),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_lrz_layout)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

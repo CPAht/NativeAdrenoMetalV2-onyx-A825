@@ -103,3 +103,12 @@
    GAP 里三处旧笔记已标注纠错，T2.17 按"复用 `blit_emit_a825`"设计，前置 5 条真值清单已列。
 4. **落地代码**：`emit_order_a825.{hpp,cpp}` + `tests/pm4_a825_emit_order_test.cpp`（53 断言）+
    `tools/mutate_emit_order.py`（**15/15 KILLED**）+ 门控接入 → 全套 `run_cpp_tests.py` **57 项 PASS、exit 0**。
+
+## 8. 2026-12-31 增补：LRZ 布局层落地（T2.17/T2.18 前置）
+
+- `lrz_layout_a825.{hpp,cpp}` 落地：块表 4×4、`pitch`/`height`/`slice_pitch`/`layer_size`/`buffer_size`、`buffer_count=2`、`clear_height>16384 ⇒ TooTallToClear`、FC 32576 B 布局块与 `>2048` 双重钳位、`fast_clear || dir_tracking` 才占 FC 块、MSAA 超采样严格按 Mesa `FALLTHROUGH`。
+- 测试 **191 断言**、**20/20 killable 变异 KILLED + 1 等价（2,097,152 点扫描 0 分歧）**、`run_cpp_tests.py` 门控接入、全套 **58 项 PASS exit 0**。
+- 自纠一条：MSAA 8x 是"高上乘两次"（宽×2、高×4），不是直觉的 ×8 均匀放大。
+- 与既有模块的关系：`lrz_emit_a825` 的三个尺寸入参自此有了唯一真值来源；但**尚未接线**，接线在 T2.18（r2d 清 blit）。
+- 文档：[`T2-lrz-layout-20261231.md`](T2-lrz-layout-20261231.md)、`GAP-ANALYSIS.md` §24、`STATUS.md` §0。
+- 证据：`evidence/T2-lrz-layout/`。

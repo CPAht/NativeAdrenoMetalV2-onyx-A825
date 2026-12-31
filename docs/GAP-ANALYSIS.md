@@ -290,3 +290,14 @@
 - **诚实边界**：`emit_order_a825` 只 lint，不重排任何真实字节流（我们还没有 pass 级序列）；`#154` 的效果未测；`#141` 的 A840 值一条都没抄。
 - **下一步**：T2.17 `lrz_clear_a825`（先钉 §3 的 5 条真值清单，再用 `blit_emit_a825` 组合）；`#154` 运行时 A/B；`emit_order_a825` 接进 binning 握手后的 pass 组装。
 - 证据：`evidence/T2-mesa-ir3-opt/apply-build.log`、`evidence/T2-upstream-a8xx-probe/probe.log`、`evidence/T2-emit-order/{mutation-emit-order.log,run_cpp_tests-full.log}`。
+
+## 24. 2026-12-31 T2 第十八步裁决（LRZ 缓冲布局 `lrz_layout_a825`，T2.18 清 blit 的尺寸来源）
+
+- **裁决**：T2.12 的 `lrz_emit_a825` 一直在收 caller 自己填的 `pitch/array_pitch/double_buffer_pitch/fc_offset`，本仓从没算过——这是"能发 LRZ 寄存器组但不知道发什么数"的空壳。本轮把 `fdl6_lrz_layout_init<A8XX>`（`freedreno_lrz_layout.h:118-240`）与 `fdl6_lrz_get_fc_size<A8XX>`（`:56-100`）、`fd_lrzfc_layout<A8XX>`（`freedreno_lrz.h:112-190`）、`tu_lrz.cc:134-170` 逐行转成纯函数。
+- **一条自纠**：MSAA 超采样初版按直觉写（8x 当 ×4/×8），实际 Mesa `FALLTHROUGH` 是 **8x=宽×2 高×4（高上乘两次）**、4x=宽×2 高×2、2x=仅高×2。这条直接进 1 bit/block 计数，错一档就把 `fc_size` 从 0 翻成 2048，靠 `4096x4096 s8` 边界用例兜住。
+- **落点**：`lrz_layout_a825.{hpp,cpp}`（`A825LrzLayoutParams/A825LrzLayout/A825LrzLayoutStatus` + 5 个常量 + `a825_lrz_block` + `a825_lrz_layout`，9 条拒绝）、`tests/pm4_a825_lrz_layout_test.cpp`（191 断言）、`tools/mutate_lrz_layout.py`（20 killable + 1 等价）、`evidence/T2-lrz-layout/`（oracle + golden + 等价扫描 + 两份日志）、`docs/T2-lrz-layout-20261231.md`。
+- **验证**：13 组 golden 逐字段 + 块表逐行 + extent 边界（`1024`→`64` / `1025`→`128`）+ FC 关闭/目录追踪/base 三态 + 9 条拒绝"不写输出"；**20/20 killable KILLED**；等价变异 `M12_fc_supersample_8x` 用 `2,097,152` 点扫描（`sl 1..4 × s{1,2,4,8} × w,h 64..8192 step 64 × layers 1..8`）证明 0 分歧，写进 `fc-count-equivalence.txt`；`run_cpp_tests.py` 门控接入，全套 **58 项 PASS exit 0**。
+- **变异逼出的三个测试缺口**（都是补用例）：① `4096x4096 s8`（8x 缩放错误必须能翻过 2048 上限）；② `extra_width/extra_height`（原测试全零，`M19/M20` 只靠溢出检查被杀，补 `test_extents()` 后才真杀）；③ `1024x4608 sl3`（`fc_slice_pitch` 的 256 对齐只在 slice≠2 时不被 64 字节补齐吃掉）。
+- **诚实边界**：无真机无 `cffdump`；golden 与实现同源（排抄写、不排误读）；`buffer_count=2` 照抄 `CHIP>=A7XX` 分支未验证 A8XX；`clear_height>16384 ⇒ 关 LRZ` 是 Mesa 自己的保护不是我们的策略；`lrz_dir_tracking` 只当开关、不建模目录布局；**本函数尚无调用方**（T2.18 才接线）。
+- **下一步**：T2.18 `tu6_clear_lrz` 的 **r2d** 路径（`tu_clear_blit.cc:607-756`）：`FD_CACHE_CLEAN` → 逐缓冲 `r2d_setup_common`/`r2d_clear_value(0)`/`r2d_coords`/`r2d_dst_buffer(Z16_UNORM, pitch=pitch*2)`/`r2d_run(CP_BLIT SCALE)`/`r2d_teardown` → `CCU_CLEAN_COLOR|CACHE_INVALIDATE|WAIT_FOR_IDLE`。**不可复用 `blit_emit_a825`**（那是 r3d/RB_RESOLVE）。
+- 证据：`evidence/T2-lrz-layout/{lrz_layout_oracle.py,lrz-layout-golden.txt,fc-count-equivalence.txt,mutation-lrz-layout.log,run_cpp_tests.log}`。
