@@ -431,3 +431,15 @@ cpu_live/gpu8_*/touch_spi/fb_pcc`），所以「只差 4 个 DT 属性」还没�
 
 证据：`evidence/A2-24B119/boot-log-v2.md`。
 
+
+7. **v3（v9 loader）写入后的 ABL 失败与回滚**：`boot_b-24b119-v3-avb.img`（`30ba8b2c…`）用 root `dd`
+   直写 `boot_b`（`sde47`，100,663,296 B，整分区读回 sha 一致）→ 手机重启 → 屏上
+   `Failed to Find an Operating System!`，菜单与 Android 均进不去。ABL 报错 ⇒ 与内核/系统卷/FIPS 无关。
+   三个 boot_b 镜像过 `checkrecovery.py` 全部通过（`IOSHBOOT` v1 头、header/resident/payload FNV ok、`XNUP`），
+   `AVBf` 同在 `0x5ffffc0` 距尾 0 字节，布局一致 ⇒ 镜像无结构硬伤。回滚：`fastboot set_active a` →
+   `fastboot flash boot_b boot_b-before-24b119.img`（参考线 v5，`bc1554c1…`）→ 手机重启，用户确认回到 Android。
+   嫌疑两侧未分离：(a) v9 loader 本体（本轮改 `src/run.c` 去 `cluster-type` 后重编，`build.sh` 会重生成
+   `platforms.h` 等）；(b) `dd` 写入路径（v1/v2 都是 `fastboot flash`）。下次纪律：**引导分区一律走 fastboot，
+   换 loader 先用已知可用镜像做基线、单变量**。ios 分区仍是 7 块 FIPS 补丁版、**尚未被任何一次起机验证**。
+
+证据：`evidence/A2-24B119/boot-b-v3-attempt-and-rollback.md`。
