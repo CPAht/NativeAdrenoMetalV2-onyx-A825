@@ -232,3 +232,35 @@
 | 方法论修正 | 变异脚本 `-I td` 必须放**最前**（首轮放最后导致 14 个 header 变异全存活、实际没生效）；dword 常量另需**字面 pin** 的 static_assert，否则常量一变则计数与发射同步变、自洽通过 |
 | 认知修正 | reuse 分支**不 flip**（flip 由 `sysmem_begin` 配对）；lint「flip 必须带清值」是**计划相关**的，改为 `FlipNotTerminal`；`GRAS_LRZ_DEPTH_CLEAR` 字段名是 `.gras_lrz_depth_clear`；`emit_a825_lrz_event` 白名单曾漏 `CacheClean`（枚举存在 ≠ 路径可用） |
 | 未做（登记） | `tu_lrz_sysmem_begin/end`、`tu_disable_lrz`（`CP_THREAD_CONTROL`+`CP_MODIFY_TIMESTAMP`+onchip wait+`CP_RESOURCE_LIST`）、`tu_lrz_clear_depth_image`、`lrz_track_quirk`（`CP_REG_WRITE(TRACK_LRZ)`）建模 |
+
+## 17. 目标版本切换：切到 iOS 27.2 `24B119`（文档层审计，2026-12-31）
+
+**为什么做**：归档头写的是 `iOS 26.6.2 23G90 / XNU 12377.121.6`，而项目目标是 **iOS 27.2 `24B119`**；
+同时 `[NM-V2]`/`FENCE-DONE` 被当成「阶段 5（S5）已验证」。这两件事都必须改。
+
+**新增**
+- `docs/TARGET.md`：目标/基线的唯一出处（目标 24B119、基线 23G90）、三档判定（V 版本无关 / B 仅基线 / X 不能计入）、
+  S5 在目标侧的 5 条判据、G-1..G-4 待取真值（24B119 内核标签、Metal 框架版本、K90 通路复现、卷挂载链）。
+- `docs/iOS-27.2-24B119-audit-20261231.md`：逐项审计（T0 / T1 / T2.1–T2.23 / S0–S4 / S5 / S6 / S7 / GAP / BENCHMARKS），
+  含取证命令与「为什么 evidence 不改」的理由。
+
+**修改**
+- `README.md`：归档头改两栏制（目标 24B119 / 基线 23G90），并写明 `12377.121.6` 是**构建基线**不是 24B119 的内核标签；
+  「一句话结论」前加版本口径块，`FENCE-DONE` 去掉「阶段 5 已验证」的暗示。
+- `docs/STATUS.md`：头部加目标/基线；§0 第 1 条标「基线 23G90 / B」；第 2 条加「K90 链路不含 pm4-a825」限定；
+  §1.1 的 **S5 拆成 S5-a（V 档 🟢）与 S5-b（🔴 未开始）**，S6/S7 标 B 档并注明 24B119 未验证。
+- `docs/GAP-ANALYSIS.md`：新增 **§33**（33.1–33.10 十条裁决）。
+- `docs/TRUTH.md`：目标 iOS 行拆成「目标 / 基线 / 内核源码基线」三行。
+- `docs/BENCHMARKS.md`：§4 一句话结论加基线限定，补版本口径行。
+- `docs/AI-PROMPTS.md`：提示词里的目标版本改为 24B119，并要求上机结论必须标版本。
+
+**没改**：`evidence/**`、`docs/T0-*.md`、`docs/T1-*.md`、`docs/T2*.md` —— 原始取证/对拍记录，改即篡改证据。
+
+**本轮最重要的结论**
+1. 本仓**没有**任何 24B119 的运行证据（0 份文件、0 条 `Darwin 26.x/27.x`），所以目标侧一切都是「未验证」，没有中间地带。
+2. `FENCE-DONE` 不只是「版本旧」——它跑的是 K90 `annibalemetal.m` + 内核 `adreno8`，**`cpp/pm4-a825` 一行代码都没参与**。
+   所以它连 S5 的基线验证都不成立，判 X。这条比版本问题更致命，是本次审计的核心发现。
+3. 好消息：T0/T1/T2.1–T2.23/固件线/寄存器对撞全部是 **V 档**，换目标不失效。发射器没白干。
+
+**下一步**：按审计 §4 的 A1→A6 依赖链走，**A3（旧 K90 通路在 24B119 复现）是分水岭**；A3 之前不谈 24B119 的 GPU 结论。
+发射器侧继续 T2.24（`tu_lrz_sysmem_begin/end`、`tu_disable_lrz`、`tu_lrz_clear_depth_image`）不受影响，可以并行。

@@ -29,4 +29,5 @@
 ## 4. 本仓库（CPAht/NativeAdrenoMetalV2-onyx-A825）在基准中的位置
 
 - 硬件代际：Adreno 825 (`0x44030000`, gen8.6.0) 与 A830/A840 同属 Gen8，但 GMEM `0x260000`（2432 KiB）、4 CCU / 2 slice、UBWC 5 / swizzle 6、1280×2772@120 Hz 均为 onyx 自身真值。
-- 与上述成功项目的差距详见 [`GAP-ANALYSIS.md`](GAP-ANALYSIS.md)；一句话：**内核侧已真机跑通并修掉多条致命链，用户态 `NativeAdrenoMetalV2` 已出现真机 `[NM-V2 pid=...]` 提交与 `FENCE-DONE`，但原生 A825 编译链（Mesa gen8 IR3）、独立 `pm4-a825` 全量发射器、`AnnibaleTransport` 后端、120 Hz/GOP 对接与持久化/性能验收均未闭环**。
+- 与上述成功项目的差距详见 [`GAP-ANALYSIS.md`](GAP-ANALYSIS.md)；一句话：**内核侧已在真机跑通（基线 23G90）并修掉多条致命链；用户态 `[NM-V2 pid=...]`/`FENCE-DONE` 同样只在 23G90 经 K90 通路取得，且该通路不含本仓 `cpp/pm4-a825` 发射代码；原生 A825 编译链（Mesa gen8 IR3 主机已通）、独立 `pm4-a825` 全量发射器（主机对拍完成，真机未接管）、`AnnibaleTransport` 后端、120 Hz/GOP 对接与持久化/性能验收均未闭环，目标 iOS 27.2 `24B119` 侧尚无任何上机证据**。
+- 版本口径：[`TARGET.md`](TARGET.md)。上面所有「真机」指标均来自 **23G90 基线**，不得当作 24B119 的验收。

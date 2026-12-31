@@ -9,7 +9,9 @@
 ```text
 你在协助移植原生 GPU 驱动 NativeAdrenoMetalV2 到 Redmi Turbo 4 Pro / POCO F7
 （onyx，SM8735，Adreno 825 chip_id 0x44030000，Gen8.6.0，1280x2772@120Hz，
-iOS 26.6.2 23G90 / XNU 12377.121.6，16 KiB CPU 页 + 4 KiB GPU/SMMU 页）。
+目标 iOS 27.2 24B119；当前基线 iOS 26.6.2 23G90 / XNU 12377.121.6 构建基线，
+16 KiB CPU 页 + 4 KiB GPU/SMMU 页）。任何上机结论必须标明是 23G90 基线还是 24B119 目标，
+不得用基线日志充当目标验收（见 docs/TARGET.md）。
 仓库：CPAht/NativeAdrenoMetalV2-onyx-A825，先读 README.md、docs/STATUS.md、
 docs/TRUTH.md、docs/GAP-ANALYSIS.md、docs/BENCHMARKS.md 再动手。
 
@@ -102,7 +104,7 @@ emitter_a825.*（39 dword sysmem A2D clear，A8XX 0x85xx bank）与 ASan/UBSan �
 
 ```text
 现状：source/nativemetal-825/rust/backend-xnu-adreno/src/annibale.rs 只有 157 行 ABI 映射表；
-真机 diag50/diag56 中 NativeAdrenoMetalV2 已通过 K90 AnnibaleGPU 链路产生
+真机 diag50/diag56（基线 23G90）中 NativeAdrenoMetalV2 已通过 K90 AnnibaleGPU 链路（不含 pm4-a825 发射器）产生
 [NM-V2 pid=...] 提交与 FENCE-DONE，同时内核侧刚修好 diag50 TLBIVA 64 位掩码、
 diag56 非页对齐 IB 检查（见 patches/9901-onyx-gpu-diag46-56-uncommitted.patch）。
 任务：设计 AnnibaleTransport 21 方法如何映射到已验证的 AnnibaleGPU user client，

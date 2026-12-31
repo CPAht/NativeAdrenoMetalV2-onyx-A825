@@ -9,7 +9,9 @@
 |---|---|---|
 | Android 身份 | `Redmi/onyx/onyx:17/CP2A.260605.016/OS4.0.4.0.XOLCNXM`，设备 `8b882c23`，机型 `25053RT47C` | `evidence/W02/GPU/S7-panel-gop-truth.md` |
 | DTB root | `model = "Qualcomm Technologies, Inc. Onyx based on SM8735"`；`compatible = "qcom,tuna-mtp","qcom,tuna",...`；`msm-id = <0x2a9 0x10000 0x28f 0x10000>` | `docs/source-reports/Turbo4Pro-CPU与DTB现场裁决报告.md` |
-| 目标 iOS | iPhone18,2 / iOS 26.6.2 `23G90` / XNU `12377.121.6` | `evidence/onyx-ios26-docs/docs/contracts/numbers.toml` |
+| **目标 iOS** | iPhone18,2 / **iOS 27.2 `24B119`**（内核标签待读 24B119 kernelcache 回填，见 `TARGET.md` G-1） | [`TARGET.md`](TARGET.md) |
+| **基线 iOS（已跑通）** | iPhone18,2 / iOS 26.6.2 `23G90` / `Darwin 25.6.0 · xnu-12377.121.6` | `evidence/onyx-ios26-docs/docs/contracts/numbers.toml`、真机日志 |
+| 内核源码基线 | XNU `12377.121.6`（HackiOS 树）—— **构建基线**，不是 24B119 的内核标签 | [`TARGET.md`](TARGET.md) §1 |
 | CPU | 1× Cortex-X4 (`MIDR 0xd82`, cpu7) + 7× Cortex-A720 (`0xd81`, cpu0–6)；EPSS 4 域 `2+3+2+1`，`qcom,cpufreq-epss 0x17d91000..0x17d94000` | 同上；`docs/source-reports/K90-v0.3.9-全代码逆向分析报告.md` |
 | 引导约束 | stock `boot_a` 的 `text_offset` 必须为 0（ABL 按 `load+text_offset` 跳转）；loader `payload_text()` 要求 cmdline 条目内含 NUL，否则 "payload entry 'cmdline' has no end to its text" 且 0 字节 | `docs/source-reports/Turbo4Pro-CPU与DTB现场裁决报告.md`、`source/tools/repack_boot.py` |
 

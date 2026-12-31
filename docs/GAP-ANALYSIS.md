@@ -410,3 +410,23 @@
 | 32.7 | 变异脚本的 `-I td` 放在真 include 之后，**变异头根本没生效**（首轮 14 个 header 变异全存活） | `flags(td)` 把 `-I td` 放最前；header 变异写进镜像 `td/pm4_a825/...` 影子树，跑完 `unlink` 还原；同时补「dword 常量字面 pin」的 static_assert（这些常量一变，计数与发射同步变，只有字面 pin 抓得住） | `tools/mutate_lrz_sysmem_br.py` |
 | 32.8 | `M34_view_mip_unchecked` 存活 | **等价变异**（不是覆盖缺口）：`emit_a825_lrz_view_info()` 内部 `view_fields_fit()` 再查同一字段（`src/lrz_emit_a825.cpp:18-21`），手工编该变异体仍 122/122 PASS。记入脚本 `EQUIVALENT` 表并输出证明文本 | 同上、`evidence/T2-sysmem-br/mutations.txt` |
 | 32.9 | `A825LrzBrFinding::FlipWithoutDepthClear` 是**计划相关**的，lint 拿不到 plan 就无法判 | 该枚举项删除，改为 `FlipNotTerminal`；`GRAS_LRZ_DEPTH_CLEAR` 字段名是 `.gras_lrz_depth_clear`（不是 `.depth`） | `lrz_sysmem_br_a825.hpp` |
+
+---
+
+## 33. 2026-12-31 目标版本切换裁决（iOS 26.6.2 `23G90` → iOS 27.2 `24B119`）
+
+触发：归档头把目标写成 `iOS 26.6.2 23G90 / XNU 12377.121.6`，且把真机 `[NM-V2]`/`FENCE-DONE` 当作「阶段 5（S5）已验证」。
+裁决依据 [`TARGET.md`](TARGET.md) §3 三档（V/B/X），明细见 [`iOS-27.2-24B119-audit-20261231.md`](iOS-27.2-24B119-audit-20261231.md)。
+
+| # | 发现 | 裁决 | 落到哪 |
+|---|---|---|---|
+| 33.1 | `evidence/` 里 18 份文件提到 `23G90`，**0 份**提到 `24B119`，**0 份**出现 `Darwin Kernel Version 26.x/27.x`；所有真机内核串均为 `Darwin 25.6.0 … xnu-12377.121.6` | 所有「真机通过」在目标侧一律降级为「未验证」；本仓**不存在** 24B119 的运行证据，这不需要讨论 | `docs/TARGET.md` §2、审计 §2 取证命令 |
+| 33.2 | `[NM-V2]`/`FENCE-DONE` 被当作 S5 实证，但 S6 行自述真机走的是 K90 `annibalemetal.m` + 内核 `adreno8`「**不是 S3–S5 原生链**」 | **双重不成立**：①版本不对（B/X）；②链路不对（X，决定性）——`cpp/pm4-a825` 一行代码都没参与那次提交。S5 行拆成 **S5-a 发射器（V 档 🟢）** 与 **S5-b 上真机（🔴 未开始）** | `docs/STATUS.md` §0 第 2 条 + §1.1 S5/S5-b 行 |
+| 33.3 | S5 的验收判据此前是「真机出现过 FENCE-DONE」，**没有定义过「谁来发 IB」** | 目标侧判据固化为 5 条（24B119 系统卷 + 由 `cpp/pm4-a825` 发射 + 内核接受 + 一帧完成可复现 ≥10 次 + 像素有变化），缺一不算 | `docs/TARGET.md` §5 |
+| 33.4 | 内核 `12377.121.6` 与 `24B119` 被写成同一件事（另一仓 `onyx-ios26/docs/progress/2026-12-31-reference-…md:4` 写「当前 iOS 27.2/24B119（XNU 12377.121.6）」） | 拆成两条版本轴：**内核源码基线**（12377.121.6，与参考项目 `defixoff/hakios-onyx-27.2` 的 `kernel/UPSTREAM` 一致）≠ **用户态/系统卷版本**（24B119）。24B119 的内核标签必须从该 build 的 kernelcache 读，不许沿用 | `docs/TARGET.md` §1、`docs/TRUTH.md`「目标/基线/内核基线」三行 |
+| 33.5 | T2.1–T2.23 是否因换目标而失效 | **不失效（V 档）**：全部对齐 Mesa pin `85fda3b` 的 FD825 路径 + A825 生成寄存器头，验证的是「我们的发射器与 Mesa 逐 dword 一致」，与哪个 iOS 用户态无关。62 项门控/变异/寄存器对撞继续有效 | 审计 §3.3 |
+| 33.6 | T0（安卓侧只读取证）、固件线（FW1–FW3）、寄存器对撞 | **V 档，不受影响**：采的是 QCOM 熔丝 / DTB / 安卓分区，与 iOS 无关 | 审计 §3.1、§3.3 |
+| 33.7 | T1（AIR→IR3）证明的是「26.6.2 的 AIR 我们能编」 | **V 档保留，但补一条待验**：27.2 可能换 AIR 版本，117/516 指令数届时会变；登记 `TARGET.md` G-2（24B119 的 Metal/框架版本） | `docs/TARGET.md` §4 |
+| 33.8 | 本仓「真机验收 9/9 → 实际 0/9」列里引用的 `diag35/36g/45a/50/56` | 全部是 23G90 基线；该列语义改为「基线验收 9/9、目标验收 **0/9**」 | `docs/BENCHMARKS.md` §4、审计 §3.7 |
+| 33.9 | `evidence/**`、`docs/T0/T1/T2*.md` 里遍布 `23G90` 口径 | **不改这些文件**：它们是原始取证/对拍记录，改即篡改证据。版本判定由 `docs/TARGET.md` + 审计报告统一覆盖，引用处加限定 | 审计 §5「没有改」段 |
+| 33.10 | 目标侧落地顺序未定义，容易被「先把发射器写完再说」带偏 | 定 6 步依赖链 A1→A6，**A3（旧 K90 通路在 24B119 复现）是分水岭**：A3 之前任何 24B119 的 GPU 结论都是猜 | 审计 §4、`docs/TARGET.md` §4 G-1..G-4 |

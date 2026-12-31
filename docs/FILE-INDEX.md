@@ -29,19 +29,19 @@
 
 ## `.` (1 个文件)
 
-- `README.md` — 34,846 B
+- `README.md` — 35,948 B
 
-## `docs` (37 个文件)
+## `docs` (39 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 26,574 B
+- `2026-12-31-integration-log.md` — 29,290 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
-- `AI-PROMPTS.md` — 7,460 B
-- `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 50,876 B
+- `AI-PROMPTS.md` — 7,696 B
+- `BENCHMARKS.md` — 6,779 B
+- `FILE-INDEX.md` — 50,954 B
 - `FW-onyx-OS4.0.4.0-20261231.md` — 26,779 B
-- `GAP-ANALYSIS.md` — 96,962 B
-- `STATUS.md` — 50,520 B
+- `GAP-ANALYSIS.md` — 100,620 B
+- `STATUS.md` — 52,138 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
@@ -67,8 +67,10 @@
 - `T2.21-lrz-slow-chain-20261231.md` — 4,929 B
 - `T2.22-lrz-end-20261231.md` — 8,909 B
 - `T2.23-lrz-sysmem-br-20261231.md` — 8,220 B
-- `TRUTH.md` — 8,910 B
+- `TARGET.md` — 4,813 B
+- `TRUTH.md` — 9,262 B
 - `UPSTREAM-PR-AUDIT-20261231.md` — 36,574 B
+- `iOS-27.2-24B119-audit-20261231.md` — 11,816 B
 - `onyx-GPU-bringup-decision-20261231.md` — 7,891 B
 
 ## `docs/source-reports` (9 个文件)
@@ -1464,4 +1466,4 @@
 
 ---
 
-**合计：988 个文件**（不含 `.git`）。
+**合计：990 个文件**（不含 `.git`）。
