@@ -1,0 +1,40 @@
+# oracle: Mesa 85fda3b36405 tu_cs.h tu_cond_exec_start/end (placeholder + patch + empty-body rewind) / tu7_set_pred_mask / tu_clear_blit.cc tu_store_gmem_attachment (A7XX+) + tu_load_gmem_attachment cond_exec envelopes
+case unit_set_pred_fast_pair
+  pred words=4
+    70b98003     82000000     000000c0     00000040
+case unit_set_pred_no_fast_pair
+  pred words=4
+    70b98003     82000000     000000c0     00000080
+case unit_set_pred_mask_extra_bits
+  pred words=4
+    70b98003     82000000     00000020     ffffffff
+case unit_cond_empty_body
+  cond (empty)
+case unit_cond_predtest_ldst_body4
+  cond words=7
+    70c70002     10000000     00000004     70928000     70928000     70928000     70928000
+case unit_cond_fast_store_body4
+  cond words=7
+    70c70002     10180000     00000004     70928000     70928000     70928000     70928000
+case unit_cond_no_fast_store_body4
+  cond words=7
+    70c70002     101c0000     00000004     70928000     70928000     70928000     70928000
+case store_cond_fastcond
+  store words=14
+    70c70002     10000000     0000000b     70c70002     10180000     00000002     70928000     70928000     70c70002     101c0000     00000003     70928000
+    70928000     70928000
+case store_nocond_fastcond
+  store words=11
+    70c70002     10180000     00000002     70928000     70928000     70c70002     101c0000     00000003     70928000     70928000     70928000
+case store_cond_nofastcond
+  store words=8
+    70c70002     10000000     00000005     70928000     70928000     70928000     70928000     70928000
+case store_nocond_nofastcond
+  store words=5
+    70928000     70928000     70928000     70928000     70928000
+case load_cond_body6
+  load words=9
+    70c70002     10000000     00000006     70928000     70928000     70928000     70928000     70928000     70928000
+case load_nocond_body6
+  load words=6
+    70928000     70928000     70928000     70928000     70928000     70928000

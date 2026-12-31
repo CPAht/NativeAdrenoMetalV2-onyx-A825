@@ -1,0 +1,22 @@
+# T2.7 mutation test: store_load_pred_emit_a825 vs tests/pm4_a825_store_load_pred_test.cpp
+M01_pred_drop_skip_wait: KILLED FAIL unit_set_pred_fast_pair pred: dword[1] got=80000000 exp=82000000
+M02_pred_mask_val_swapped: KILLED FAIL unit_set_pred_fast_pair pred: dword[2] got=00000040 exp=000000c0
+M03_pred_val_ignored: KILLED FAIL unit_set_pred_fast_pair pred: dword[3] got=00000000 exp=00000040
+M04_dwords_off_by_one: KILLED FAIL unit_cond_predtest_ldst_body4 cond: dword[2] got=00000005 exp=00000004
+M05_empty_body_not_dropped: KILLED FAIL store_nocond_fastcond store: word count got=14 exp=11
+M06_load_store_wrong_bit: KILLED FAIL unit_cond_predtest_ldst_body4 cond: dword[1] got=10080000 exp=10000000
+M07_fast_store_wrong_bit: KILLED FAIL unit_cond_fast_store_body4 cond: dword[1] got=101c0000 exp=10180000
+M08_pred_flags_extra_skip_wait: KILLED FAIL unit_cond_predtest_ldst_body4 cond: dword[1] got=10800000 exp=10000000
+M09_outer_bracket_dropped: KILLED FAIL store_cond_fastcond store: word count got=11 exp=14
+M10_outer_dwords_drops_slow: KILLED FAIL store_cond_fastcond store: dword[2] got=00000005 exp=0000000b
+M11_fast_bracket_unconditional: KILLED FAIL store_cond_nofastcond store: word count got=11 exp=8
+M12_slow_path_always_emitted: KILLED FAIL store_cond_nofastcond slow body never runs: condition false got=0 exp=1
+M13_slow_bracket_dropped: KILLED FAIL store_cond_fastcond store: word count got=11 exp=14
+M14_validation_fast_zero: KILLED FAIL neg fast body 0: status got=0 exp=1
+M15_validation_avoid_ccu: KILLED FAIL neg fastcond without avoid_ccu: status got=0 exp=1
+M16_validation_slow_when_unconditional: KILLED FAIL neg nofastcond slow != 0: status got=0 exp=1
+M17_body_count_check_dropped: KILLED FAIL neg body dword mismatch: condition false got=0 exp=1
+M18_budget_short_and_untouched: KILLED FAIL cap capacity refusal untouched: condition false got=0 exp=1
+M19_load_cond_omitted: KILLED FAIL load_cond_body6 load: word count got=6 exp=9
+M20_plan_dwords_no_outer: KILLED FAIL cap capacity refusal untouched: condition false got=0 exp=1
+# 20/20 mutations KILLED
