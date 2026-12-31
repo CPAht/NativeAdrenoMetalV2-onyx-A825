@@ -22,9 +22,10 @@
 | **P0** 结构校验器：解码即重建-比对 + 先验证后写 | `AdrenoPM4.c` `AdrenoPM4Plan` 语义 | `cpp/pm4-a825/{include/pm4_a825/ib_validate_a825.hpp,src/ib_validate_a825.cpp}` | 296 项断言 + 16/16 变异 KILLED + 直接解析 Mesa 真实 golden 片段，见 [`T2-ib-validate-20261231.md`](T2-ib-validate-20261231.md) |
 | **P0** 第二来源常量核对 | `AdrenoA8xxRegs.h` | `tools/crosscheck_a8xx_regs.py` → `evidence/T2.8-reg-crosscheck/a8xx-reg-crosscheck.txt` | 两边都有的常量：寄存器 378 / 字段 266 **全一致，0 冲突**；本仓发射器引用的 68 个 A8XX token **全部可解析** |
 | **P0** 同步包 + 队列层回填 | Mesa `tu_cs.h:560-595`（`tu7_write_onchip_timestamp` / `tu7_wait_onchip_timestamp` / `tu7_wait_onchip_val`）+ `tu_lrz.cc:935-962`（27 dword BV 前置块）+ `tu_queue.cc:305-333`（跨 cmdbuf 倒序、`SIMULTANEOUS_USE` 断链） | `cpp/pm4-a825/{include/pm4_a825/sync_emit_a825.hpp,src/sync_emit_a825.cpp}` + `ib_patchpoint_a825` 的 `resolve_queue` | 235 项断言 + 28/28 变异 KILLED + 7 golden 用例逐 dword（含 27 dword LRZ 块，patchpoint 落绝对下标 22）+ 双路径等价（占位 + 回填 ≡ 直接发真值），见 [`T2-sync-wait-20261231.md`](T2-sync-wait-20261231.md) |
+| **P0** LRZ 启用路径 | Mesa `tu_lrz.cc:113-215`（buffer 描述符 / CNTL+CNTL2 拆分 / 非法 view 禁用）、`:534-600`（`tu_lrz_tiling_begin`）、`freedreno_gpu_event.h:88-122` + `tu_cmd_buffer.cc:165-186`（`LRZ_*` 事件） | `cpp/pm4-a825/{include/pm4_a825/lrz_emit_a825.hpp,src/lrz_emit_a825.cpp}` | 173 项断言 + 31/31 变异 KILLED + 9 个 golden 用例逐 dword（含 27 dword 的 `tu_lrz_tiling_begin` 块）+ `fc_enable` 单变量对照，见 [`T2-lrz-20261231.md`](T2-lrz-20261231.md) |
 | **P0** patchpoint / control-point 回填 | `CP_RESOURCE_LIST` 之外的握手机制（Mesa `tu_cmd_buffer.cc` / `tu_cs.h` / `tu_queue.cc` 逐行） | `cpp/pm4-a825/{include/pm4_a825/ib_patchpoint_a825.hpp,src/ib_patchpoint_a825.cpp}` + `IbWriter::patch_u32` | 205 项断言 + 21/21 变异 KILLED + 双路径等价（占位回填 ≡ 直接发真值），见 [`T2-patchpoint-20261231.md`](T2-patchpoint-20261231.md) |
 
-这三项是同一件事的三半：校验器保证"IB 的结构没错"，常量核对保证"IB 里写的寄存器号没抄错"，同步包 + 队列层回填保证"提交前的真值能被安全地补进去"。剩下那一半（"这些寄存器在硅上的行为对不对"）只能 T4。
+这四项是同一件事的四个侧面：校验器保证"IB 的结构没错"，常量核对保证"IB 里写的寄存器号没抄错"，同步包 + 队列层回填保证"提交前的真值能被安全地补进去"，LRZ 启用路径保证"深度方向的开关真的被写进硬件寄存器"。剩下那一半（"这些寄存器在硅上的行为对不对"）只能 T4。
 
 ---
 
@@ -32,7 +33,6 @@
 
 | 顺序 | 事项 | 借谁的 | 本仓入口 | 判定标准 |
 |---|---|---|---|---|
-| T2.10 | **LRZ 启用路径**（非 NULL image view）：buffer/view/CNTL/fast-clear/`CP_RESOURCE_LIST`/`LRZ_CLEAR`/`LRZ_FLIP`/`tu_lrz_before_sysmem_br` | Mesa `tu_lrz.cc`（本仓固定 pin）+ SnapMetal 的 `emit_lrz_off`（默认关 LRZ 的实践作为回退开关） | `lrz_emit_a825` | 逐 dword 对拍 + 变异；同时保留"全 pass 无 LRZ"可跑通这条退路 |
 | T2.11 | **IB 统计进测试**：包型分布、dword 体积、每 pass 体积 | `SnapMetal/perf/ibstats.py` | `tools/ib_stats.py`，`run_cpp_tests.py` 输出基线数字 | 对 7 个 FD825 用例出稳定基线（数字进 evidence，不在测试里断言绝对值以免抖动） |
 | T2.12 | **描述符→PM4 状态对照表** | `air2ir3/BINDING-ABI.md` §5 的 per-pipeline / per-draw 清单 | `docs/` 新增对照表，逐项指向现有 emitter 入口 | 表里每一项要么已有 emitter，要么登记为 GAP，不许"两不靠" |
 

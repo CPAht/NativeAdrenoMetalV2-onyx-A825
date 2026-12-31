@@ -983,6 +983,21 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_sync)], check=True)
 
+        if (a825_dir / "src/lrz_emit_a825.cpp").is_file():
+            bin_lrz = Path(td) / "pm4_a825_lrz_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/ib_validate_a825.cpp"),
+                    str(a825_dir / "src/lrz_emit_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_lrz_test.cpp"),
+                    "-o", str(bin_lrz),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_lrz)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

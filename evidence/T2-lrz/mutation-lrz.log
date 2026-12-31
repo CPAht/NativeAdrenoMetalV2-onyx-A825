@@ -1,0 +1,33 @@
+baseline: PASS pm4_a825_lrz_test: 173 checks
+M01_cntl2_before_cntl: KILLED
+M02_fc_and_wrong_dir_swapped: KILLED
+M03_dir_forced_unknown: KILLED
+M04_z_func_forced_zero: KILLED
+M05_enable_forced_off: KILLED
+M06_lrz_write_forced_off: KILLED
+M07_z_write_forced_off: KILLED
+M08_dir_write_forced_off: KILLED
+M09_view_layers_swapped: KILLED
+M10_view_mip_dropped: KILLED
+M11_view_layer_bound_open: KILLED
+M12_view_mip_bound_open: KILLED
+M13_depth_format_unchecked: KILLED
+M14_fc_base_reuses_lrz_base: KILLED
+M15_pitch_and_array_pitch_swapped: KILLED
+M16_base_high_limb_reuses_low: KILLED
+M17_fc_high_limb_reuses_low: KILLED
+M18_depth_and_cb_swapped: KILLED
+M19_slice_pitch_dropped: KILLED
+M20_clear_and_flip_swapped: KILLED
+M21_flush_is_clear: KILLED
+M22_event_write_enabled_set: KILLED
+M23_event_field_forced_dummy: KILLED
+M24_event_enum_unchecked: KILLED
+M25_clear_without_flush: KILLED
+M26_disable_block_no_clear_flush: KILLED
+M27_tiling_begin_cntl_before_view: KILLED
+M28_tiling_begin_flush_instead_of_clear: KILLED
+M29_tiling_begin_depth_clear_hardcoded: KILLED
+M30_dir_bound_open: KILLED
+M31_view_field_max_widened: KILLED
+# 31/31 mutations KILLED

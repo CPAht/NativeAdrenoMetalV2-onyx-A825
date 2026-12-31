@@ -232,3 +232,15 @@
 - **诚实边界**：只复现机制不复现决策（Mesa 那 9 个登记 patchpoint 的调用点没搬）；`resolve_queue` 是队列层模型，不涉及 fence/信号量顺序与 `tu_queue` 真装填；on-chip 时间戳的硬件语义（`TS_WAIT_GE_TIMESTAMP_SUM` 是否真按 sum 计数、`MODIFY_TIMESTAMP` 的 ADD 域是否 8 位）只有 Mesa 单来源，无第二来源无真机读数；无 cffdump，所有 dword 都靠源码 + 生成头对拍；`REF_CMD`（ref 选择值/寄存器）Mesa 四个调用点都不用，故不发明参数；`patched/restored` 计数不含被 `SIMULTANEOUS_USE` 跳过的 cmdbuf（只记 `simultaneous_skipped`），已知且写死。
 - **下一步**：T2.10 LRZ 启用路径（`CP_RESOURCE_LIST` + `CP_EVENT_WRITE7` + `tu_lrz_before_sysmem_br` 包头 patch，把 `emit_a825_lrz_cb_begin` 与 27 dword 块接成完整 LRZ 生命周期）、T2.11 IB 统计基线。
 - 证据：`evidence/T2-sync-wait/{sync_oracle.cpp,sync-golden.txt,run_cpp_tests.log,mutation-sync.log}`、`docs/T2-sync-wait-20261231.md`。
+
+## 19. 2026-12-31 T2 第十二步增量裁决（LRZ 启用路径 `lrz_emit_a825`，主机对拍）
+
+- **裁决**：T2.9/9b/9c 合起来能"声明 LRZ 资源、等时间戳、回填地址"，但没有一个 dword 告诉硬件 LRZ 缓冲区在哪、该不该开、方向对不对。那部分是 `GRAS_LRZ_*` 一组寄存器 + 三条 `LRZ_*` 事件，于是补 `lrz_emit_a825`。
+- **A7XX 起的寄存器拆分是这一步最容易错的地方**：`GRAS_LRZ_CNTL` 被拆成 `CNTL` + `CNTL2`（0x8212 / 0x810b），`fc_enable` 与 `disable_on_wrong_dir` 搬到 CNTL2，CNTL 那两个位必须先清零再发；顺序错了硬件按旧值判方向。已用"只翻 `fc_enable` 一个位、其余 26 个 dword 不变"的单变量对照钉死。
+- **A8XX 寄存器号（生成头 A8XX 分支实测）**：CNTL 0x8212、CNTL2 0x810b、VIEW_INFO 0x810a、BUFFER_BASE 0x8104（64 位，占 0x8104/0x8105）、BUFFER_PITCH 0x8108、FAST_CLEAR_BUFFER_BASE 0x8106（64 位）、DEPTH_BUFFER_INFO 0x810f、CB_CNTL 0x8101、BUFFER_SLICE_PITCH 0x8110、DEPTH_CLEAR 0x810d。
+- **落点**：9 个入口（`lrz_cntl` / `lrz_view_info` / `lrz_view_info_invalid` / `lrz_buffer` / `lrz_event` / `lrz_depth_clear` / `lrz_clear_then_flush` / `disable_lrz_via_depth_view` / `lrz_tiling_begin`），长度 4/2/2/17/2/2/4/10/27 dword；`A825LrzDir` 用三条 `static_assert` 绑死 `LRZ_DIR_LE/GE/INVALID`。`tu_lrz_tiling_begin` 的 27 dword 块 = buffer 17 + view 2 + CNTL 4 + DEPTH_CLEAR 2 + LRZ_CLEAR 2。
+- **验证**：173 项断言（ASan+UBSan、`-Werror`）；9 个 golden 用例逐 dword（oracle 用 Mesa 真实 pack 宏 + `pm4_pkt7_hdr`/`pm4_pkt4_hdr`）；负向覆盖 view 的 11/11/4 位越界与**上界刚好可用**、`dir>3`、`z_func>7`、`depth_format>7`、9 入口 `NoOpenSegment`、非法事件枚举；容量覆盖 8 dword 上限下 27 dword 块 `OutOfCapacity` 且 writer 保持空、32 上限下整块正好放入；**31/31 变异 KILLED**（cpp + header 副本同时可变异）。
+- **抓到自己的三处**：① `>> 32` 变异首轮 SURVIVED，因为用例把 FC base 设成 0，改用 >32 位地址才杀死——**跨 32 位边界的输入必须出现在用例里**；② 手抄 golden 与 oracle 不一致（fc 参数不同），改成两侧同参数逐字对撞——**golden 只许从 oracle 输出贴回来**；③ `WRITE_SRC`/`WRITE_DST` 是等价变异（`EV_WRITE_USER_32B==0`、`EV_DST_RAM==0`），改成误置 `WRITE_ENABLED` / EVENT 域写死 DUMMY 才 KILLED。
+- **诚实边界**：只复现发射不复现决策（`tu6_calculate_lrz_state` 的整套位推导未转写，`lrz_track_quirk` 的 `CP_REG_WRITE(3)` 路径未建模）；`depth_format` 是字段值不是 VkFormat（`tu6_pipe2depth` 表未转写，只校验 ≤ 7）；`tu_lrz_tiling_begin` 只覆盖 fast-clear + gpu-dir-tracking 一条分支（`reuse_previous_state`、`!valid_at_start`、CB 谓词 flip、`!fast_clear` 的 `tu6_clear_lrz`/`dirty_lrz_fc` 都未落）；A8XX pack 的 `greater` 位 Mesa 从不显式设置，本仓不发明参数；无 cffdump 无真机。
+- **下一步**：T2.11 IB 统计基线、T2.12 描述符→PM4 对照表；LRZ 剩余分支（`tu6_clear_lrz` 的 `CP_MEM_TO_REG`、`dirty_lrz_fc`、CB 谓词 flip 复用 `cond_exec_pred` + `CP_RESOURCE_LIST`）。
+- 证据：`evidence/T2-lrz/{lrz_oracle.cpp,lrz-golden.txt,run_cpp_tests.log,mutation-lrz.log}`、`docs/T2-lrz-20261231.md`。
