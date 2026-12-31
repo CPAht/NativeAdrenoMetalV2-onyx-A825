@@ -374,3 +374,12 @@
 | 29.5 | 首轮变异 M01–M04（FLIP 事件 / `CNTL.enable` / `CNTL2.fc_enable` / `BUFFER_PITCH*2`）全部存活 | **不能当等价变异**：补 37 dword 全链 golden 后 4/4 KILLED；确立"形状测试不覆盖字段值"为后续所有模块的硬要求 | `tools/mutate_lrz_begin.py`、`docs/T2.20-…md §7` |
 | 29.6 | `PIPE_FORMAT_R32_UINT` 在 Mesa 里同时被判定为 `R2D_INT32`（`is_pure_integer`）与 `OUTPUT_IFMT_2D_UINT`（`is_pure_uint`） | **按上游原样发**，不"修正"；登记为真机 A/B 可选项（若 32 位 FC 清无效，这是第一嫌疑） | `docs/T2.20-…md §5`、§8.4 邻域 |
 | 29.7 | `GRAS_LRZ_BUFFER_PITCH` 两个字段是 **64 字节单位**，而 `CB_CNTL.double_buffer_pitch` / `BUFFER_SLICE_PITCH` 是原始字节 | **单元转换留在调用点**，模块不猜；golden 逐 dword 钉死（`0x000b0004` / `0x0002c000` / `0x00016000`） | `docs/T2.20-…md §4` #10-#21 |
+
+## 30. 2026-12-31 T2 第二十一步裁决（慢清分支全链 golden，T2.21）
+
+| # | 发现 | 裁决 | 落到哪 |
+|---|---|---|---|
+| 30.1 | **慢清 coords 宽度是 `lrz_pitch`（2 字节元素数），不是字节 pitch**：`PITCH=lrz_pitch×2` 与 `BR.x=lrz_pitch−1` 是两把尺。首版 oracle 按字节 pitch 写成 255，实测发射器 127 | **发射器正确、oracle 错**（已改）；若按 255 清，128×256 B 的 buffer 会被按 512 B/行 写穿到相邻 buffer | `docs/T2.21-lrz-slow-chain-20261231.md §2`、`lrz_begin_oracle.cpp` |
+| 30.2 | 134 / 124 / 93 三个慢清分支原先只有计数断言 | **134 补成逐 dword golden**（37+28+28+41）；124（无 dir）与 93（`fc_size==0`）仍只有计数，继续登记 | 同上 §1、§5.2 |
+| 30.3 | `lrz_clear_height = lrz_height × array_layers`（`freedreno_lrz_layout.h:235`），`>16384` 整张关（`TooTallToClear`） | 1 层用例下 `clear_height == height`，故「传 height 而非 clear_height」是**等价变异**，不记缺口；多层用例才是分叉点 | 同上 §5.3 |
+| 30.4 | 第二 buffer 的 `DEST_BASE = lrz_iova + buffer_size`；清同一块会让第二个 LRZ buffer 永久脏 | 用 M27（步长写 1）证明 golden 抓得住 | 同上 §3、`mutate_lrz_begin.py` |

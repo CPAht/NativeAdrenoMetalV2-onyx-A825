@@ -5,7 +5,7 @@
 
 Two kinds of mutation here, both required:
   * emission/arithmetic mutations -- must be caught by the dword counts, the trace, the goldens
-    (dirty_lrz_fc) or the refusal matrix;
+    (the 37-dword fast chain, the 134-dword slow chain, dirty_lrz_fc) or the refusal matrix;
   * lint mutations -- must be caught by the hand-built bad-trace cases, because a lint that stops
     reporting a finding is invisible to the composer's own (correct) traces.
 
@@ -61,6 +61,15 @@ SRC_MUTATIONS: list[tuple[str, str, str]] = [
     ("M07_slow_clear_one_buffer",
      "        lrz.buffers = plan.layout.buffer_count;",
      "        lrz.buffers = 1u;"),
+    ("M26_slow_clear_color_zeroed",
+     "        lrz.clear[0] = a825_z16_clear_dword(plan.depth_clear_value);",
+     "        lrz.clear[0] = a825_z16_clear_dword(0.0f);"),
+    ("M27_slow_clear_buffer_stride_one",
+     "        lrz.lrz_buffer_size = plan.layout.buffer_size;",
+     "        lrz.lrz_buffer_size = 1u;"),
+    ("M28_slow_clear_pitch_unscaled_in_chain",
+     "        lrz.lrz_pitch = plan.layout.pitch;",
+     "        lrz.lrz_pitch = plan.layout.pitch / 2u;"),
     ("M08_fc_dirty_gate_ignored",
      "        if (plan.layout.fc_size > 0u) {\n            st = emit_a825_dirty_lrz_fc",
      "        if (true) {\n            st = emit_a825_dirty_lrz_fc"),

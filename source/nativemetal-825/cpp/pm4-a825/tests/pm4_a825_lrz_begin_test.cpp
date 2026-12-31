@@ -554,6 +554,31 @@ static void test_chain_golden() {
         }
     }
     CHECK(events == 2u);
+
+    // --- the !fast_clear branch: same 37-dword tail with fc_enable = 0, then the slow clear
+    // (2 x 28 dword r2d Z16) and the FC dirtying (41), against the same oracle.
+    std::printf("[slow chain golden]\n");
+    A825LrzBeginPlan slow = make_plan(/*fast_clear=*/false, /*gpu_dir=*/true);
+    slow.layout = make_layout(true); // FC buffer present, so the dirtying branch is live
+    IbWriter ws = make_writer();
+    CHECK(ws.begin_segment() == EmitStatus::Ok);
+    const uint32_t slow_before = ws.word_count();
+    A825LrzBeginTrace slow_trace;
+    CHECK(emit_a825_lrz_begin(ws, slow, &slow_trace) == EmitStatus::Ok);
+    CHECK(ws.word_count() - slow_before == kGoldenLrzBeginSlow_count);
+    CHECK(kGoldenLrzBeginSlow_count == 134u);
+    const uint32_t *gs = ws.words().data() + slow_before;
+    const bool slow_same =
+        std::memcmp(gs, kGoldenLrzBeginSlow, kGoldenLrzBeginSlow_count * 4) == 0;
+    CHECK(slow_same);
+    if (!slow_same) {
+        for (uint32_t i = 0; i < kGoldenLrzBeginSlow_count; i++) {
+            if (gs[i] != kGoldenLrzBeginSlow[i]) {
+                std::printf("  slow dword %u: got 0x%08x want 0x%08x\n", i, gs[i],
+                            kGoldenLrzBeginSlow[i]);
+            }
+        }
+    }
 }
 
 int main() {

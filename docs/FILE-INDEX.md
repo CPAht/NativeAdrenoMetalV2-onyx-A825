@@ -31,17 +31,17 @@
 
 - `README.md` — 34,846 B
 
-## `docs` (34 个文件)
+## `docs` (35 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 21,526 B
+- `2026-12-31-integration-log.md` — 22,549 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 49,931 B
+- `FILE-INDEX.md` — 50,010 B
 - `FW-onyx-OS4.0.4.0-20261231.md` — 26,779 B
-- `GAP-ANALYSIS.md` — 89,515 B
-- `STATUS.md` — 46,834 B
+- `GAP-ANALYSIS.md` — 90,792 B
+- `STATUS.md` — 47,755 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
@@ -64,6 +64,7 @@
 - `T2.16-upstream-borrow-20261231.md` — 10,954 B
 - `T2.19-r2d-lrz-clear-20261231.md` — 12,617 B
 - `T2.20-lrz-begin-20261231.md` — 11,315 B
+- `T2.21-lrz-slow-chain-20261231.md` — 4,929 B
 - `TRUTH.md` — 8,910 B
 - `UPSTREAM-PR-AUDIT-20261231.md` — 36,574 B
 - `onyx-GPU-bringup-decision-20261231.md` — 7,891 B
@@ -223,10 +224,11 @@
 - `mutation-lrz.log` — 1,145 B
 - `run_cpp_tests.log` — 5,670 B
 
-## `evidence/T2-lrz-begin` (2 个文件)
+## `evidence/T2-lrz-begin` (3 个文件)
 
-- `lrz_begin_oracle.cpp` — 11,766 B
-- `oracle-output.txt` — 1,646 B
+- `lrz_begin_oracle.cpp` — 16,814 B
+- `mutations.txt` — 1,129 B
+- `oracle-output.txt` — 3,756 B
 
 ## `evidence/T2-lrz-layout` (5 个文件)
 
@@ -1189,7 +1191,7 @@
 
 ## `source/nativemetal-825/cpp/pm4-a825/tests` (27 个文件)
 
-- `lrz_begin_golden_a825.hpp` — 1,646 B
+- `lrz_begin_golden_a825.hpp` — 3,756 B
 - `pm4_a825_blit_vsc_test.cpp` — 48,009 B
 - `pm4_a825_desc_state_test.cpp` — 20,156 B
 - `pm4_a825_descriptors_test.cpp` — 34,946 B
@@ -1201,7 +1203,7 @@
 - `pm4_a825_ib_stats_probe.cpp` — 2,479 B
 - `pm4_a825_ib_stats_test.cpp` — 23,449 B
 - `pm4_a825_ib_validate_test.cpp` — 13,389 B
-- `pm4_a825_lrz_begin_test.cpp` — 23,418 B
+- `pm4_a825_lrz_begin_test.cpp` — 24,656 B
 - `pm4_a825_lrz_layout_test.cpp` — 12,228 B
 - `pm4_a825_lrz_test.cpp` — 14,202 B
 - `pm4_a825_patchpoint_test.cpp` — 21,275 B
@@ -1369,7 +1371,7 @@
 - `mutate_ib_stats.py` — 10,806 B
 - `mutate_ib_validate.py` — 6,429 B
 - `mutate_lrz.py` — 10,453 B
-- `mutate_lrz_begin.py` — 8,071 B
+- `mutate_lrz_begin.py` — 8,597 B
 - `mutate_lrz_layout.py` — 6,902 B
 - `mutate_patchpoint.py` — 8,706 B
 - `mutate_r2d_clear.py` — 7,783 B
@@ -1436,4 +1438,4 @@
 
 ---
 
-**合计：966 个文件**（不含 `.git`）。
+**合计：968 个文件**（不含 `.git`）。

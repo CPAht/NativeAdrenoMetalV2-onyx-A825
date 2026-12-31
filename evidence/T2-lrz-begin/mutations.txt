@@ -1,4 +1,4 @@
-baseline: PASS lrz_begin_a825: 300 checks
+baseline: PASS lrz_begin_a825: 313 checks
 M01_flip_event_is_cache_flush: KILLED
 M02_cntl_fc_enable_dropped: KILLED
 M03_cntl_enable_dropped: KILLED
@@ -6,6 +6,9 @@ M04_buffer_pitch_not_doubled: KILLED
 M05_reuse_branch_writes_invalid_view: KILLED
 M06_slow_clear_always: KILLED
 M07_slow_clear_one_buffer: KILLED
+M26_slow_clear_color_zeroed: KILLED
+M27_slow_clear_buffer_stride_one: KILLED
+M28_slow_clear_pitch_unscaled_in_chain: KILLED
 M08_fc_dirty_gate_ignored: KILLED
 M09_dirty_fc_no_bidir_always: KILLED
 M10_budget_one_dword_short: KILLED
@@ -24,4 +27,4 @@ M22_lint_L4_dirty_without_slow_clear: KILLED
 M23_lint_L5_flip_before_enable: KILLED
 M24_lint_L7_disable_needs_zero_view: KILLED
 M25_trace_capacity_one_step: KILLED
-# 25/25 mutations KILLED
+# 28/28 mutations KILLED

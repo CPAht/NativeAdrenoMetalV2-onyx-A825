@@ -191,3 +191,14 @@
 - 勘误：T2.19 §4.3 / `r2d_clear_a825.hpp` / `GAP-ANALYSIS.md` §28.3 关于「`sizeof(fc1)` < 64 会截断到 0」的说法是错的，
   `fc1` = 4096 B（golden 实测字段 `0x40`），三处已就地改正。
 - 文档：[`T2.20-lrz-begin-20261231.md`](T2.20-lrz-begin-20261231.md)、`GAP-ANALYSIS.md` §29、`STATUS.md` §0。
+
+## 14. 2026-12-31 增补：慢清分支全链 golden + coords 语义纠正（T2.21）
+
+- 补口：T2.20 §8.5 / `GAP-ANALYSIS.md` §29.4 登记的"慢清分支未逐 dword 对拍"。
+- oracle 扩为三数组：`kGoldenLrzBeginFast`(37) / `kGoldenLrzBeginSlow`(**134**) / `kGoldenDirtyLrzFc`(41)。
+- **真错误（首轮抓到）**：`tu6_clear_lrz` 的 coords 宽度是 `lrz_pitch`（2 字节元素数）而非字节 pitch ——
+  `PITCH = lrz_pitch × 2` 与 `BR.x = lrz_pitch − 1` 是两把尺。按字节 pitch 写 255 会让 128×256 B 的 buffer
+  被按 512 B/行 清，越过缓冲区边界踩到第二个 LRZ buffer 头；dword 计数 / trace 形状 / "pitch×2" 断言都看不出来。
+- 验证：**313 checks**（+13）/ **28/28 变异 KILLED**（+M26/M27/M28）/ 全套 **60 PASS**。
+- 证据：`evidence/T2-lrz-begin/{lrz_begin_oracle.cpp,oracle-output.txt,mutations.txt}`。
+- 文档：[`T2.21-lrz-slow-chain-20261231.md`](T2.21-lrz-slow-chain-20261231.md)、`GAP-ANALYSIS.md` §30、`STATUS.md` §0。
