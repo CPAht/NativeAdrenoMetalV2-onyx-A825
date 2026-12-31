@@ -1053,6 +1053,22 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_tex)], check=True)
 
+        if (a825_dir / "src/emit_order_a825.cpp").is_file():
+            # T2.16: fragment load-order lint. Upstream #33 (8616728) showed that a graphics
+            # pipeline bind's SP_UPDATE_CNTL(.fs_state) drops an FS load queued before it, so the
+            # "load state, then bind" order every packet emitter accepts is silently lost on
+            # hardware. This lint is the sequence-level check no single emitter can make.
+            bin_order = Path(td) / "pm4_a825_emit_order_test"
+            subprocess.run(
+                cc + [
+                    str(a825_dir / "src/emit_order_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_emit_order_test.cpp"),
+                    "-o", str(bin_order),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_order)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

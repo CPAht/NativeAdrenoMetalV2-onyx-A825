@@ -1,0 +1,13 @@
+# A8XX pack 探针：证明 pinned 生成头没有 pack_A8XX_SP_UPDATE_CNTL（只有宏引用）
+# 因此上游 #99 的 SP_UPDATE_CNTL(CHIP, .cs_bindless=...) 在本 pin 下对 CHIP=A8XX 不可编译
+
+$ g++ -std=c++20 -w -I cpp/pm4-a825/include -I generated probe.cpp
+error: use of undeclared identifier pack_A8XX_SP_UPDATE_CNTL
+note: expanded from macro A8XX_SP_UPDATE_CNTL
+
+# 生成头逐字对撞 (md5)
+ours  a8xx_enums.xml.h      228af87e65e9ce1aa083dd945b3d4c8e
+pr99  a8xx_enums.xml.h      228af87e65e9ce1aa083dd945b3d4c8e
+ours  a8xx_descriptors.xml.h 2b6bf4b235a2259686d4ab292393aba3
+pr99  a8xx_descriptors.xml.h 2b6bf4b235a2259686d4ab292393aba3
+pr99  a8xx_perfcntrs.xml.h  aad02553b379047b700ff5b8b5b11632   # 我们没有这个文件

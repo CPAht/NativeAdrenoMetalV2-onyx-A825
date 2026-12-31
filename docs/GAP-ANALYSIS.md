@@ -242,7 +242,7 @@
 - **验证**：173 项断言（ASan+UBSan、`-Werror`）；9 个 golden 用例逐 dword（oracle 用 Mesa 真实 pack 宏 + `pm4_pkt7_hdr`/`pm4_pkt4_hdr`）；负向覆盖 view 的 11/11/4 位越界与**上界刚好可用**、`dir>3`、`z_func>7`、`depth_format>7`、9 入口 `NoOpenSegment`、非法事件枚举；容量覆盖 8 dword 上限下 27 dword 块 `OutOfCapacity` 且 writer 保持空、32 上限下整块正好放入；**31/31 变异 KILLED**（cpp + header 副本同时可变异）。
 - **抓到自己的三处**：① `>> 32` 变异首轮 SURVIVED，因为用例把 FC base 设成 0，改用 >32 位地址才杀死——**跨 32 位边界的输入必须出现在用例里**；② 手抄 golden 与 oracle 不一致（fc 参数不同），改成两侧同参数逐字对撞——**golden 只许从 oracle 输出贴回来**；③ `WRITE_SRC`/`WRITE_DST` 是等价变异（`EV_WRITE_USER_32B==0`、`EV_DST_RAM==0`），改成误置 `WRITE_ENABLED` / EVENT 域写死 DUMMY 才 KILLED。
 - **诚实边界**：只复现发射不复现决策（`tu6_calculate_lrz_state` 的整套位推导未转写，`lrz_track_quirk` 的 `CP_REG_WRITE(3)` 路径未建模）；`depth_format` 是字段值不是 VkFormat（`tu6_pipe2depth` 表未转写，只校验 ≤ 7）；`tu_lrz_tiling_begin` 只覆盖 fast-clear + gpu-dir-tracking 一条分支（`reuse_previous_state`、`!valid_at_start`、CB 谓词 flip、`!fast_clear` 的 `tu6_clear_lrz`/`dirty_lrz_fc` 都未落）；A8XX pack 的 `greater` 位 Mesa 从不显式设置，本仓不发明参数；无 cffdump 无真机。
-- **下一步**：T2.11 IB 统计基线、T2.12 描述符→PM4 对照表；LRZ 剩余分支（`tu6_clear_lrz` 的 `CP_MEM_TO_REG`、`dirty_lrz_fc`、CB 谓词 flip 复用 `cond_exec_pred` + `CP_RESOURCE_LIST`）。
+- **下一步**：T2.11 IB 统计基线、T2.12 描述符→PM4 对照表；LRZ 剩余分支（`tu6_clear_lrz` 的 **2×r2d Z16 清**（§23 纠错：原记作 `CP_MEM_TO_REG`，错）、`dirty_lrz_fc`、CB 谓词 flip 复用 `cond_exec_pred` + `CP_RESOURCE_LIST`）。
 - 证据：`evidence/T2-lrz/{lrz_oracle.cpp,lrz-golden.txt,run_cpp_tests.log,mutation-lrz.log}`、`docs/T2-lrz-20261231.md`。
 
 ## 20. 2026-12-31 T2 第十三步增量裁决（IB 统计 `ib_stats_a825`，双解析器基线 + 变异全杀）
@@ -254,7 +254,7 @@
 - **变异逼出来的四件事**：① 首轮 6 个 SURVIVED 全是"掩码比真实字段窄"（type0 0xC→0xE、type3 0x80FE→0x80FF、type4 offset 0x7FFFF→0x3FFFF / size 0x7F→0x3F、type7 size 0x3FFF→0x1FFF、type7 保留 nibble 被删）——自家流永远用不到字段高位，必须用"只有该宽度能编码"的头（`0x20000000`+8192、`0xC0000001`、`0x44000001`、`0x401234c1`+65、`0x7010bfff`+16383、`0x71108000`）才能压住，且这些头必须由上游编码器算，不能手拼；② `a825_type3_total_dwords/opcode` 是死代码（walker 在解码前就拒绝 type-3），杀不掉的变异正确解法是**删掉函数**而不是硬凑测试，M16/M17 改指向求和循环与上下文下界；③ 求和校验在原实现里不可构造，抽出 `check_a825_ib_stats_sum` 变成可独立校验的契约，用 7=3+4 / 6 / 8 三个方向把"削弱成 `sum < total`"杀死；④ 去掉 `+1` 的变异在 size=0 时给出零步长，walker 自旋 23 分钟——`compile_and_run` 加 `timeout=30` 计 KILLED，并把"发射器永远 +1、外部流若 0 步长需硬断言"写进边界。
 - **另一条不对称事实**：Mesa `pm4_pkt4_hdr` 把寄存器号 mask 到 `0x3FFFF`（18 位），`pkt_is_type4` 读 `0x7FFFF`（19 位）——bit18 只有外来流可能带，本仓解码器跟 `pkt_is_type4` 保持 19 位并在用例里标注"外来头"。
 - **诚实边界**：只做结构统计不判语义；两个解析器共享同一份 Mesa 理解（排除抄写错误，不排除误读）；基线数字是当刻快照，测试只断言两解析器一致、不断言绝对值；opcode 名字表有别名（92 既是 `CP_CONTEXT_REG_BUNCH` 也是 `CP_WAIT_UNTIL_READ`）；`pass` 是 `IbWriter` 语义不是硬件概念；无 cffdump 无真机回读。
-- **下一步**：T2.12 描述符→PM4 状态对照表；LRZ 剩余分支（`tu6_clear_lrz` 的 `CP_MEM_TO_REG`、`dirty_lrz_fc`、CB 谓词 flip、`tu_lrz_tiling_end`）；给 walker 补 0 步长硬断言。
+- **下一步**：T2.12 描述符→PM4 状态对照表；LRZ 剩余分支（`tu6_clear_lrz` 的 **2×r2d Z16 清**（§23 纠错：原记作 `CP_MEM_TO_REG`，错）、`dirty_lrz_fc`、CB 谓词 flip、`tu_lrz_tiling_end`）；给 walker 补 0 步长硬断言。
 - 证据：`evidence/T2-ib-stats/{ib-stats-baseline.txt,run_cpp_tests.log,mutation-ib-stats.log}`、`docs/T2-ib-stats-20261231.md`。
 
 ## 21. 2026-12-31 T2 第十四步增量裁决（描述符→PM4 状态 `desc_state_a825` + 对照表）
@@ -277,5 +277,16 @@
 - **验证**：232 项断言（ASan+UBSan、`-Werror`）；11 golden（9 layout + 2 预取）逐 dword，oracle 打印 `# size= packets=` 与 Mesa 预算对照；**38/38 killable KILLED + 1 等价经证明**；`run_cpp_tests.py` 门控接入、全套 exit 0；双解析器基线扩到 **153 用例 0 mismatch / 2160 dword / 565 包**。
 - **变异逼出的两个测试缺口**（补用例而非改断言）：① compute-only UAV 形状原本没有用例，放宽 graphics 门控不失败 → 补 `test_uav_and_empty_bindings`；② `array_size==0` 跳过被删会让 `skipped_zero_count` 多记一次，原测试只断言 `step_count` → 补断言。删 `stages==0` 跳过是**真等价**（两个门控都假、不发包、不计数），按 T2.12 立的规矩移入 `EQUIVALENT` 并做"输出逐字节相同"的正向证明。
 - **诚实边界**：无真机无 `cffdump`（golden 与发射器共享同一份 Mesa 理解，排除抄写错误不排除误读）；不复现决策（谁绑 set、谁置 `active_desc_sets`、dynamic 落哪个 reserved set、预取开不开）；`skipped_zero_count` 是本仓偏差不是 Mesa 行为；**预取区间自撞未实证**（`SP_PS_INITIAL_TEX_LOAD(i)` 的 `0xa99f+n-1` 在 `n>4` 时撞进 `SP_PS_INITIAL_TEX_INDEX_CMD(0)` 的 `0xa9a3`，Mesa 不设防，本仓只暴露 `kA825PsPrefetchNonOverlapping=4` 不禁，因无真机无法定论硬件按 `COUNT` 还是按寄存器连续解码）；`SS6_INDIRECT`/`SS6_UBO` 未建模。
-- **下一步**：并发 binning 握手整链；LRZ 剩余分支（`tu6_clear_lrz` 的 `CP_MEM_TO_REG`、`dirty_lrz_fc`、CB 谓词 flip、`tu_lrz_tiling_end`）；`SS6_INDIRECT`/`SS6_UBO`；把"等价变异"分类固化进其余 `mutate_*.py`。
+- **下一步**：并发 binning 握手整链；LRZ 剩余分支（`tu6_clear_lrz` 的 **2×r2d Z16 清**（§23 纠错：原记作 `CP_MEM_TO_REG`，错）、`dirty_lrz_fc`、CB 谓词 flip、`tu_lrz_tiling_end`）；`SS6_INDIRECT`/`SS6_UBO`；把"等价变异"分类固化进其余 `mutate_*.py`。
 - 证据：`evidence/T2-tex-load/{tex_load_oracle.cpp,tex-load-golden.txt,run_cpp_tests.log,mutation-tex-load.log}`、`docs/T2-tex-load-20261231.md`。
+
+## 23. 2026-12-31 T2 第十七步裁决（上游四线：`#154` 编译落地 / `#141`+`#99` 对撞 / LRZ 纠错 / FS 顺序 lint）
+
+- **裁决**：上一轮把 154 个上游 PR 分了档，本轮按 A 档顺序真动手，并把一条自己的错笔记钉正。结论表见 [`T2.16-upstream-borrow-20261231.md`](T2.16-upstream-borrow-20261231.md)。
+- **`#154`（同 pin ir3 补丁）**：`patch -p1` 在 T1 pin 树 8/8 文件干净应用，`ninja` 33/33 编过，`libfreedreno_ir3.a` 1,173,976 B，新增导出 `_ir3_nir_cap_icache_loop_unroll`、`_ir3_sched_set_tight_sy_cap`。**边界**：pin `85fda3b3` 的 ir3 **没有 gen8 后端**（`ir3_compiler.c`/`ir3_shader.c` 无 a8xx 表项，全目录只有 `ir3_cp.c:337` 一句注释；`air_to_nir_cabi.h:14` 自述 "not in pinned Mesa 85fda3b3"）⇒ 它只改善 A740/A750 参照路径，**不能替代抬 pin**，不给 A825 任何 IR3 能力。运行时 A/B（两套归档 + metallib 语料）未做，不报效果数字。
+- **`#141`+`#99` 对撞**：`a8xx_enums.xml.h`/`a8xx_descriptors.xml.h` 与 `#99` **md5 逐字相同**（零漂移）；上游仅多 `a8xx_perfcntrs.xml.h`（发射器不需要，T4 计数时才用）。并证明 pinned 头里 `A8XX_SP_UPDATE_CNTL` **只有宏没有 pack 函数**、struct 无 `cs_bindless`/`gfx_bindless`，因此 `#99`（`emitter.cpp:8028/8333`，且 `emitter.cpp:10775` 真实例化 `<A8XX>`）在本 pin 下对 A8XX **不可编译** ⇒ T2.12「拒绝 bindless 位、失效走 `SP_*_BINDLESS_INVALIDATE`」二次确认。
+- **LRZ 纠错（取消一条死路）**：`tu6_clear_lrz`（`tu_clear_blit.cc:2463-2505`）**不是** `CP_MEM_TO_REG` 读 FC buffer，而是 `FD_CACHE_CLEAN` + 对 `CHIP>=A7XX ? 2 : 1` 个 LRZ 缓冲各跑一次 **r2d 2D blit**（`PIPE_FORMAT_Z16_UNORM`、dst=`lrz_offset + i*lrz_buffer_size`、pitch=`lrz_pitch*2`、extent=`lrz_pitch × lrz_height*array_layers`） + 收尾 `CCU_CLEAN_COLOR|CACHE_INVALIDATE|WAIT_FOR_IDLE`。`CP_MEM_TO_REG` 在 pin 全仓仅 3 处且都不在 LRZ 路径：`tu_autotune.cc:2084`（scratch）、`tu_cmd_buffer.cc:2361`（`VSC_CHANNEL_VISIBILITY` 32 寄存器回读）、`:5270`（`VPC_SO_BUFFER_OFFSET`）。
+- **落地 `emit_order_a825`**：把 T2.15 的上游 `#33` 事实升级为序列级检查——`LoadStateFragment` 必须在 graphics bind 之后，且「load → 之后 graphics bind → 中间无第二次 FS load」判 fatal；`FsLoadSupersededByBind` 只算 warning；vertex/geometry/compute 顺序**故意不立规则**（无证据）。53 断言 + **15/15 变异 KILLED** + 门控接入（全套 **57 项 PASS**）。
+- **诚实边界**：`emit_order_a825` 只 lint，不重排任何真实字节流（我们还没有 pass 级序列）；`#154` 的效果未测；`#141` 的 A840 值一条都没抄。
+- **下一步**：T2.17 `lrz_clear_a825`（先钉 §3 的 5 条真值清单，再用 `blit_emit_a825` 组合）；`#154` 运行时 A/B；`emit_order_a825` 接进 binning 握手后的 pass 组装。
+- 证据：`evidence/T2-mesa-ir3-opt/apply-build.log`、`evidence/T2-upstream-a8xx-probe/probe.log`、`evidence/T2-emit-order/{mutation-emit-order.log,run_cpp_tests-full.log}`。

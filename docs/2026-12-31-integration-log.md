@@ -84,3 +84,22 @@
 
 **负向知识（写进 §4 就是为了别反复讨论）**：不要发明墙钟超时（`#126` revert `#124`）、不要 CPU 侧 YCbCr→BGRA 影子转换（`#127` revert `#125`）、
 `__ARM_RANGE_TLBI__`/`CTR_EL0.DIC|IDC`/`inject.conf` 里写 `#` 注释会让 SpringBoard spinner 卡死（PR69 排除 `767abf6`）。
+
+---
+
+## 7. 2026-12-31 增补：A 档四线动手（`#154` / `#141`+`#99` / LRZ 纠错 / FS 顺序 lint）
+
+详见 [`T2.16-upstream-borrow-20261231.md`](T2.16-upstream-borrow-20261231.md)。
+
+1. **`#154`**：T1 pin 树 8/8 文件 `patch` 干净应用 → `ninja` 33/33 → `libfreedreno_ir3.a` 1,173,976 B，新增导出
+   `_ir3_nir_cap_icache_loop_unroll`、`_ir3_sched_set_tight_sy_cap`。**它只覆盖 A740/A750**：pin `85fda3b3` 的 ir3 没有
+   gen8 后端（无 a8xx chip 表项；`air_to_nir_cabi.h` 自述 "not in pinned Mesa 85fda3b3"），因此**不替代抬 pin**。
+   补丁原件 vendor 进 `reference/mesa-85fda-ir3-opt/`（含出处）。
+2. **`#141`/`#99` 对撞**：`a8xx_enums.xml.h`/`a8xx_descriptors.xml.h` 与 `#99` **md5 相同**（零漂移），上游只多
+   `a8xx_perfcntrs.xml.h`；`A8XX_SP_UPDATE_CNTL` **只有宏没有 pack 函数**、struct 无 bindless 字段 ⇒ `#99` 的
+   A8XX 实例化路径在本 pin 编不过。我们 T2.12 的拒绝决策二次确认。
+3. **LRZ 纠错**：`tu6_clear_lrz` = `FD_CACHE_CLEAN` + 2×r2d Z16 清（A7XX+ 两个 LRZ 缓冲）+ 收尾
+   `CCU_CLEAN_COLOR|CACHE_INVALIDATE|WAIT_FOR_IDLE`；`CP_MEM_TO_REG` 只用于 VSC 可见性/autotune/SO 偏移回读。
+   GAP 里三处旧笔记已标注纠错，T2.17 按"复用 `blit_emit_a825`"设计，前置 5 条真值清单已列。
+4. **落地代码**：`emit_order_a825.{hpp,cpp}` + `tests/pm4_a825_emit_order_test.cpp`（53 断言）+
+   `tools/mutate_emit_order.py`（**15/15 KILLED**）+ 门控接入 → 全套 `run_cpp_tests.py` **57 项 PASS、exit 0**。

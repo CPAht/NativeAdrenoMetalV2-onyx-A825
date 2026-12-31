@@ -1,0 +1,20 @@
+# #154 (8558ee1) mesa-85fda-ir3-opt.patch 在 T1 Mesa 树上的应用与编译实录
+# 日期 2026-12-31  目标树 /Users/ht/WorkBuddy/mesa-gen8-a825-t1/mesa (源 tarball, 非 git)
+# 补丁源 UniXNU/NativeMetal PR#154 commit 8558ee1, 作者 ye3912, 1261 行 / 8 文件
+
+$ patch -p1 --dry-run < mesa-85fda-ir3-opt.patch
+
+== dry-run 结果：8 个文件全部 patching file（无 fuzz/reject）==
+== 应用后增量编译 ==
+ninja: no work to do.
+
+== 新导出符号 ==
+0000000000000610 T _ir3_nir_cap_icache_loop_unroll
+0000000000000000 T _ir3_sched_set_tight_sy_cap
+
+== 归档大小 ==
+-rw-r--r--  1 ht  staff  1173976 Dec 31 15:26 /Users/ht/WorkBuddy/mesa-gen8-a825-t1/build-host/src/freedreno/ir3/libfreedreno_ir3.a
+
+== 关键判断：pin 的 ir3 是否含 gen8 后端 ==
+grep -rn 'a8xx|gen8' src/freedreno/ir3/*.{c,h} -> 仅 ir3_cp.c:337 一句注释，无 a8xx chip 表项
+/Users/ht/WorkBuddy/mesa-gen8-a825-t1/mesa/src/freedreno/ir3/ir3_cp.c:337:       * behave the way you'd expect on gen8.  Instead of "chopping"

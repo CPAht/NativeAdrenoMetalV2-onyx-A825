@@ -31,16 +31,16 @@
 
 - `README.md` — 34,846 B
 
-## `docs` (28 个文件)
+## `docs` (29 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 10,880 B
+- `2026-12-31-integration-log.md` — 12,465 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 47,225 B
-- `GAP-ANALYSIS.md` — 71,257 B
-- `STATUS.md` — 39,412 B
+- `FILE-INDEX.md` — 47,798 B
+- `GAP-ANALYSIS.md` — 74,568 B
+- `STATUS.md` — 40,032 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
@@ -59,6 +59,7 @@
 - `T2-sync-wait-20261231.md` — 12,907 B
 - `T2-sysmem-msaa-20261231.md` — 24,720 B
 - `T2-tex-load-20261231.md` — 10,811 B
+- `T2.16-upstream-borrow-20261231.md` — 10,954 B
 - `TRUTH.md` — 8,910 B
 - `UPSTREAM-PR-AUDIT-20261231.md` — 36,574 B
 
@@ -158,6 +159,11 @@
 - `mutation-desc-state.log` — 1,160 B
 - `run_cpp_tests.log` — 5,883 B
 
+## `evidence/T2-emit-order` (2 个文件)
+
+- `mutation-emit-order.log` — 617 B
+- `run_cpp_tests-full.log` — 5,964 B
+
 ## `evidence/T2-gmem-emit` (4 个文件)
 
 - `gmem-emit-golden.txt` — 121,539 B
@@ -197,6 +203,10 @@
 - `lrz_oracle.cpp` — 9,208 B
 - `mutation-lrz.log` — 1,145 B
 - `run_cpp_tests.log` — 5,670 B
+
+## `evidence/T2-mesa-ir3-opt` (1 个文件)
+
+- `apply-build.log` — 1,022 B
 
 ## `evidence/T2-patchpoint` (4 个文件)
 
@@ -253,6 +263,10 @@
 - `run_cpp_tests.log` — 5,930 B
 - `tex-load-golden.txt` — 1,845 B
 - `tex_load_oracle.cpp` — 17,905 B
+
+## `evidence/T2-upstream-a8xx-probe` (1 个文件)
+
+- `probe.log` — 742 B
 
 ## `evidence/T2-upstream-sync` (2 个文件)
 
@@ -675,6 +689,10 @@
 - `build.sh` — 16,845 B
 - `env.sh` — 2,749 B
 
+## `reference/mesa-85fda-ir3-opt` (1 个文件)
+
+- `mesa-85fda-ir3-opt.patch` — 47,041 B
+
 ## `reference/snapintosh-adreno-a8xx-regs` (2 个文件)
 
 - `AdrenoA8xxRegs.h` — 562,265 B
@@ -1074,11 +1092,12 @@
 - `adreno_pm4.xml` — 94,755 B
 - `ocmem.xml` — 1,783 B
 
-## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (22 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (23 个文件)
 
 - `blit_emit_a825.hpp` — 6,943 B
 - `desc_state_a825.hpp` — 8,214 B
 - `descriptors_a825.h` — 9,977 B
+- `emit_order_a825.hpp` — 3,954 B
 - `emitter_a825.hpp` — 2,696 B
 - `fail_site.hpp` — 1,394 B
 - `gmem_a825.h` — 8,153 B
@@ -1099,11 +1118,12 @@
 - `ubwc_a825.h` — 9,149 B
 - `vsc_state_emit_a825.hpp` — 10,940 B
 
-## `source/nativemetal-825/cpp/pm4-a825/src` (20 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/src` (21 个文件)
 
 - `blit_emit_a825.cpp` — 10,285 B
 - `desc_state_a825.cpp` — 7,765 B
 - `descriptors_a825.cpp` — 45,991 B
+- `emit_order_a825.cpp` — 4,091 B
 - `emitter_a825.cpp` — 7,286 B
 - `gmem_a825.cpp` — 18,289 B
 - `gmem_emit_a825.cpp` — 35,161 B
@@ -1122,11 +1142,12 @@
 - `ubwc_a825.cpp` — 25,034 B
 - `vsc_state_emit_a825.cpp` — 15,001 B
 
-## `source/nativemetal-825/cpp/pm4-a825/tests` (21 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/tests` (22 个文件)
 
 - `pm4_a825_blit_vsc_test.cpp` — 48,009 B
 - `pm4_a825_desc_state_test.cpp` — 20,156 B
 - `pm4_a825_descriptors_test.cpp` — 34,946 B
+- `pm4_a825_emit_order_test.cpp` — 9,576 B
 - `pm4_a825_emitter_test.cpp` — 18,143 B
 - `pm4_a825_gmem_emit_test.cpp` — 149,296 B
 - `pm4_a825_gmem_test.cpp` — 209,764 B
@@ -1289,11 +1310,12 @@
 
 - `schema_layout_test.cpp` — 14,690 B
 
-## `source/nativemetal-825/tools` (17 个文件)
+## `source/nativemetal-825/tools` (18 个文件)
 
 - `generate_rd_manifest.py` — 16,146 B
 - `ib_stats_baseline.py` — 11,603 B
 - `mutate_desc_state.py` — 11,687 B
+- `mutate_emit_order.py` — 5,465 B
 - `mutate_ib_stats.py` — 10,806 B
 - `mutate_ib_validate.py` — 6,429 B
 - `mutate_lrz.py` — 10,453 B
@@ -1302,7 +1324,7 @@
 - `mutate_store_load_pred.py` — 7,215 B
 - `mutate_sync.py` — 8,791 B
 - `mutate_tex_load.py` — 16,368 B
-- `run_cpp_tests.py` — 45,195 B
+- `run_cpp_tests.py` — 46,041 B
 - `run_objc_tests.py` — 7,688 B
 - `rust_arm64e_pac.cpp` — 5,798 B
 - `verify_mesa_pin.py` — 4,727 B
@@ -1346,4 +1368,4 @@
 
 ---
 
-**合计：903 个文件**（不含 `.git`）。
+**合计：913 个文件**（不含 `.git`）。

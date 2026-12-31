@@ -1,0 +1,17 @@
+baseline: PASS pm4_a825_emit_order_test: 53 checks
+M01_compute_bind_not_a_bind: KILLED
+M02_any_event_is_a_bind: KILLED
+M03_no_preceding_bind_allowed: KILLED
+M04_compute_bind_after_check_inverted: KILLED
+M05_later_bind_search_empty: KILLED
+M06_later_bind_ignored: KILLED
+M07_reestablish_search_range: KILLED
+M08_superseded_and_dropped_swapped: KILLED
+M09_dropped_not_fatal: KILLED
+M10_warning_counted_as_fatal: KILLED
+M11_first_finding_overwritten: KILLED
+M12_null_guard_dropped: KILLED
+M13_wrong_stage_linted: KILLED
+M14_fs_load_counter_doubled: KILLED
+M15_prev_bind_skips_index_zero: KILLED
+# 15/15 mutations KILLED
