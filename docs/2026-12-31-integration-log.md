@@ -329,3 +329,25 @@
 
 **未做**：系统镜像（`mkimage26.py`）、`boot_b` 打包与刷机、内核跟到 24B119、`HakiosMetal` 用 24B119 重编。
 **未刷机、未改内核。**
+
+## 21. A2 第 3 步：24B119 系统镜像（`--metal`，7.17 GiB）+ fastboot 稀疏包（2026-12-31 深夜）
+
+**共享缓存先去 PAC**：`pacstrip cache $IOS/dyld-strip …`（82 个 CodeDirectory / 381,035 页哈希重算；
+WebCore 的 FJCVTZS 139 处、MobileAssetDaemon 的 EOR3/XAR 等）。删 `.symbols/.atlas/.map` 省 1.5 GB。
+
+**第一次打包装不下**：9,117,630,464 B（8.49 GiB）> `darwin-write.py` 的 `SYSTEM_END`=2,042,368 blocks
+（7.79 GiB）。不是传输问题，是位置不够。
+
+**第二次**：本地副本 `mkimage26-24b119.py` 加 `EXTRA_LEFT_OUT`（前缀表，命中不收但留 Info.plist），
+砍 13 处与点屏无关的资源（MediaAnalysis/VisualLookUp/EmbeddingCore/VoiceServices/AppleDepth/CVNLP/
+NanoUniverse/iWorkImport/TextToSpeechMauiSupport/GeoServices/TextRecognition/ExtensionKit/Assistant）：
+7,694,745,600 B = 1,878,600 blocks（7.17 GiB），余量 163,768 blocks ≈ 640 MB。
+151,759 文件 / 3,219 arm64e 被 pacstrip 改写 / 6,513 空 .lproj / LaunchDaemons 551。
+
+**校验**：`apfs-tool info/ls/stat`；`/sbin/launchd` 是我们的 stage0、`launchd.darwin` 留档、
+`HakiosMetal.bundle` 是指向 `/hakios/lib/` 的链接、`HakiosImageID` 每次构建新 UUID。
+
+**稀疏包**：`make_sparse.py`（上一轮同一脚本）→ 7,669,749,880 B / 1,885 chunks / crc 223b51ba。
+
+**风险登记**：FIPS 自检值仍是 23G90 的（`fips26.py` 说明里写着 24B119 要从首启日志取两行补）；
+HakiosMetal 仍 26.6.2 二进制；App cryptex 未进镜像。**未刷机。**

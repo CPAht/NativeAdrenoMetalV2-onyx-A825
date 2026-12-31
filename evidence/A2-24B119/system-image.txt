@@ -1,0 +1,74 @@
+# A2 第 3 步：24B119 的系统镜像做出来了，并按 fastboot 上限压到能装的尺寸（2026-12-31 深夜）
+
+产物（都在 `/Users/ht/WorkBuddy/refs/ios24b119/`）
+  system27.2.apfs             7,694,745,600 B = 1,878,600 blocks × 4096（7.17 GiB）
+  system27.2-24B119.sparse.img 7,669,749,880 B（1,878,600 blocks / 1,885 chunks / crc 223b51ba）
+  image-tree/                15 GB（打包前的树，可删）
+
+## 0. 先在共享缓存上把 PAC 去掉
+
+24B119 的 dyld 共享缓存（SystemOS 卷里 5.6 GB、86 个分片）不能直接进镜像：里面的 arm64e 代码带 PAC，
+我们的内核不认。用参考项目自己的工具，不写新代码：
+
+  ./arch/arm64/tools/pacstrip cache $IOS/dyld-strip /tmp/sys24b/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64e*
+  # 82 个 CodeDirectory、381,035 个页哈希重算；只有 16 个映像含被改写的指令
+  #   WebCore: FJCVTZS 139 处；MobileAssetDaemon: EOR3/BCAX 35、RAX1 5、XAR 24；
+  #   libsystem_m.dylib: LDRAA 1、LDAPUR 3、LDAPURS 4、FCMLA 1、EOR3 7、XAR 1；PeridotDepth: FCMLA 4
+  # 顺手删掉 .symbols/.atlas/.map（mkimage 会把目录里每个文件都链进镜像，白占 1.5 GB）
+  # 注意：pacstrip cache 要求 OUTDIR 先存在，否则 "No such file or directory"
+
+## 1. 第一次打包：做出来了，但装不下
+
+  mkimage26.py --metal  →  9,117,630,464 B = 2,225,984 blocks（8.49 GiB）
+  233,870 文件 / 3,635 个 arm64e 被 pacstrip 改写 / cache 用 dyld-strip
+
+问题：闪存上给 Darwin 系统卷的位置是 `darwin-write.py` 的 `SYSTEM_END = 2,042,368 blocks`
+= 8,368,851,968 B（7.79 GiB）。8.49 GiB **超了 744 MB**，写不进去。
+（日志里 "exceeds single-download 4 GiB fastboot limit" 是另一件事：传输要分包，不是装不下。）
+
+## 2. 减掉 13 处与「点亮屏幕」无关的资源，第二次打包
+
+做法：不动上游 `mkimage26.py`，做本地副本 `mkimage26-24b119.py`，加一个 `EXTRA_LEFT_OUT` 环境变量
+（前缀表，命中则不收，但保留每处的 `Info.plist`，免得框架加载时找不到自己），用 `EXTRA_LEFT_OUT` 传清单。
+砍掉的是纯 ML / 视觉 / 语音 / 办公 / 地图 / 扩展宿主，桌面这条路径一个都不用：
+
+  PrivateFrameworks/{MediaAnalysis(272M), VisualLookUp(206M), EmbeddingCore(191M), VoiceServices(151M),
+                     AppleDepth(148M), CVNLP(122M), NanoUniverse(121M), iWorkImport(121M),
+                     TextToSpeechMauiSupport(117M), GeoServices(108M), TextRecognition(97M)}
+  System/Library/ExtensionKit(218M)
+  System/Library/Assistant(360M)          # Siri 的 UI 资源
+
+  mkimage26-24b119.py --metal  →  7,694,745,600 B = 1,878,600 blocks（7.17 GiB）
+  151,759 文件 / 35,712 目录 / 2,757 符号链接 / 3,219 个 arm64e 被 pacstrip 改写 / 6,513 个空 .lproj
+  余量：SYSTEM_END - 1,878,600 = **163,768 blocks ≈ 640 MB**
+
+## 3. 校验（内核自己的 APFS 读代码，`apfs-tool`）
+
+  info  → 容器 1,878,600 blocks；卷 System：files 151,759 / dirs 35,712 / symlinks 2,757；
+          tree 580,307 records；blocks used 1,872,448
+  ls /  → usr bin sbin etc→private/etc System var→private/var Library private dev hakios tmp Applications
+  stat /sbin/launchd         → 我们的 stage0（100755）
+  stat /sbin/launchd.darwin  → Apple 的原件留档
+  ls /System/Library/LaunchDaemons → 551 条（jobs26 的 589 个里，落在系统卷的那些）
+  stat /System/Library/Extensions/HakiosMetal.bundle → 符号链接（→ /hakios/lib/HakiosMetal.bundle）
+
+  镜像里的身份：/System/Library/CoreServices/HakiosImageID（每次构建新 UUID，var_store 靠它判断
+  「闪存上的系统镜像还是不是它上次跑的那个」）
+
+## 4. 诚实边界（会影响第一次上机）
+
+- **`--metal` 的 .metallib 只到框架层**：被 EXTRA_LEFT_OUT 砍掉的那些框架的 metallib 也不在，
+  它们本来就不用；但**没有任何一张 24B119 的 Metal 着色器在这台机器的 GPU 上跑过**。
+- **FIPS 自检**：`fips26.py` 里的 STORED/COMPUTED 两个值是 26.6.2(23G90) 的，24B119 的没有。
+  launchd 的 boot task `fips`（cc_fips_test）失败会停系统。第一次上机要么它在 jobs 里没被当 boot task，
+  要么就停在这儿——真出现就照 `fips26.py` 的说明，从日志里取 "In variable"/"MAC generated" 两行补进来。
+- **HakiosMetal 仍是 26.6.2 时代编的**（obj27 那个 23 MB arm64e bundle），没有在 Metal 383.1.2 上验过。
+- **App cryptex 没进镜像**：Safari 系 daemon 只有 plist 没有程序。
+- 镜像只覆盖 `0..1,878,599` 块，`darwin` 分区剩余部分是给内核写数据卷用的，本轮没动。
+
+## 5. 下一步（第 4 步，未做）
+
+  1) `boot_b` 打包：内核 + 设备树 + ramdisk + 现有 loader，boot-arg 指向闪存上的系统镜像
+  2) `fastboot flash ios system27.2-24B119.sparse.img`（上一轮同类镜像 5.46 GB / 7 个稀疏包 / 133 s；
+     这次 7.67 GB，估计 ~190–260 s）
+  3) 起机取 `[NM-V2]` 与 `FENCE-DONE` 行；桌面出来才算 S5-b 的 G-3
