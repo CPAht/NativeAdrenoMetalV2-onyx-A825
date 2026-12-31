@@ -80,4 +80,4 @@
 | 1 | 24B119 的 arm64e 库（`inj26-24b119.sh`，31 个） | ✅ 31/31 arm64e |
 | 2 | 24B119 的 root 镜像与 jobs（`root26-darwin.sh`，`BOARD=onyx`） | ✅ `root26-darwin.apfs` 5022 blocks / `flashboot.apfs` 4 MiB / `jobs26` 589 |
 | 3 | 24B119 的系统镜像（`mkimage26.py` + `LAUNCHDAEMONS=$IOS/jobs26`） | ✅ `system27.2.apfs` 1,878,600 blocks（7.17 GiB，余量 640 MB）+ `system27.2-24B119.sparse.img` 7.67 GB；151,759 文件 / 3,219 arm64e 已 pacstrip / 551 个 LaunchDaemons |
-| 4 | `boot_b` 打包 → 刷 → 进桌面 → 取 `FENCE-DONE`（S5-b 的 G-3） | ❌ 未做 |
+| 4 | `boot_b` 打包 → 刷 → 进桌面 → 取 `FENCE-DONE`（S5-b 的 G-3） | 🟡 打包+刷写+起机已完成：`out-24b119/boot_b-24b119-avb.img`（label `ios-onyx-24b119-v1`，sha256 `87e6921c…`，内核沿用已验证的 `19189a85…`，根/系统卷换 24B119）+ `fastboot flash ios` 24B119 稀疏包 10 包 / 189.4 s + `fastboot flash boot_b` 96 MiB / 2.5 s + 活动槽 b；**屏幕与内核日志证据未取，S5-b 仍 🔴**（见 `evidence/A2-24B119/boot-image.txt`） |

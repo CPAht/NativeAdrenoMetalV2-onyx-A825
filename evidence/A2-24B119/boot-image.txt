@@ -1,0 +1,125 @@
+# A2 第 4 步：24B119 的 boot_b 打包、刷机与第一次起机（2026-12-31 晚）
+
+本轮把 A2 的最后一步做出来并真的写进了手机：`ios` 分区刷 24B119 系统镜像，`boot_b` 刷新的
+ios-hyper 引导镜像（24B119 的 root/flashboot + 已验证的本地内核）。**屏幕结果尚未取到**，本文件的
+结论边界见 §7，不把「刷成功」写成「进桌面」。
+
+## 0. 本轮的单变量决定：只换用户态，不换内核
+
+先盘清两条并行的线，避免把「内核挂死」和「用户态不兼容」混成一句：
+
+| 线 | 内核 | 根镜像 | 系统卷 | 真机记录 |
+|---|---|---|---|---|
+| 本地线（26.6.2 时代，已进桌面） | `xnu-12377` 混合构建 + `wlfw.o`，22,291,328 B，sha256 `19189a85…` | 26.6.2 `root26-darwin.apfs` 29,126,656 B | 26.6.2 `system26` | v7-touch2（`4d4a82d0…`）真机进 SpringBoard、菜单、触控、Metal 提交 |
+| 参考线（defixoff/hakios-onyx-27.2 驱动替换） | 参考 `kernel/build.sh`，`BOOT_LINE_LENGTH` 补丁到 608，22,225,808 B，sha256 `8601aca4…` | 参考 root 12,079,104 B | `system27-v10` | v1 cmdline 超长 / v2 传路径字符串 / v3 跳转后黑屏 / v4 加 8 s hung 检测仍无日志 / **v5-topodbg 起机后 IOSHLOG2 全 0，无任何内核日志** |
+
+参考线的死点在**内核早期**（`jumping to 8c35864a8` 之后没有 `kernel returned`、没有 hung 报告、没有任何
+日志），不是用户态。所以本轮不去动内核：用已经在这台机器上跑通过桌面的本地内核 `19189a85`，**只把用户态
+换成 24B119**（root26-darwin.apfs / flashboot.apfs / system27.2.apfs），让第一次起机的差异只剩「用户态版本」
+一个变量。内核要不要切 `xnu-13432` 仍是 `TARGET.md` G-5 的独立决策。
+
+内核二进制不是重新编的：从真机验证过的 `deploy27/out-v7-touch2/boot-ios-avb.img` 的 XNUP payload 里
+原样取出（`kernel` 条目 22,291,328 B，sha256 与 12-30 那份 `19189a85…` 逐字一致），避免引入新的构建差异。
+
+## 1. loader 用 v8（带 24B119 需要的 4 个设备树属性）
+
+参考线在 v3 挖出的坑：24B119 的 `libimage4` / `cryptexd` 要求 loader 在设备树里写
+`crypto-hash-method=sha2-384`、`security-domain=1`、空 `/chosen/manifest-properties`、CPU `cluster-type`，
+旧 v7 菜单 loader 没写这些。那份补丁已经落在 `refs/ios-onyx/arch/arm64/boot/src/run.c` 里并重编成
+`loader-menu-mi8-v8-dt.bin`（3,635,848 B，sha256 `8d5cbf97…`，`LOADER_CFLAGS="-DPAYLOAD_BASE=0xA8000000ULL"`，
+`--menu 0f100000:101:8 --autoboot boot_b`）。本轮直接用它，比 v7 只多这 4 个属性。
+
+## 2. 打包（`tools/ios-hyper/mkrecovery.py` + `mkavbfooter.py`，都是参考仓现成工具）
+
+`--base` 必须是**没有 8 MiB 以后 IOSHBOOT 包**的干净 boot 镜像。手上只有整包 64 MB 的
+`out-v7-touch2/boot-ios.img`，按 Android boot v4 的头自己算镜像长度截断：
+
+```
+kernel_size 3,013,928  ramdisk 5(dummy)  header_version 4  signature 4096
+size = 4096 + align(3,013,928,4096) + align(5,4096) + align(4096,4096) = 3,026,944
+→ base-clean.img 3,026,944 B（截到 8 MiB 包之前，零字节，符合 mkrecovery 的前置断言）
+```
+
+```
+python3 refs/ios-onyx/tools/ios-hyper/mkrecovery.py \
+  --base base-clean.img \
+  --loader-payload deploy27/loader-menu-mi8-v8-dt.bin \
+  --kernel kernel-v7 \
+  --root refs/ios24b119/root26-darwin.apfs \
+  --resident refs/ios24b119/flashboot.apfs \
+  --cmdline "$(cat cmdline.txt)" \
+  --label ios-onyx-24b119-v1 --max 100663296 -o boot_b-24b119-raw.img
+# boot_b-24b119-raw.img: 55,451,648 B (boot 3,031,040, resident 4,194,304, payload 42,862,056)
+
+python3 refs/ios-onyx/tools/ios-hyper/mkavbfooter.py boot_b-24b119-raw.img \
+  --stock-vbmeta boot_a-vbmeta.bin --partition-size 100663296 -o boot_b-24b119-avb.img
+# 100,663,296 B; boot image 3,031,040 B hashed, vbmeta 768 B at 3,031,040,
+# rollback 1790812800, 3 properties copied
+# sha256 87e6921ccd3ae0402343711de04102e8752dabad2159d794a7200e1887367b70
+```
+
+- 原厂 `boot_a` 的 vbmeta 是从备份 `onyx-toolkit/backup/boot_a.img` 的 AVBf footer 里取的
+  （offset 36,823,040 / 2,368 B，magic `AVB0`）；`vbmeta_a == vbmeta_b`，所以 boot_b 用它同一份参数。
+- 产物目录 `/Users/ht/WorkBuddy/ios-onyx-build/deploy27/out-24b119/`：
+  `boot_b-24b119-raw.img`、`boot_b-24b119-avb.img`、`base-clean.img`、`kernel-v7`、`cmdline.txt`、
+  `boot_a-vbmeta.bin`、`boot_b-before-24b119.img`（刷前备份）。
+
+## 3. 镜像结构复核（不只看大小，逐字段验）
+
+```
+0x0000000  Android boot v4 头 1584 B + gzip(shim 4096 + UEFI 3 MiB + XNUP{loader.efi,menu,autoboot}) + dtb
+0x0800000  IOSHBOOT 头 136 B  label "ios-onyx-24b119-v1"   header FNV ok
+0x0801000  resident  4,194,304 B  fnv ok  sha256 2b2879da2fd028112be22e12ef5391b2c2247e556dcd587b61fc3ad3f8dccbef
+0x0841000  XNUP  payload 42,862,056 B  fnv ok
+             kernel   22,291,328 B  sha256 19189a85e9d63d4914bff32958ede9000f2965487610e5a422739a790868ae8a
+             ramdisk  20,570,112 B  sha256 987f9cb3c28d2cf494e908a0aa80e8f5c09bcd465d31311635f9520314c9d7b1
+             cmdline       505 B (504 字符 + NUL)
+末尾       AVBf footer（64 B，指向 3,031,040 处的 768 B vbmeta）
+```
+
+cmdline 长度核算是这轮必须先算的硬门限：loader 会在用户串前面加
+`debug=0x8 lowdma=… lowdma_mb=128 rd=md0 ufs_shared_pa=…` 共 82 B（`battery=1` 时再加 37 B，本轮
+cmdline 里是 `vbat=1 battmgr=0`，不命中）。504 + 82 = **586 ≤ 607**（`BOOT_LINE_LENGTH 608`），余 21 B。
+参考线 v1 就是 526 + 119 = 645 越界，`run.c` 直接 `return 0` 不启动内核。
+
+## 4. 刷机（真机实测，不是推断）
+
+```
+参考：current-slot 已是 b（HyperOS 的 /data/adb/service.d/ios-hyper.sh 在 8 s 后按 boot_b 8 MiB 的
+      IOSHBOOT 标记把活动槽设回 b）；Android 侧 root（KernelSU）可用；
+      ios 分区 = /dev/block/sda35，partition-size 0x3FFFFF9000 = 274,877,874,176 B（256 GiB，装得下 7.67 GB）
+
+fastboot flash ios refs/ios24b119/system27.2-24B119.sparse.img
+  Sending sparse 'ios' 1/10 … 10/10，Finished. Total time: 189.390 s
+  （开头 "Fetching super … FAILED (unknown command)" 是已知噪音；"skip copying ios image avb footer
+   due to sparse image" 正常，稀疏包不带 AVB）
+
+fastboot flash boot_b out-24b119/boot_b-24b119-avb.img
+  Sending 'boot_b' (98304 KB) OKAY [2.377s] / Writing OKAY [0.092s] / Finished 2.505 s
+
+fastboot getvar current-slot → b
+fastboot reboot
+```
+
+刷前把当时的 `boot_b` 整分区 dump 成 `boot_b-before-24b119.img`（100,663,296 B，
+sha256 `bc1554c1a161b1d96ad080fe44ad7ec002a699d05afeddcae6ec3e42957b8a9c`）。它里面是参考线的
+`ref-onyx-27.2-drivers-v5-topodbg`（kernel 22,225,808 B / ramdisk 12,079,104 B / cmdline 472 B），
+是这一轮之前手机上的实际内容，回退时直接 `dd` 回去即可；更早的回退件仍是
+`deploy27/out-v18-gkdiag/boot-ios-avb.img`（`05edb767…`）。
+
+## 5. 刷写后的观测（截至本文件写完）
+
+- 起机后 45 s / 120 s / 300 s 三次 `system_profiler SPUSBDataType`：**没有任何手机 USB 设备**，
+  `adb devices` / `fastboot devices` 均空。这本身**不能判成败**：本轮 payload 是
+  `loader.efi + menu + autoboot`，没有 `--usb` 条目，菜单期本来就不枚举 USB；内核挂死黑屏时也不枚举。
+- 因此本轮**没有**屏幕/日志证据，`[NM-V2]` 与 `FENCE-DONE` 更没有取。S5-b 仍是 🔴。
+
+## 6. 下一步（按证据分叉，不猜）
+
+1. **屏幕是双系统菜单** → 点「Boot into iOS」，看是进 SpringBoard 还是黑屏。
+2. **屏幕是黑屏 / 卡在 loader 文字** → 手机断电重进 Android（菜单里选 HyperOS），
+   `dd if=/dev/block/by-name/boot_b bs=1M skip=93 count=1` 取 `IOSHLOG2`（loader 在 `SILENCE_SECONDS`
+   之后把内核日志落回 boot_b），据此判「内核早期挂」还是「launchd 起不来」。
+3. **真进桌面** → 立刻取 `[NM-V2]`/`FENCE-DONE` 与 `uname`，S5-b 才能从 🔴 变 🟢；
+   注意 24B119 首启可能跑 `cc_fips_test`（`fips26.py` 的 STORED/COMPUTED 还是 23G90 的值），
+   日志里出现 `FIPS` 失败就先把两行真值补进去。

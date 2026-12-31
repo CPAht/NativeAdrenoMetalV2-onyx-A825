@@ -351,3 +351,36 @@ NanoUniverse/iWorkImport/TextToSpeechMauiSupport/GeoServices/TextRecognition/Ext
 
 **风险登记**：FIPS 自检值仍是 23G90 的（`fips26.py` 说明里写着 24B119 要从首启日志取两行补）；
 HakiosMetal 仍 26.6.2 二进制；App cryptex 未进镜像。**未刷机。**
+
+## 22. A2 第 4 步：24B119 的 boot_b 打包 + 刷机 + 第一次起机（2026-12-31 晚）
+
+**先定单变量**：手机上刷前跑的是参考线 `ref-onyx-27.2-drivers-v5-topodbg`，而参考线 v3/v4/v5 的日志都停在
+`jumping to 8c35864a8` 之后——没有 `kernel returned`、没有 hung 报告、`IOSHLOG2` 全 0 ⇒ 参考内核早期挂死。
+所以这轮不动内核：内核原样从真机验证过的 `out-v7-touch2/boot-ios-avb.img` 的 XNUP `kernel` 条目取出
+（22,291,328 B，sha256 `19189a85…`，与 12-30 那份逐字一致），只把用户态换成 24B119
+（`root26-darwin.apfs` 20,570,112 B / `flashboot.apfs` 4,194,304 B / `system27.2.apfs`），
+内核要不要切 `xnu-13432` 继续挂在 `TARGET.md` G-5。
+
+**loader 用 v8**：`loader-menu-mi8-v8-dt.bin`（3,635,848 B，`8d5cbf97…`）——它在 v7 基础上补了 24B119 的
+`libimage4`/`cryptexd` 要的 4 个设备树属性（`crypto-hash-method=sha2-384`、`security-domain=1`、
+空 `/chosen/manifest-properties`、CPU `cluster-type`）。
+
+**打包**：`mkrecovery.py` 的 `--base` 必须是没 8 MiB 包的干净镜像，手上只有整包 64 MB 的
+`boot-ios.img`，按 boot v4 头自算长度截成 `base-clean.img` 3,026,944 B（4096+align(3,013,928)+align(5)+align(4096)）。
+产物 `boot_b-24b119-raw.img` 55,451,648 B（boot 3,031,040 / resident 4,194,304 / payload 42,862,056），
+`mkavbfooter.py` 补 AVB（原厂 `boot_a` footer 里的 2,368 B vbmeta，rollback 1790812800，algorithm NONE）
+→ `boot_b-24b119-avb.img` 100,663,296 B，sha256 `87e6921ccd3ae0402343711de04102e8752dabad2159d794a7200e1887367b70`。
+
+**逐字段复核**（不只看大小）：IOSHBOOT 头 FNV、resident FNV（`2b2879da…`）、payload FNV、
+payload 内 kernel/ramdisk/cmdline 三段 sha256 全部对上；cmdline 504 字符 + loader 前缀 82 B = 586 ≤ 607
+（参考线 v1 就是 526+119=645 越界，`run.c` 直接不启动内核）。
+
+**刷机**：`ios` 分区 = `/dev/block/sda35`，partition-size `0x3FFFFF9000`（256 GiB）。`fastboot flash ios`
+稀疏包 10 包 / **189.390 s**；`fastboot flash boot_b` 96 MiB / **2.505 s**；`current-slot b`；`fastboot reboot`。
+刷前把旧 `boot_b`（v5）整分区 dump 成 `boot_b-before-24b119.img`，sha256 `bc1554c1…`，回退直接 dd 回去。
+
+**观测边界**：起机后 45/120/300 s 三次 USB 枚举都没有手机设备，`adb`/`fastboot` 均空。这**不能判成败**——
+本轮 payload 没有 `--usb` 条目，双系统菜单期本来就不枚举 USB；内核黑屏时也不枚举。
+**本轮没有屏幕/内核日志证据，S5-b 仍 🔴。** 下一步按证据分叉：菜单→点 iOS；黑屏→回 Android 读
+`boot_b` 93 MiB 的 `IOSHLOG2`；进桌面→立刻取 `[NM-V2]`/`FENCE-DONE`，并注意 24B119 首启的 `cc_fips_test`
+（`fips26.py` 的 STORED/COMPUTED 还是 23G90 的值）。
