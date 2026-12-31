@@ -1,0 +1,66 @@
+### GPU OPP ladder (per speed bin)
+bin0 lvl0: 1150 MHz level=432 bus=11..11 acd=0xa8285ffd
+bin0 lvl1: 1100 MHz level=416 bus=11..11 acd=0x88295ffd
+bin0 lvl2: 1050 MHz level=400 bus=11..11 acd=0x882a5ffd
+bin0 lvl3:  937 MHz level=384 bus=9..11 acd=0x882a5ffd
+bin0 lvl4:  873 MHz level=320 bus=7..11 acd=0xa82a5ffd
+bin0 lvl5:  763 MHz level=256 bus=7..9 acd=0x882b5ffd
+bin0 lvl6:  688 MHz level=224 bus=4..7 acd=0x882b5ffd
+bin0 lvl7:  644 MHz level=192 bus=4..7 acd=0xa82b5ffd
+bin0 lvl8:  510 MHz level=128 bus=2..6 acd=0xc02c5ffd
+bin0 lvl9:  362 MHz level=64 bus=1..3 acd=0xc8295ffd
+bin0 lvl10:  264 MHz level=56 bus=1..3 acd=0xc8295ffd
+bin1 lvl0: 1025 MHz level=416 bus=11..11 acd=0x88295ffd
+bin1 lvl1:  937 MHz level=384 bus=9..11 acd=0x882a5ffd
+bin1 lvl2:  873 MHz level=320 bus=7..11 acd=0xa82a5ffd
+bin1 lvl3:  763 MHz level=256 bus=7..9 acd=0x882b5ffd
+bin1 lvl4:  688 MHz level=224 bus=4..7 acd=0x882b5ffd
+bin1 lvl5:  644 MHz level=192 bus=4..7 acd=0xa82b5ffd
+bin1 lvl6:  510 MHz level=128 bus=2..6 acd=0xc02c5ffd
+bin1 lvl7:  362 MHz level=64 bus=1..3 acd=0xc8295ffd
+bin1 lvl8:  264 MHz level=56 bus=1..3 acd=0xc8295ffd
+bin2 lvl0: 1150 MHz level=432 bus=11..11 acd=0xa8285ffd
+bin2 lvl1: 1100 MHz level=416 bus=11..11 acd=0x88295ffd
+bin2 lvl2: 1050 MHz level=400 bus=11..11 acd=0x882a5ffd
+bin2 lvl3:  937 MHz level=384 bus=9..11 acd=0x882a5ffd
+bin2 lvl4:  873 MHz level=320 bus=7..11 acd=0xa82a5ffd
+bin2 lvl5:  763 MHz level=256 bus=7..9 acd=0x882b5ffd
+bin2 lvl6:  688 MHz level=224 bus=4..7 acd=0x882b5ffd
+bin2 lvl7:  644 MHz level=192 bus=4..7 acd=0xa82b5ffd
+bin2 lvl8:  510 MHz level=128 bus=2..6 acd=0xc02c5ffd
+bin2 lvl9:  362 MHz level=64 bus=1..3 acd=0xc8295ffd
+bin2 lvl10:  264 MHz level=56 bus=1..3 acd=0xc8295ffd
+
+### GMU / SMMU / microcode region
+== /reserved-memory/gpu_microcode_region@94e9a000
+   no-map = b''
+   reg = (0, 2498338816, 0, 8192)
+   phandle = (772,)
+== /soc/kgsl-smmu@3da0000/gpu_qtb@3de8000
+   compatible = b'qcom,qsmmuv500-tbu\x00qcom,qtb500\x00'
+   reg = (64913408, 4096)
+   qcom,stream-id-range = (0, 1024)
+   qcom,iova-width = (49,)
+   interconnects = (39, 0, 40, 512)
+   qcom,num-qtb-ports = (2,)
+   phandle = (786,)
+== /soc/kgsl-smmu@3da0000
+== /soc/qcom,kgsl-3d0@3d00000/zap-shader
+   memory-region = (772,)
+== /soc/qcom,gmu@3d37000
+   phandle = (1475,)
+   qcom,qmp = (66,)
+   qcom,ipc-core = (4194304, 1310720)
+   qcom,iommu-dma = b'disabled\x00'
+   iommus = (48, 5, 0)
+   qcom,gmu-perf-ddr-bw = (6074218,)
+   qcom,gmu-freq-table = (500000000, 64, 650000000, 128)
+   clock-names = b'gmu_clk\x00cxo_clk\x00axi_clk\x00memnoc_clk\x00ahb_clk\x00hub_clk\x00'
+   clocks = (38, 5, 38, 7, 61, 18, 61, 34, 38, 2, 38, 18)
+   power-domain-names = b'cx\x00gmu_cx\x00gx\x00'
+   power-domains = (38, 0, 38, 2, 130, 0)
+   interrupt-names = (1751542016, 1735226624)
+   interrupts = (0, 304, 4, 0, 305, 4)
+   reg-names = (1735226624, 1735226719, 1634688866, 1818976100, 1700999168)
+   reg = (64188416, 425984, 64225280, 65536)
+   compatible = b'qcom,gen8-gmu\x00'

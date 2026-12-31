@@ -112,3 +112,15 @@
 - 与既有模块的关系：`lrz_emit_a825` 的三个尺寸入参自此有了唯一真值来源；但**尚未接线**，接线在 T2.18（r2d 清 blit）。
 - 文档：[`T2-lrz-layout-20261231.md`](T2-lrz-layout-20261231.md)、`GAP-ANALYSIS.md` §24、`STATUS.md` §0。
 - 证据：`evidence/T2-lrz-layout/`。
+
+## 9. 2026-12-31 增补：安卓整包固件解析（用户给的 `onyx_images_OS4.0.4.0.XOLCNXM_17.0`）
+
+- 自研 6 个解析器落 `tools/fw/`，全部无外部依赖：`lp_probe.py`（sparse + LP 动态分区）、`fdt_probe.py`（DTBO + 裸 FDT、
+  支持一 img 多容器/多 blob）、`dtb_node.py`、`dtb_gpu_truth.py`、`lz4legacy_cpio.py`（LZ4 **legacy** 帧 + newc cpio）、
+  `rawprogram_table.py`。
+- 修掉 `lp_probe.py` 自身 4 个 bug，最后定位到**本包 LP header 描述符在 80/92/104/116**（非 AOSP 24/36/48/60），
+  靠「条目尺寸 52/24/48/64 + 偏移单调 + 18 个分区名可打印」三重自洽确认。
+- 拿到可直接改设计的两条真值：**GPU 顶频 1150 MHz / bin1 1025 MHz / 11 档 ACD**；**独立 `qcom,gen8-gmu`（500/650 MHz、
+  cx/gmu_cx/gx）+ 微码区仅 8 KiB 且与 zap-shader 共用**。另取全面板参数（1280×2772@120、DSI 1.11 GHz、DSC v1.2 640×12）。
+- 证据：`evidence/FW-onyx-OS4.0.4.0/{super-partitions,lun-partitions,gpu-dtb-truth,panel-o10u,vendor-ramdisk-gpu}.txt`。
+- 文档：[`FW-onyx-OS4.0.4.0-20261231.md`](FW-onyx-OS4.0.4.0-20261231.md)；`GAP-ANALYSIS.md` §25；`STATUS.md` §0。

@@ -1,0 +1,154 @@
+== LUN 0 (rawprogram0.xml): 36 programs
+   switch                         sector         6 (      0.0 MiB) size       0.0 MiB 
+   ssd                            sector         8 (      0.0 MiB) size       0.0 MiB 
+   dbg                            sector        16 (      0.1 MiB) size       0.0 MiB 
+   bk01                           sector        24 (      0.1 MiB) size       0.0 MiB 
+   secinfo                        sector        32 (      0.1 MiB) size       0.1 MiB 
+   bk03                           sector        64 (      0.2 MiB) size       0.2 MiB 
+   bk04                           sector       128 (      0.5 MiB) size       0.5 MiB 
+   keystore                       sector       256 (      1.0 MiB) size       0.5 MiB 
+   frp                            sector       384 (      1.5 MiB) size       0.5 MiB <- frp_erase.mbn
+   countrycode_a                  sector       512 (      2.0 MiB) size       1.0 MiB <- countrycode.img
+   countrycode_b                  sector       768 (      3.0 MiB) size       1.0 MiB 
+   misc                           sector      1024 (      4.0 MiB) size       4.0 MiB <- misc.img
+   bk05                           sector      2048 (      8.0 MiB) size       8.0 MiB 
+   logfs                          sector      4096 (     16.0 MiB) size       8.0 MiB <- logfs_ufs_8mb.bin
+   ffu                            sector      6144 (     24.0 MiB) size       8.0 MiB 
+   mbnconfig                      sector      8192 (     32.0 MiB) size      32.0 MiB 
+   metadata                       sector     16384 (     64.0 MiB) size      64.0 MiB <- metadata.img
+   devinfo                        sector     32768 (    128.0 MiB) size       0.0 MiB 
+   vbmeta_system_a                sector     32770 (    128.0 MiB) size       0.1 MiB <- vbmeta_system.img
+   vbmeta_system_b                sector     32802 (    128.1 MiB) size       0.1 MiB 
+   bk07                           sector     32834 (    128.3 MiB) size       4.7 MiB 
+   charger                        sector     34048 (    133.0 MiB) size       1.0 MiB 
+   blackbox                       sector     34304 (    134.0 MiB) size     164.0 MiB 
+   oops                           sector     76288 (    298.0 MiB) size      16.0 MiB 
+   rawdump                        sector     80384 (    314.0 MiB) size     300.0 MiB 
+   opconfig                       sector    157184 (    614.0 MiB) size      20.0 MiB 
+   mem                            sector    162304 (    634.0 MiB) size       4.0 MiB 
+   mtdblk                         sector    163328 (    638.0 MiB) size      32.0 MiB 
+   rescue                         sector    171520 (    670.0 MiB) size     128.0 MiB 
+   vm-bootsys_a                   sector    204288 (    798.0 MiB) size      20.0 MiB <- vm-bootsys.img
+   vm-bootsys_b                   sector    209408 (    818.0 MiB) size      20.0 MiB 
+   vm-persist                     sector    214528 (    838.0 MiB) size     104.0 MiB 
+   super                          sector    241152 (    942.0 MiB) size   11264.0 MiB <- super.img
+   userdata                       sector   3124736 (  12206.0 MiB) size       0.0 MiB <- userdata.img
+   PrimaryGPT                     sector         0 (      0.0 MiB) size       0.0 MiB <- gpt_main0.bin
+   BackupGPT                      start_expr=NUM_DISK_SECTORS-5. size_expr=5 gpt_backup0.bin
+== LUN 1 (rawprogram1.xml): 8 programs
+   xbl_a                          sector         6 (      0.0 MiB) size       8.0 MiB <- xbl_s.melf
+   xbl_config_a                   sector      2054 (      8.0 MiB) size       0.5 MiB <- xbl_config.elf
+   multiimgqti_a                  sector      2182 (      8.5 MiB) size       0.0 MiB <- multi_image_qti.mbn
+   multiimgoem_a                  sector      2190 (      8.6 MiB) size       0.0 MiB <- multi_image.mbn
+   apdp                           sector      2198 (      8.6 MiB) size       0.2 MiB 
+   last_parti                     sector      2262 (      8.8 MiB) size       0.0 MiB 
+   PrimaryGPT                     sector         0 (      0.0 MiB) size       0.0 MiB <- gpt_main1.bin
+   BackupGPT                      start_expr=NUM_DISK_SECTORS-5. size_expr=5 gpt_backup1.bin
+== LUN 2 (rawprogram2.xml): 8 programs
+   xbl_b                          sector         6 (      0.0 MiB) size       8.0 MiB 
+   xbl_config_b                   sector      2054 (      8.0 MiB) size       0.5 MiB 
+   multiimgqti_b                  sector      2182 (      8.5 MiB) size       0.0 MiB 
+   multiimgoem_b                  sector      2190 (      8.6 MiB) size       0.0 MiB 
+   apdpb                          sector      2198 (      8.6 MiB) size       0.2 MiB 
+   last_parti                     sector      2262 (      8.8 MiB) size       0.0 MiB 
+   PrimaryGPT                     sector         0 (      0.0 MiB) size       0.0 MiB <- gpt_main2.bin
+   BackupGPT                      start_expr=NUM_DISK_SECTORS-5. size_expr=5 gpt_backup2.bin
+== LUN 3 (rawprogram3.xml): 6 programs
+   ALIGN_TO_128K_1                sector         6 (      0.0 MiB) size       0.1 MiB 
+   cdt                            sector        32 (      0.1 MiB) size       0.1 MiB 
+   ddr                            sector        64 (      0.2 MiB) size       2.0 MiB <- zeros_5sectors.bin
+   last_parti                     sector       576 (      2.2 MiB) size       0.0 MiB 
+   PrimaryGPT                     sector         0 (      0.0 MiB) size       0.0 MiB <- gpt_main3.bin
+   BackupGPT                      start_expr=NUM_DISK_SECTORS-5. size_expr=5 gpt_backup3.bin
+== LUN 4 (rawprogram4.xml): 80 programs
+   uefi_a                         sector         6 (      0.0 MiB) size       5.0 MiB <- uefi.elf
+   idmanager_a                    sector      1286 (      5.0 MiB) size       0.5 MiB <- idmanager.mbn
+   aop_a                          sector      1414 (      5.5 MiB) size       0.5 MiB <- aop.mbn
+   aop_config_a                   sector      1542 (      6.0 MiB) size       0.5 MiB <- aop_devcfg.mbn
+   tz_a                           sector      1670 (      6.5 MiB) size       5.0 MiB <- tz.mbn
+   hyp_a                          sector      2950 (     11.5 MiB) size       8.0 MiB <- hypvmperformance.mbn
+   modem_a                        sector      4998 (     19.5 MiB) size     202.0 MiB <- NON-HLOS.bin
+   modemfirmware_a                sector     56710 (    221.5 MiB) size     246.0 MiB <- MODEM-FW.bin
+   bluetooth_a                    sector    119686 (    467.5 MiB) size       8.0 MiB <- BTFM.bin
+   abl_a                          sector    121734 (    475.5 MiB) size       8.0 MiB <- abl.elf
+   dsp_a                          sector    123782 (    483.5 MiB) size      64.0 MiB <- dspso.bin
+   keymaster_a                    sector    140166 (    547.5 MiB) size       0.5 MiB <- keymint.mbn
+   spuservice_a                   sector    140294 (    548.0 MiB) size       0.1 MiB <- spu_service.mbn
+   boot_a                         sector    140326 (    548.1 MiB) size      96.0 MiB <- boot.img
+   devcfg_a                       sector    164902 (    644.1 MiB) size       0.2 MiB <- devcfg.mbn
+   qupfw_a                        sector    164966 (    644.4 MiB) size       0.1 MiB <- qupv3fw.elf
+   vbmeta_a                       sector    164998 (    644.5 MiB) size       0.1 MiB <- vbmeta.img
+   dtbo_a                         sector    165030 (    644.6 MiB) size      24.0 MiB <- dtbo.img
+   uefisecapp_a                   sector    171174 (    668.6 MiB) size       2.0 MiB <- uefi_sec.mbn
+   imagefv_a                      sector    171686 (    670.6 MiB) size      48.0 MiB <- imagefv.elf
+   shrm_a                         sector    183974 (    718.6 MiB) size       0.2 MiB <- shrm.elf
+   cpucp_a                        sector    184038 (    718.9 MiB) size       1.0 MiB <- cpucp.elf
+   featenabler_a                  sector    184294 (    719.9 MiB) size       0.1 MiB <- featenabler.mbn
+   vendor_boot_a                  sector    184326 (    720.0 MiB) size      96.0 MiB <- vendor_boot.img
+   qmcs                           sector    208902 (    816.0 MiB) size      30.0 MiB 
+   qweslicstore_a                 sector    216582 (    846.0 MiB) size       0.2 MiB 
+   recovery_a                     sector    216646 (    846.3 MiB) size     100.0 MiB <- recovery.img
+   xbl_ramdump_a                  sector    242246 (    946.3 MiB) size       2.0 MiB <- XblRamdump.elf
+   init_boot_a                    sector    242758 (    948.3 MiB) size       8.0 MiB <- init_boot.img
+   cpucp_dtb_a                    sector    244806 (    956.3 MiB) size       0.1 MiB <- cpucp_dtbs.elf
+   pvmfw_a                        sector    244822 (    956.3 MiB) size       1.0 MiB <- pvmfw.img
+   soccp_debug_a                  sector    245078 (    957.3 MiB) size       0.5 MiB <- sdi.mbn
+   soccp_dcd_a                    sector    245206 (    957.8 MiB) size       0.0 MiB <- dcd.mbn
+   uefi_b                         sector    245212 (    957.9 MiB) size       5.0 MiB 
+   idmanager_b                    sector    246492 (    962.9 MiB) size       0.5 MiB 
+   aop_b                          sector    246620 (    963.4 MiB) size       0.5 MiB 
+   aop_config_b                   sector    246748 (    963.9 MiB) size       0.5 MiB 
+   tz_b                           sector    246876 (    964.4 MiB) size       5.0 MiB 
+   hyp_b                          sector    248156 (    969.4 MiB) size       8.0 MiB 
+   modem_b                        sector    250204 (    977.4 MiB) size     202.0 MiB 
+   modemfirmware_b                sector    301916 (   1179.4 MiB) size     246.0 MiB 
+   bluetooth_b                    sector    364892 (   1425.4 MiB) size       8.0 MiB 
+   abl_b                          sector    366940 (   1433.4 MiB) size       8.0 MiB 
+   dsp_b                          sector    368988 (   1441.4 MiB) size      64.0 MiB 
+   keymaster_b                    sector    385372 (   1505.4 MiB) size       0.5 MiB 
+   spuservice_b                   sector    385500 (   1505.9 MiB) size       0.1 MiB 
+   boot_b                         sector    385532 (   1506.0 MiB) size      96.0 MiB 
+   devcfg_b                       sector    410108 (   1602.0 MiB) size       0.2 MiB 
+   qupfw_b                        sector    410172 (   1602.2 MiB) size       0.1 MiB 
+   vbmeta_b                       sector    410204 (   1602.4 MiB) size       0.1 MiB 
+   dtbo_b                         sector    410236 (   1602.5 MiB) size      24.0 MiB 
+   uefisecapp_b                   sector    416380 (   1626.5 MiB) size       2.0 MiB 
+   imagefv_b                      sector    416892 (   1628.5 MiB) size      48.0 MiB 
+   shrm_b                         sector    429180 (   1676.5 MiB) size       0.2 MiB 
+   cpucp_b                        sector    429244 (   1676.7 MiB) size       1.0 MiB 
+   featenabler_b                  sector    429500 (   1677.7 MiB) size       0.1 MiB 
+   vendor_boot_b                  sector    429532 (   1677.9 MiB) size      96.0 MiB 
+   qweslicstore_b                 sector    454108 (   1773.9 MiB) size       0.2 MiB 
+   recovery_b                     sector    454172 (   1774.1 MiB) size     100.0 MiB 
+   xbl_ramdump_b                  sector    479772 (   1874.1 MiB) size       2.0 MiB 
+   init_boot_b                    sector    480284 (   1876.1 MiB) size       8.0 MiB 
+   cpucp_dtb_b                    sector    482332 (   1884.1 MiB) size       0.1 MiB 
+   pvmfw_b                        sector    482348 (   1884.2 MiB) size       1.0 MiB 
+   soccp_debug_b                  sector    482604 (   1885.2 MiB) size       0.5 MiB 
+   soccp_dcd_b                    sector    482732 (   1885.7 MiB) size       0.0 MiB 
+   toolsfv                        sector    482738 (   1885.7 MiB) size       1.0 MiB <- tools.fv
+   gsort                          sector    482994 (   1886.7 MiB) size      16.0 MiB 
+   storsec                        sector    487090 (   1902.7 MiB) size       0.1 MiB <- storsec.mbn
+   uefivarstore                   sector    487122 (   1902.8 MiB) size       0.5 MiB 
+   secdata                        sector    487250 (   1903.3 MiB) size       0.0 MiB 
+   mdcompress                     sector    487258 (   1903.4 MiB) size      20.0 MiB 
+   connsec                        sector    492378 (   1923.4 MiB) size       0.1 MiB 
+   tzsc                           sector    492410 (   1923.5 MiB) size       0.1 MiB 
+   spunvm                         sector    492442 (   1923.6 MiB) size      32.0 MiB 
+   xbl_sc_test_mode               sector    500634 (   1955.6 MiB) size       0.1 MiB <- xbl_sc_test_mode.bin
+   xbl_sc_logs                    sector    500650 (   1955.7 MiB) size       0.1 MiB 
+   dpm                            sector    500682 (   1955.8 MiB) size       0.0 MiB 
+   last_parti                     sector    500684 (   1955.8 MiB) size       0.0 MiB 
+   PrimaryGPT                     sector         0 (      0.0 MiB) size       0.0 MiB <- gpt_main4.bin
+   BackupGPT                      start_expr=NUM_DISK_SECTORS-5. size_expr=5 gpt_backup4.bin
+== LUN 5 (rawprogram5.xml): 10 programs
+   ALIGN_TO_128K_2                sector         6 (      0.0 MiB) size       0.1 MiB 
+   bk51                           sector        32 (      0.1 MiB) size       0.9 MiB 
+   modemst1                       sector       256 (      1.0 MiB) size       8.0 MiB 
+   modemst2                       sector      2304 (      9.0 MiB) size       8.0 MiB 
+   fsg                            sector      4352 (     17.0 MiB) size       8.0 MiB 
+   fsc                            sector      6400 (     25.0 MiB) size       1.0 MiB 
+   persist                        sector      6656 (     26.0 MiB) size      32.0 MiB 
+   last_parti                     sector     14848 (     58.0 MiB) size       0.0 MiB 
+   PrimaryGPT                     sector         0 (      0.0 MiB) size       0.0 MiB <- gpt_main5.bin
+   BackupGPT                      start_expr=NUM_DISK_SECTORS-5. size_expr=5 gpt_backup5.bin

@@ -1,0 +1,8 @@
+# inflated 37688257 B of legacy-lz4 ramdisk in 11 blocks -> 88758016 B, 454 cpio entries
+       41416  lib/modules/governor_gpubw_mon.ko
+       56648  lib/modules/governor_msm_adreno_tz.ko
+       42000  lib/modules/gpu_dump_skip_cdev.ko
+       93432  lib/modules/gpucc-kera.ko
+       90800  lib/modules/gpucc-sun.ko
+       90800  lib/modules/gpucc-tuna.ko
+# 6 matching / 454 entries

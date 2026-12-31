@@ -301,3 +301,22 @@
 - **诚实边界**：无真机无 `cffdump`；golden 与实现同源（排抄写、不排误读）；`buffer_count=2` 照抄 `CHIP>=A7XX` 分支未验证 A8XX；`clear_height>16384 ⇒ 关 LRZ` 是 Mesa 自己的保护不是我们的策略；`lrz_dir_tracking` 只当开关、不建模目录布局；**本函数尚无调用方**（T2.18 才接线）。
 - **下一步**：T2.18 `tu6_clear_lrz` 的 **r2d** 路径（`tu_clear_blit.cc:607-756`）：`FD_CACHE_CLEAN` → 逐缓冲 `r2d_setup_common`/`r2d_clear_value(0)`/`r2d_coords`/`r2d_dst_buffer(Z16_UNORM, pitch=pitch*2)`/`r2d_run(CP_BLIT SCALE)`/`r2d_teardown` → `CCU_CLEAN_COLOR|CACHE_INVALIDATE|WAIT_FOR_IDLE`。**不可复用 `blit_emit_a825`**（那是 r3d/RB_RESOLVE）。
 - 证据：`evidence/T2-lrz-layout/{lrz_layout_oracle.py,lrz-layout-golden.txt,fc-count-equivalence.txt,mutation-lrz-layout.log,run_cpp_tests.log}`。
+
+## 25. 2026-12-31 固件线裁决（安卓整包解到底，GPU/iOS 两侧可吸收项与不可吸收项）
+
+1. **`super.img` 的 LP header 布局不是 AOSP 顺序**：本包（LP 10.2，厂商 `lpmake`）四张表描述符在 header 内 80/92/104/116，
+   条目尺寸 `52/24/48/64`、偏移 `0→936→1152→1296`、18 个分区名全部可打印 ⇒ 三重自洽。按 AOSP 24/36/48/60 读会得到
+   `tables_size=0x641b8af3` 这种荒谬值。**GAP**：换包/换版本要重新反推，脚本已内置断言而不是硬信任。
+2. **B 槽动态分区全空**（9 个分区 size=0）：本包不能用来做 A/B 动态分区对照；B 槽的 boot/uefi 等静态分区仍在（LUN4）。
+3. **GPU 真值到手**：顶频 1150 MHz（bin0/bin2）、降档体 bin1 1025 MHz、11 档带 `acd-level`；**独立 GMU** `qcom,gen8-gmu`
+   双窗口 0x3d37000/0x3d70000、freq 500/650 MHz、电源域 `cx/gmu_cx/gx`；SMMU `iova-width=49`、QTB `0x3de8000`、2 端口、
+   三域 user/lpac/secure；微码区 `0x94e9a000` **仅 8 KiB** 且与 `zap-shader` 共用。
+   ⇒ 修正两处旧假设：**（a）T3 时钟表按 1.15 GHz 顶档重写；（b）微码不是「整块普通 BO 上传」，而是搬进 8 KiB 共用区**。
+   **GAP**：`NmV2Device` 上电序列仍无 GMU 步骤，也没有 8 KiB 区的映射。
+4. **面板真值**：1280×2772@120 Hz、`panel-clockrate=1,110,990,000`、DSC v1.2（`version=18`）8bpp/10bpc、slice 640×12、
+   2 slice/pkt、porch h42/32 v56/18；两块面板（`o10u_42_02_0a` / `o10u_36_02_0b`）时序同值。**GAP**：GOP/120 Hz 仍未对接。
+5. **`vendor_ramdisk` 是 LZ4 legacy（单 magic）**，37,688,257 B → 88,758,016 B / 454 条目；`msm_kgsl.ko` **不在** ramdisk，
+   只有 `governor_msm_adreno_tz.ko` 与 `Adreno822`/`Adreno825` 字符串 ⇒ 驱动模块与固件在 `vendor_dlkm_a`/`vendor_a`。
+   **GAP**：EROFS 未解析（7-Zip 实测无 EROFS），`a825_*.fw`/`libGLESv2_adreno.so` 清单仍缺。
+6. **不可吸收**：`flash_all*.sh`（会覆盖 A/B 两槽 uefi/boot/abl，毁 iOS 引导链）；`dtbo.img` 只是差分 overlay，GPU 全量在
+   `vendor_boot` 的 dtb 里，面板只在 dtbo 里；`devinfo` 的 XML 尺寸写 0，判槽只能信 GPT。

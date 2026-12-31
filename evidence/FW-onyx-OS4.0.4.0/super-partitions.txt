@@ -1,0 +1,34 @@
+{
+  "lp_version": "10.2",
+  "header_size": 256,
+  "tables_size": 1360,
+  "block_devices": [
+    [
+      2048,
+      0
+    ]
+  ],
+  "primary_meta_at": 12288,
+  "geo_max": 65536,
+  "geo_slots": 3,
+  "geo_block": 4096
+}
+name              start(MiB)   size(MiB)  ext  group        fstype
+odm_b                    0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+product_b                0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+system_b                 0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+system_dlkm_b            0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+system_ext_b             0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+vendor_b                 0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+vendor_dlkm_b            0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+mi_product_b             0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+mi_ext_b                 0.0         0.0    0  qti_dynamic_partitions_b empty/zero
+odm_a                    1.0      1459.3    1  qti_dynamic_partitions_a erofs
+product_a             1461.0      5204.5    1  qti_dynamic_partitions_a erofs
+system_a              6666.0       932.4    1  qti_dynamic_partitions_a erofs
+system_dlkm_a         7599.0        14.6    1  qti_dynamic_partitions_a erofs
+system_ext_a          7614.0       779.8    1  qti_dynamic_partitions_a erofs
+vendor_a              8394.0      1622.5    1  qti_dynamic_partitions_a erofs
+vendor_dlkm_a        10017.0        54.7    1  qti_dynamic_partitions_a erofs
+mi_product_a         10072.0         0.3    1  qti_dynamic_partitions_a erofs
+mi_ext_a             10073.0       106.2    1  qti_dynamic_partitions_a erofs
