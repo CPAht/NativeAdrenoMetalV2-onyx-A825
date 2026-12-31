@@ -51,7 +51,7 @@
 | **G-1b** | Darwin 大版本 ↔ xnu 主编号的对应 | 三个 build 的 kernelcache | ✅ 25→`12377`、27→`13432`（24A446 与 24B119 两点验证） |
 | **G-2** | 24B119 的 AIR / Metal 框架版本 | 系统卷 `/System/Library/Frameworks` | ✅ **已取（挂载确认）**：Metal.framework `383.1.2`；AIR **只有 `air64_v29-apple-ios27.2.0`**（DSC 65 处，无 v28）；Metal 编译器 `2023.922`。并已实测 **T1 对 v29 继续成立**（`convert_rgb8_to_rgba8_texture` 两侧同为 896 B / 117 指令，IR3 文本 186 行一致） |
 | **G-3** | 24B119 上 `[NM-V2]` 通路是否仍然成立（K90 路径） | 真机 diag 系列 | ❌ 未做（需能进桌面） |
-| **G-4** | 24B119 系统卷/数据卷挂载链 | 真机 | 🟡 **素材侧已通**：AEA 解密链打通（`ipsw fw aea -k` + `aea decrypt`），SystemOS 6.32 GB 与 FileSystem 10.56 GB 都已解密并在 Mac 只读挂载；**真机挂载仍 ❌** |
+| **G-4** | 24B119 系统卷/数据卷挂载链 | 真机 | 🟡 **素材侧已通 + root 镜像已产**：AEA 解密链打通（SystemOS 6.32 GB / FileSystem 10.56 GB 只读挂载）；且已用它们做出 24B119 的 `root26-darwin.apfs`（20,570,112 B，`/etc/motd` = `Darwin with iOS 27.2 24B119 user space`）与 `flashboot.apfs`（4 MiB，`/sbin/launchd` 34,632 B）；**真机挂载仍 ❌** |
 | **G-5** | 内核源码要不要从 `12377`（Darwin 25）切到 `13432`（Darwin 27） | 决策 | ❓ 待拍板：真 27.2 内核 = `13432`；现在走的是「Darwin 25 内核 + Darwin 27 用户态」的混合构建（参考项目 `defixoff/hakios-onyx-27.2` 的 `kernel/UPSTREAM` 也是 12377，同样混合） |
 
 ## 5. 阶段 5（S5）在目标侧的定义与判据
@@ -72,3 +72,12 @@
 - 新增任何上机结论，必须在文档里写明「基线 23G90」或「目标 24B119」，不得只写「真机通过」。
 - 版本轴变动（换用户态 / 换内核 / 换 Mesa pin）必须新开一行审计记录，不允许改写历史结论。
 - 审计明细见 [`iOS-27.2-24B119-audit-20261231.md`](iOS-27.2-24B119-audit-20261231.md)。
+
+## 7. A2 的三步与当前落点
+
+| 步 | 内容 | 状态 |
+|---|---|---|
+| 1 | 24B119 的 arm64e 库（`inj26-24b119.sh`，31 个） | ✅ 31/31 arm64e |
+| 2 | 24B119 的 root 镜像与 jobs（`root26-darwin.sh`，`BOARD=onyx`） | ✅ `root26-darwin.apfs` 5022 blocks / `flashboot.apfs` 4 MiB / `jobs26` 589 |
+| 3 | 24B119 的系统镜像（`mkimage26.py` + `LAUNCHDAEMONS=$IOS/jobs26`） | ❌ 未做 |
+| 4 | `boot_b` 打包 → 刷 → 进桌面 → 取 `FENCE-DONE`（S5-b 的 G-3） | ❌ 未做 |

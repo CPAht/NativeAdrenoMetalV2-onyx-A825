@@ -303,3 +303,29 @@
 
 **仍没做的**：把用户态做成可启动根（`inj26.sh` → `root26-darwin.sh` → `flashboot.apfs`/`root26-darwin.apfs`）、
 内核采用混合构建、刷 `boot_b`、真机进桌面取 G-3。本轮**未刷机、未改内核**。
+
+## 20. A2 第 1–2 步落地：24B119 的 31 个 arm64e 库 + root/flashboot APFS 镜像（2026-12-31 夜）
+
+**目标**：不是「再取一次真值」，而是把 24B119 的用户态做成能启动的根。
+
+**四个卡点（逐个解掉）**
+1. `7z`（p7zip 17.05）读不了 APFS dmg → `brew install sevenzip`（26.07，`7zz`），同一 dmg 列出 523,860 条
+2. Xcode 的 iPhoneOS26.2 SDK **没有** `PrivateFrameworks` → `-weak_framework CMPhoto` 链接失败；
+   改用本机既有的叠加 SDK `hakios-onyx-27.2-build/sdk27`（对 Xcode SDK 的符号链接农场 + 自建 CMPhoto 桩）
+3. `libhakios-brightness.dylib` 缺 `_MGCopyAnswer`/`_MGCopyAnswerWithError`/`_MGGetBoolAnswer`
+   → 按参考项目自身惯例加 `-Wl,-undefined,dynamic_lookup`（真机 `/usr/lib/libMobileGestalt.dylib` 运行期绑定），
+   补丁做成 `inj26-24b119.sh` 副本，不改上游文件
+4. 挂载卷「忽略属主」（`stat` 全 501:20）→ `var.skel` 不能用挂载树反推，改用 `7zz l -slt` 清单 +
+   `mkvarskel.py`，得 130 条（属主 0/64/501 真实）
+
+**产物（`/Users/ht/WorkBuddy/refs/ios24b119/`）**
+- `root26-darwin.apfs` 20,570,112 B = 5022 blocks；卷 `hakios`，files 110 / dirs 18
+  `ls /` = bin etc fw LaunchDaemons lib sbin share var；`/fw` 40 个固件；`/lib` 有 31 个 dylib +
+  `HakiosAudio.driver` + `HakiosMetal.bundle`；`/sbin/init` decmpfs 压缩 70,624 B 未压缩
+  `cat /etc/motd` = **`Darwin with iOS 27.2 24B119 user space, HakiOS`**
+- `flashboot.apfs` 4,194,304 B；卷 `Boot`：`/sbin/launchd` 34,632 B（stage0）+ 空挂载点 `/flash /dev /hakios`
+- `jobs26` 589 个 plist（取自 24B119 自己的 plist，不是 26.6.2 的）
+- 校验工具：`tools/apfs/build-tool.sh` 现编的 `apfs-tool`（内核 `apfs_lib` 的读路径），不是自写解析器
+
+**未做**：系统镜像（`mkimage26.py`）、`boot_b` 打包与刷机、内核跟到 24B119、`HakiosMetal` 用 24B119 重编。
+**未刷机、未改内核。**

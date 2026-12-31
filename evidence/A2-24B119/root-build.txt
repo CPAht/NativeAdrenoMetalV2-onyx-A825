@@ -1,0 +1,90 @@
+# A2 第 1–2 步：24B119 的 arm64e 库与 root 镜像，真做出来了（2026-12-31 夜）
+
+结论先行：`root26-darwin.apfs`（20,570,112 B / 5022 blocks）与 `flashboot.apfs`（4 MiB）已在
+`/Users/ht/WorkBuddy/refs/ios24b119/` 生成，`/etc/motd` 写着 `Darwin with iOS 27.2 24B119 user space, HakiOS`，
+镜像结构用内核自己的 APFS 读代码（`apfs-tool`）逐项验过。**未刷机**。
+
+## 0. 这一轮踩到并解决的四件事（都不在上一轮的预料里）
+
+1. **7z 读不了 APFS dmg**：系统里是 p7zip 17.05（`/usr/local/bin/7z`），`7z l FileSystem-24B119.dmg`
+   直接 `Can not open the file as [Dmg] archive`。参考流水线要求 7-Zip 23+。装官方
+   `brew install sevenzip`（26.07，`/usr/local/bin/7zz`）后，同一命令列出 **523,860 个条目**。
+2. **Xcode 的 iPhoneOS SDK 没有 PrivateFrameworks**：`/Users/ht/Desktop/Xcode.app/…/iPhoneOS26.2.sdk`
+   下没有 `System/Library/PrivateFrameworks`，`-weak_framework CMPhoto` 链接失败。
+   改用本机既有的叠加 SDK `~/WorkBuddy/hakios-onyx-27.2-build/sdk27`（对 Xcode SDK 的符号链接农场
+   + 自建 `CMPhoto.framework` 桩），这才是上一轮 obj27 能编出来的真实原因。
+3. **MobileGestalt 符号在 SDK 里没有**：`libhakios-brightness.dylib` 链接报
+   `_MGCopyAnswer` / `_MGCopyAnswerWithError` / `_MGGetBoolAnswer` 未定义。按参考项目自己的惯例
+   （同文件里 `libhakios-mad`、`libhakios-fairplay` 已经这么写）给这一条链接加
+   `-Wl,-undefined,dynamic_lookup`——符号在真机的 `/usr/lib/libMobileGestalt.dylib` 里，运行期绑定。
+   为不改上游文件，补丁做成同目录副本 `inj26-24b119.sh`（与原文件只差这一处，可 diff 复核）。
+4. **var.skel 只能从镜像列表生成**：挂载出来的 APFS 卷在 macOS 上「忽略属主」（`stat` 全是 501:20，
+   模式也被放宽），不能用挂载树反推属主/模式。用 `7zz l -slt` 的清单 + 参考仓库的
+   `darwin/tools/mkvarskel.py` 生成，得到 **130 条**（128 目录 + 2 符号链接，属主 0/64/501 真实保留）。
+
+## 1. IOS 树的组装（不重复解 12 GB 整包）
+
+参考流水线的 `darwin/tools/unpack.sh` 会把整包重新解一遍（解 12 GB、再解 10.5 GB dmg、展开 15 GB 文件）。
+本轮已把 SystemOS / FileSystem 解密挂载（见 `evidence/A1-24B119/userland-truth.txt`），直接按布局接线：
+
+  /Users/ht/WorkBuddy/refs/ios24b119/
+    BuildManifest.plist        # 从 ipsw 单独 unzip 出来（27.2 / 24B119 / 5 个 build identity）
+    rootfs -> /tmp/fs24b       # FileSystem-24B119.dmg 挂载点（真根：Applications/System/private/var…）
+    cryptex/os -> /tmp/sys24b  # SystemOS-24B119.dmg 挂载点（含 dyld 共享缓存）
+    cryptex/app                # 未接（AppOS 的 141-08824-244.dmg 未解；mkjobs 只影响 Safari 系 daemon）
+    var.skel                   # 130 条，7zz 清单生成
+  注意：`rootfs`/`cryptex` 是**符号链接**，重启或卸载 dmg 后要重新
+  `hdiutil attach -readonly -mountpoint /tmp/fs24b …` 才能再跑构建。
+
+## 2. 环境（macOS 上无需 theos、无需 Linux 工具链）
+
+  export IOS=/Users/ht/WorkBuddy/refs/ios24b119
+  export OBJ=/Users/ht/WorkBuddy/ios-onyx-build/obj24b
+  export BUILD=24B119
+  export DARWIN_SDK=/Users/ht/WorkBuddy/hakios-onyx-27.2-build/sdk27
+  export BOARD=onyx
+  cd /Users/ht/WorkBuddy/refs/hakios-onyx-27.2/darwin/userland
+  bash inj26-24b119.sh          # 31 个库/插件，全 arm64e
+  bash root26-darwin.sh          # root26-darwin.apfs + jobs26 + flashboot.apfs + stage0
+
+  env.sh 因为找不到 theos 的 ld64 走的是 ld64.lld 路径：先按 arm64 + `-Wl,-fixup_chains` 链接，
+  再由 `arch/arm64/tools/pacstrip` 改名成 arm64e（macOS 上没有 PAC 可去，逻辑对得上）。
+  `xnu-clang` 来自 `refs/xnu-12377-hakios-deps/host/bin`（Apple clang 17.0.0）。
+
+## 3. 产物与实测校验
+
+  inj26-24b119.sh  → 31 个：libhakios.dylib（117 B 头 + 真码）、libhakios-sb.dylib、
+                     libhakios-statusbar.dylib、libhakios-brightness.dylib(动态查找修好)… 全部
+                     `Mach-O 64-bit … arm64e`，`ldid -S` 重签过
+  root26-darwin.sh → jobs26: **589 个 plist**（取自 24B119 自己的 plist）
+                     root26-darwin.apfs: 20,570,112 B = 5022 blocks
+                     flashboot.apfs: 4,194,304 B
+
+  apfs-tool（`tools/apfs/build-tool.sh` 现编，内核 apfs_lib 的读路径）核对：
+    root26-darwin.apfs: 容器 5022 blocks，卷 hakios，files 110 / dirs 18，4608 blocks used
+      ls /        → bin etc fw LaunchDaemons lib sbin share var
+      ls /fw      → 40 个（onyx 的 GPU/Wi-Fi 固件，PLAIN 未压缩，驱动按内存里的位置读）
+      ls /lib     → libhakios*.dylib + HakiosAudio.driver + HakiosMetal.bundle
+      stat /sbin/init → inode 120，decmpfs type 4（压缩），未压缩 70,624 B
+      cat /etc/motd   → **Darwin with iOS 27.2 24B119 user space, HakiOS**
+      cat /etc/var.skel → 151 行（130 模板 + US/var 的文件 + 补充目录）
+    flashboot.apfs: 卷 Boot，files 1 / dirs 4
+      /sbin/launchd 34,632 B（stage0）；空挂载点 /flash /dev /hakios
+
+## 4. 诚实边界
+
+- **HakiosMetal 是 26.6.2 时代编的**（obj27 的 23 MB arm64e bundle，本轮直接拷进 obj24b 参与打包）。
+  它是我们自己的插件不是 Apple 的件，但针对 Metal 383.1.2 的私有 API 是否还对，**没有在 24B119 上验过**；
+  要真验就得用 24B119 的 SDK+Mesa 重编（metal.sh / mesa26e.sh 那一套，耗时以小时计）。
+- AppOS / ExclaveOS 两个 cryptex 没解，所以 Safari 系的 daemon（在 App cryptex 里）在 jobs26 里只能是
+  「有 plist 没程序」的状态；不影响进桌面那条最短路径。
+- 系统镜像（`mkimage26.py` 产的那张 5 GB 级 sparse image）**没重做**：它要从 24B119 的 rootfs 里挑
+  文件（`select-system.py` 的规则）+ 我们这些库，属于 A2 的第 3 步。
+- 内核仍是 12377 源码的混合构建（`TARGET.md` G-5 待拍板），本轮没改内核。
+
+## 5. 下一步（A2 第 3 步，未做）
+
+  1) `mkimage26.py` + `LAUNCHDAEMONS=$IOS/jobs26` 从 24B119 rootfs 做系统镜像（挑文件 + 装
+     /System/Library/Extensions/HakiosMetal.bundle、HakiosAudio.driver、jobs）
+  2) 现有 loader 打 `boot_b`（内核 + ramdisk + 系统镜像）→ 刷 → 取 `[NM-V2]` 与 `FENCE-DONE` 行
+  3) 桌面出来后才谈 G-3（S5-b 的 24B119 证据）
