@@ -57,3 +57,30 @@
 2. 常量核对的一致率再高，也只是"两家没有转写漂移"；Snapintosh 的头自己声明是从 Mesa 的 register DB 生成的，所以它**不是独立第二来源**，不能当硅证据。
 3. yupei 的 kit 是 C，我们没跑过它的 `test_*.c`（未在本机编译），只做了源码级比对；它的 A825 turnip 补丁值只用于核对我们的真值表，没有进构建。
 4. 是否把 pin 升级、是否采纳 `has_fs_tex_prefetch` / `fibers_per_sp`、是否 vendor 更多文件，都是**用户的决策点**，本文件只列代价与顺序，不代用户拍板。
+
+---
+
+## 6. 2026-12-31 增补：上游 `UniXNU/NativeMetal` 全量 PR 审计落盘 + `pm4-a740` 同步
+
+审计原件：[`UPSTREAM-PR-AUDIT-20261231.md`](UPSTREAM-PR-AUDIT-20261231.md)（154 个 PR 全量清单 + A/B/C 分档 + 12 项逐条裁决 + 负向知识表 + 20 条 `night/*` 在研分支）。
+
+**已做（本轮实际落地的两件事）**：
+
+1. **`pm4-a740` 同步到上游 main `2ff51c4`**：`cpp/pm4-a740/src/{emitter.cpp,ib_writer.cpp}` 与 `tests/pm4_a740_test.cpp` 三个文件直搬上游，吃到
+   - `#155`（`ec29141` TPL1/UCHE 在 shader 纹理屏障上失效、`9cb2f08` A740 sysmem fast clear sync 默认关）——我们原先停在这两个 commit 之前；
+   - `#153`（`1a15702` GMEM draw 内重叠 framebuffer fetch 定序，新增 `may_overlap()` 判定"这次 draw 是否可能产生 >1 图元"）。
+   三文件 grep `a825|onyx|A825` = 0 本地改动，差异仅 45/26 行，整文件替换后 `pm4_a740_test` **25 项 PASS、exit 0**（ASan/UBSan + `-Werror`），
+   全套 `run_cpp_tests.py` **56 项 PASS、exit 0**。证据 `evidence/T2-upstream-sync/{sync-run.log,run_cpp_tests-full.log}`。
+
+2. **把 `#33`（`8616728`）的硬件事实写进本仓契约**：`SP_UPDATE_CNTL(.fs_state = 1)`（每次 pipeline bind 都会写）**会丢弃**此前排队
+   的 `CP_LOAD_STATE6_FRAG(SB6_FS_TEX)`。这条直接约束我们的发射顺序：**FS 的 load-state plan 必须在 bind 之后发**，先发会被硬件静默丢掉，
+   而 `emit_a825_load_state_plan` 只看 dword 合法性能，看不见 bind，所以这个错误在本仓是"接受但失效"。已落为
+   `tex_load_a825.hpp::kA825FsTexLoadMustFollowPipeBind` + 注释段（含上游 GMEM 内"记 body 偏移、按 tile 从 IB1 重发"的做法）+ 测试里的
+   `static_assert`，`pm4_a825_tex_load_test` 仍 **232 checks**。
+
+**登记但本轮不动（见审计 §3/§7）**：`#154`（与我们**同 Mesa pin `85fda3b`** 的 1261 行 ir3 补丁，需 A/B 单变量）、`#141`+`#99`（A8XX/A840
+**第二实现**对撞，只取差异不整包移植）、`#142`/`#147`/`#148`（机制可借、A825 真值必须重算）、`#152`/`#149`（用户态缓存，`#149` 可直同步）、
+`#76`/`#114`/`#115`/`#117`/`#128`（iOS 缓存与 Seatbelt，纯用户态，与我们 iOS 线直接相关）。
+
+**负向知识（写进 §4 就是为了别反复讨论）**：不要发明墙钟超时（`#126` revert `#124`）、不要 CPU 侧 YCbCr→BGRA 影子转换（`#127` revert `#125`）、
+`__ARM_RANGE_TLBI__`/`CTR_EL0.DIC|IDC`/`inject.conf` 里写 `#` 注释会让 SpringBoard spinner 卡死（PR69 排除 `767abf6`）。

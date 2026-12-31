@@ -1,0 +1,55 @@
+# uav_graphics_and_compute: size=1 packets=2
+case uav_graphics_and_compute
+  as_emitted words=8
+    70b68003 01390000 00000000 00000000
+    70348003 0135c000 00000000 00000000
+# uav_mul4_array3: size=1 packets=1
+case uav_mul4_array3
+  as_emitted words=4
+    70b68003 03390000 00000010 00000000
+# sampled_image_per_stage: size=2 packets=2
+case sampled_image_per_stage
+  as_emitted words=8
+    70328003 01414000 00000040 00000000
+    70348003 01514000 00000040 00000000
+# sampler_per_stage: size=2 packets=2
+case sampler_per_stage
+  as_emitted words=8
+    70348003 00910000 00000020 00000000
+    70348003 00950000 00000020 00000000
+# combined_image_sampler: size=4 packets=4
+case combined_image_sampler
+  as_emitted words=16
+    70348003 00514000 00000080 00000000
+    70348003 00510000 00000090 00000000
+    70348003 00514000 000000a0 00000000
+    70348003 00510000 000000b0 00000000
+# ubo_per_stage: size=3 packets=3
+case ubo_per_stage
+  as_emitted words=12
+    70328003 00618000 000000c0 00000000
+    70348003 00718000 000000c0 00000000
+    70348003 00758000 000000c0 00000000
+# dynamic_ssbo_reserved_set: size=1 packets=1
+case dynamic_ssbo_reserved_set
+  as_emitted words=4
+    70b68003 00b90000 60000048 00000000
+# skips_variable_input_inactive_set: size=2 packets=1
+case skips_variable_input_inactive_set
+  as_emitted words=4
+    70b68003 00b90000 00000000 00000000
+# zero_mul: size=1 packets=1 words=4 (count 0 packet deliberately NOT emitted)
+case zero_mul_skipped
+  as_emitted words=0
+   
+# zero_mul: mesa_words=4 (documents the deviation)
+# ps_prefetch_two: packets=2 words=7
+case ps_prefetch_two
+  as_emitted words=7
+    40a99e83 01ff7fca 069c2eff 06789890
+    48a9a302 56781234 00030002
+# ps_prefetch_field_edges: packets=2 words=5
+case ps_prefetch_field_edges
+  as_emitted words=5
+    40a99e02 01ff7fd1 047fff80 48a9a301
+    ffffffff

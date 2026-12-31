@@ -1035,6 +1035,24 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_desc)], check=True)
 
+        if (a825_dir / "src/tex_load_a825.cpp").is_file():
+            # T2.13: texture-side descriptor prefetch (CP_LOAD_STATE6 walk of the descriptor sets)
+            # and the PS sampler prefetch (SP_PS_INITIAL_TEX_LOAD_CNTL / _INDEX_CMD).
+            bin_tex = Path(td) / "pm4_a825_tex_load_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/ib_validate_a825.cpp"),
+                    str(a825_dir / "src/desc_state_a825.cpp"),
+                    str(a825_dir / "src/tex_load_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_tex_load_test.cpp"),
+                    "-o", str(bin_tex),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_tex)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]
