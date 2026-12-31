@@ -139,3 +139,19 @@
   `adreno8_zap.c` 的 `gen80000_zap.mbn` 需改从 odm 取。
 - 证据：`evidence/FW-onyx-OS4.0.4.0/{fw-manifest.txt,vendor-dlkm-modules.txt}`；工具说明 `tools/fw/README.md`。
 - 文档：[`FW-onyx-OS4.0.4.0-20261231.md`](FW-onyx-OS4.0.4.0-20261231.md) §9；`GAP-ANALYSIS.md` §26；`STATUS.md` §0。
+
+## 11. 2026-12-31 增补：符号表 / zap 换代 / 四分区清单（FW 第三轮）
+
+- 新工具 4 个：`tools/fw/kgsl_symtab.py`（自研 ELF64 + 自应用 `.rela` + `__ksymtab` PREL32 还原）、
+  `tools/fw/zap_check.py`（复刻 `adreno8_zap_parse()` 规则）、`tools/fw/erofs_walk.py`（BFS 清单）、
+  `tools/fw/erofs_restore.py`（逐文件 `--cat` + 字节数校验）。
+- 符号：`msm_kgsl.ko` 66 段 / `.symtab` 20,996 / 重定位 44,809；`STT_FUNC` 2,606、`STT_OBJECT` 3,157；
+  **`gen8_*` 真函数 232**；真 `EXPORT_SYMBOL` 仅 6 个（`kgsl_{add,del}_rcu_notifier`、`kgsl_gpu_{frame_count,num_freqs,stat}` +
+  `mi_soc_gov_update_gpufreq`），**无一个 `gen8_*`** ⇒ gen8 无跨模块 ABI。
+- zap：三代代码段 948 / 1,072 / 1,948 B（不可换代）；odm gen8 与旧打包件差 96 B 全在 hash 段（同代不同签名）；
+  已把打包目录的 `gen80000_zap.mbn` 换成 odm 原件 `f159b075…`，旧件留 `.k90orig-20261231`；驱动不改码（走 `fw/` 目录）。
+- 分区：`system_a` 4,519 文件 / 1,389.6 MiB（`fsck --extract` exit=0）、`mi_ext_a` 76 / 106.3 MiB（exit=0）、
+  `odm_a` 2,005 / 1,919.5 MiB（逐文件 1,922 成功 / 20 失败）、`product_a` 1,652 / 4,887.7 MiB（遍历 7 错 + 逐文件 1,626/1,636）。
+- 证据：`evidence/FW-onyx-OS4.0.4.0/{kgsl-symbols.txt,kgsl-gen8-functions.txt,zap-compare.txt,erofs-partitions.txt}`。
+- 文档：[`FW-onyx-OS4.0.4.0-20261231.md`](FW-onyx-OS4.0.4.0-20261231.md) §10–§12、
+  [`onyx-GPU-bringup-decision-20261231.md`](onyx-GPU-bringup-decision-20261231.md)、`GAP-ANALYSIS.md` §27。

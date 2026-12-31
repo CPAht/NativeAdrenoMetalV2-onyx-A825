@@ -1,0 +1,66 @@
+# 五个 super 分区的 EROFS 解开结果（2026-12-31 第二轮）
+# 工具：dump.erofs / fsck.erofs (erofs-utils 1.9.4) + 自研 tools/fw/{lp_probe,lp_extract,erofs_walk,erofs_restore}.py
+
+system_a: sb.blocks=234215 (914.9 MiB)  files=4519 dirs=274 total=1457142516 B (1389.6 MiB) compressed=4088 list_errors=0
+mi_ext_a: sb.blocks=26763 (104.5 MiB)  files=76 dirs=99 total=111469228 B (106.3 MiB) compressed=74 list_errors=0
+product_a: sb.blocks=1307377 (5106.9 MiB)  files=1652 dirs=549 total=5125094311 B (4887.7 MiB) compressed=1624 list_errors=7
+odm_a: sb.blocks=366575 (1431.9 MiB)  files=2005 dirs=161 total=2012743475 B (1919.5 MiB) compressed=1931 list_errors=0
+vendor_dlkm_a: sb.blocks=13726 (53.6 MiB)  (walk json 未生成)
+
+## 整盘解包（fsck.erofs --extract）与逐步还原（erofs_walk + erofs_restore）
+system_a  : fsck --extract -> exit=0，树 4098 文件 / 275 目录
+mi_ext_a  : fsck --extract -> exit=0，树 76 文件 / 99 目录
+vendor*   : 早前已解（vendor_dlkm_a 400 模块 / vendor_a 3565 文件）
+odm_a     : fsck --extract -> exit=1（单簇解压失败），改用逐文件: restored 1922 / failed 20
+product_a : fsck --extract -> exit=1（同一类错误），改用逐文件: restored 1626 / failed 10
+
+## odm_a 逐文件还原失败清单（20）
+  FAIL /firmware/evass.b19 want=4712 got=0 rc=0
+  FAIL /firmware/evass.mbn want=2183784 got=0 rc=0
+  FAIL /lib64/libarcsoft_portrait_hdr_raw.so want=64242752 got=24596480 rc=0
+  FAIL /lib64/libarcsoft_raw_sr.so want=83743696 got=47226880 rc=0
+  FAIL /lib64/libarcsoft_scbokeh_video.so want=64379160 got=39800832 rc=0
+  FAIL /lib64/libarcsoft_turbo_fusion_raw_portrait_super_night.so want=41679944 got=23756800 rc=0
+  FAIL /lib64/libarcsoft_turbo_fusion_raw_super_night.so want=73541144 got=69734400 rc=0
+  FAIL /lib64/libarcsoft_turbo_hdr_raw.so want=90269088 got=82051072 rc=0
+  FAIL /lib64/libwindns.so want=4496608 got=1863680 rc=0
+  FAIL /etc/camera/IntellFocus_detect_1st.dlc want=39813624 got=18026496 rc=0
+  FAIL /etc/camera/aivsModel_0478CF20 want=19332464 got=6553600 rc=0
+  FAIL /etc/camera/bokehmodel.data want=34148988 got=12132352 rc=0
+  FAIL /etc/camera/dualcam_caputre_h768w1024_quan16.dlc want=34549881 got=22589440 rc=0
+  FAIL /etc/camera/fs_detect_1st.dlc want=39744491 got=10174464 rc=0
+  FAIL /etc/camera/itt_detect_1st.dlc want=19253909 got=19128320 rc=0
+  FAIL /etc/camera/itt_track_backbone.dlc want=6896281 got=4096 rc=0
+  FAIL /etc/camera/sg_head_model want=7199818 got=3579904 rc=0
+  FAIL /mitee/ta/a3ba6512-6e0e-4065-93165e4a7d04ca08.ta want=19610168 got=9814016 rc=0
+  FAIL /lib64/camera/plugins/com.xiaomi.plugin.watermark.so want=9438160 got=3645440 rc=0
+  FAIL /etc/camera/resources/model/models.mbundle want=25271476 got=8073216 rc=0
+
+## product_a 逐文件还原失败清单（10）
+  FAIL /overlay/MiuiFrameworkResOverlay.apk want=16815 got=0 rc=0
+  FAIL /overlay/MiuiFrameworkTelephonyResOverlay.apk want=12638 got=0 rc=0
+  FAIL /overlay/MiuiHomeLauncherResOverlay.apk want=8542 got=0 rc=0
+  FAIL /overlay/MiuiLundunLockscreenOverlay.apk want=8542 got=0 rc=0
+  FAIL /overlay/MiuiLundunWallpaperOverlay.apk want=8542 got=0 rc=0
+  FAIL /overlay/MiuiNewCallSdkResOverlay.apk want=8542 got=4096 rc=0
+  FAIL /overlay/MiuiPOCOLockscreenOverlay.apk want=8542 got=4096 rc=0
+  FAIL /overlay/MiuiPOCOWallpaperOverlay.apk want=7332578 got=0 rc=0
+  FAIL /pangu/system/framework/com.tms.cosdl.jar want=77321 got=0 rc=0
+  FAIL /pangu/system/etc/permissions/signature-permission-pangu.xml want=18219 got=16384 rc=0
+
+## product_a 目录遍历失败（7，全部落在一段连续 nid 上）
+   /priv-app | <E> erofs: unsupported i_format 54334 of nid 124321519
+   /usr | <E> erofs: unsupported i_format 54334 of nid 124321519
+   /vm-system | <E> erofs: unsupported i_format 54334 of nid 124321519
+   /prebuilts/com.android.deskclocklib.res20190812 | <E> erofs: unsupported i_format 54334 of nid 124321519
+   /pangu/system/app/NQNfcNci/NQNfcNci.apk | <E> erofs: unsupported i_format 2198 of nid 124321152
+   /pangu/system/priv-app/SystemHelper/SystemHelper.apk | <E> erofs: unsupported i_format 4930 of nid 124321458
+   /pangu/system/framework/oat/arm64/com.tms.nfc.vdex | <E> erofs: bogus i_mode (0) @ nid 124321431
+
+## 判定依据：镜像本身是好的（同镜像随机抽 6 个文件，字节数与 ELF/APK zip 签名全对）
+  /framework/oat/arm64/qti-telephony-utils-prd.vdex  344 B   'vdex0237…'
+  /app/MIS/MIS.apk                            24,224,913 B  'PK\003\004'
+  /app/Healthkit/lib/arm64/libc++_shared.so      936,368 B  ELF
+  /app/XmsCore/oat/arm64/XmsCore.vdex             133,596 B  'vdex0237…'
+  /lib64/libc++.so                             1,152,760 B  ELF
+  /lib64/liblogger.dylib.so                       35,464 B  ELF

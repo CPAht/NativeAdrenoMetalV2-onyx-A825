@@ -14,6 +14,8 @@
 
 **纯离线主机测试通过 ≠ 真机原生 A825 栈跑通；真机 `[NM-V2]` 提交 ≠ A825 原生编译链闭合。**
 
+**固件线第三轮（2026-12-31，同一整包）：**`msm_kgsl.ko` 换成**真符号表**解析（自研 ELF64 + 自应用 `.rela`）——`.symtab` 20,996 条、重定位 44,809 条、`STT_FUNC` 2,606、`STT_OBJECT` 3,157，**`gen8_*` 真函数 232 个**（先前那个 553 是 `strings` 计数，混了 `__bpf_trace_*`/`__kcfi_typeid_*`/`__SCK__*`）；**真正 `EXPORT_SYMBOL` 只有 6 个、无一个 `gen8_*`** ⇒ gen8 无跨模块 ABI，只能读不能链。zap 换代问题定了：三份同 12,088 B 但代码段 **948 / 1,072 / 1,948 B**，**跨代不可换**；odm 的 gen8 与原先打包那份**只差 96 B 且全落在 hash/证书段**（同代不同签名），已把 `fw-gpu/gen80000_zap.mbn` 换成 odm 原件 `f159b075…`（旧件留 `.k90orig-20261231`），**驱动不需要改码**（`adreno8_zap.c:141` 走 `annibale_image_file("fw", …)` 读 md0/md1 的 APFS `fw/`，链路是 `build.sh:420` 的 `cp ../fw-gpu/* root/fw/`）。四个分区全清单化：`system_a` 4,519 文件 / 1,389.6 MiB、`mi_ext_a` 76 / 106.3 MiB（两者 `fsck --extract` exit=0）、`odm_a` 2,005 / 1,919.5 MiB（逐文件 1,922 成功 / 20 失败）、`product_a` 1,652 / 4,887.7 MiB（7 个目录 inode 坏区 + 逐文件 1,626 成功 / 10 失败）；失败件全是几十 MB 的压缩大文件（疑 erofs-utils 1.9.4 大簇解码边界），**GPU 相关文件无一失败**，且 `odm_a /lib64` 138 项里没有任何 Adreno/kgsl/gsl/vulkan 库 ⇒ GPU 材料不会再有新增。GMU/HFI 上电路径按厂商符号对齐后**保留现有 23 步次序**，唯一存疑项是 `zap` 在 `gpu_cp_init` 之后（与「先保护再使用」语义相反），登记为待真机 PAS 日志后做单变量 A/B。见 [`FW-onyx-OS4.0.4.0-20261231.md`](FW-onyx-OS4.0.4.0-20261231.md) §10–§12、[`onyx-GPU-bringup-decision-20261231.md`](onyx-GPU-bringup-decision-20261231.md)、`GAP-ANALYSIS.md` §27。
+
 ---
 
 ## 1. 已做到（有文件/日志/哈希可复核）

@@ -31,17 +31,17 @@
 
 - `README.md` — 34,846 B
 
-## `docs` (31 个文件)
+## `docs` (32 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 16,179 B
+- `2026-12-31-integration-log.md` — 17,793 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 48,878 B
-- `FW-onyx-OS4.0.4.0-20261231.md` — 17,821 B
-- `GAP-ANALYSIS.md` — 81,628 B
-- `STATUS.md` — 42,304 B
+- `FILE-INDEX.md` — 49,199 B
+- `FW-onyx-OS4.0.4.0-20261231.md` — 26,779 B
+- `GAP-ANALYSIS.md` — 84,897 B
+- `STATUS.md` — 44,209 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
@@ -64,6 +64,7 @@
 - `T2.16-upstream-borrow-20261231.md` — 10,954 B
 - `TRUTH.md` — 8,910 B
 - `UPSTREAM-PR-AUDIT-20261231.md` — 36,574 B
+- `onyx-GPU-bringup-decision-20261231.md` — 7,891 B
 
 ## `docs/source-reports` (9 个文件)
 
@@ -81,15 +82,19 @@
 
 - `binary-manifest.sha256` — 73,471 B
 
-## `evidence/FW-onyx-OS4.0.4.0` (7 个文件)
+## `evidence/FW-onyx-OS4.0.4.0` (11 个文件)
 
+- `erofs-partitions.txt` — 4,763 B
 - `fw-manifest.txt` — 2,525 B
 - `gpu-dtb-truth.txt` — 2,986 B
+- `kgsl-gen8-functions.txt` — 9,808 B
+- `kgsl-symbols.txt` — 2,607 B
 - `lun-partitions.txt` — 13,956 B
 - `panel-o10u.txt` — 71,437 B
 - `super-partitions.txt` — 1,733 B
 - `vendor-dlkm-modules.txt` — 6,718 B
 - `vendor-ramdisk-gpu.txt` — 383 B
+- `zap-compare.txt` — 3,352 B
 
 ## `evidence/T0-live-20261230` (36 个文件)
 
@@ -1391,17 +1396,21 @@
 - `crosscheck_a8xx_regs.py` — 8,624 B
 - `gen_file_index.py` — 2,879 B
 
-## `tools/fw` (8 个文件)
+## `tools/fw` (12 个文件)
 
-- `README.md` — 2,593 B
+- `README.md` — 3,969 B
 - `dtb_gpu_truth.py` — 1,610 B
 - `dtb_node.py` — 1,034 B
 - `erofs_asset_manifest.py` — 1,142 B
+- `erofs_restore.py` — 1,936 B
+- `erofs_walk.py` — 4,482 B
 - `fdt_probe.py` — 5,384 B
+- `kgsl_symtab.py` — 9,563 B
 - `lp_probe.py` — 6,666 B
 - `lz4legacy_cpio.py` — 3,585 B
 - `rawprogram_table.py` — 1,571 B
+- `zap_check.py` — 5,607 B
 
 ---
 
-**合计：940 个文件**（不含 `.git`）。
+**合计：949 个文件**（不含 `.git`）。

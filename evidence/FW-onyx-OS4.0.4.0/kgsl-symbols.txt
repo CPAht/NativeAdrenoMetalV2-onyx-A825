@@ -1,0 +1,67 @@
+# msm_kgsl.ko 真实符号表（ELF 结构解析，非 strings）
+# 文件: vendor_dlkm_a:/lib/modules/msm_kgsl.ko  3,225,464 B
+# 工具: tools/fw/kgsl_symtab.py（自己应用 .rela 重定位）
+
+file: /Users/ht/WorkBuddy/2026-12-15-15-38-58/firmware-analysis/extract/dlkm/lib/modules/msm_kgsl.ko  (3225464 B, ELF64-LE)
+sections: 66  .symtab 条目: 20996  应用重定位: 44809
+STT_FUNC(带大小): 2606  GLOBAL: 1112   LOCAL: 1494
+STT_OBJECT: 3157
+伪符号（不计函数数）: __SCK__*=106, __UNIQUE_ID_*=18, __bpf_trace_*=199, __kcfi_typeid_*=184, __param_*=6, _note_*=2
+
+STT_FUNC 前缀 gen8_: 232 个
+    9504 B  G  gen8_hwsched_process_msgq
+    6676 B  G  gen8_snapshot
+    4916 B  G  gen8_start
+    3360 B  G  gen8_ringbuffer_submitcmd
+    1832 B  l  gen8_hwsched_first_open
+    1800 B  l  gen8_fault_header
+    1784 B  G  gen8_hwsched_submit_drawobj
+    1524 B  G  gen8_ringbuffer_addcmds
+    1468 B  G  gen8_gmu_probe
+    1420 B  G  gen8_hwsched_hfi_start
+    1396 B  l  gen8_gmu_first_open
+    1276 B  G  gen8_hwsched_reset_replay
+    1252 B  l  gen8_lpac_fault_header
+    1172 B  G  gen8_hwsched_context_detach
+    1168 B  G  gen8_gmu_snapshot
+    1148 B  l  gen8_power_stats
+    1144 B  G  gen8_perfcounter_update
+    1124 B  G  gen8_preemption_trigger
+    1104 B  l  gen8_process_syncobj_query_work
+    1064 B  G  gen8_hwsched_boot_gpu
+     992 B  G  gen8_rb_start
+     972 B  l  gen8_snapshot_mvc_regs
+     872 B  G  gen8_gmu_wait_for_lowest_idle
+     860 B  G  gen8_hwsched_create_hw_fence
+     832 B  l  gen8_cp_hw_err_callback
+     804 B  G  gen8_probe_common
+     768 B  G  gen8_hwsched_snapshot
+     748 B  G  gen8_build_rpmh_tables
+     740 B  l  gen8_hfi_send_cmd_wait_inline
+     740 B  G  gen8_gmu_parse_fw
+     712 B  G  gen8_hwsched_add_to_minidump
+     696 B  l  gen8_hwsched_power_off
+     688 B  G  gen8_hwsched_send_recurring_cmdobj
+     676 B  G  gen8_preemption_init
+     672 B  l  gen8_irq_handler
+     652 B  G  gen8_hfi_queue_read
+     616 B  G  gen8_perfcounter_remove
+     616 B  G  gen8_hfi_start
+     604 B  G  gen8_hfi_send_gpu_perf_table
+     592 B  G  gen8_gmu_suspend
+     588 B  G  gen8_gmu_load_fw
+     584 B  G  gen8_preemption_schedule
+     572 B  G  gen8_gmu_oob_set
+     564 B  G  gen8_preemption_start
+     560 B  G  gen8_preemption_callback
+
+真正 EXPORT_SYMBOL（__ksymtab*）: 6 个
+  [__ksymtab] kgsl_add_rcu_notifier
+  [__ksymtab] kgsl_del_rcu_notifier
+  [__ksymtab] kgsl_gpu_frame_count
+  [__ksymtab] kgsl_gpu_num_freqs
+  [__ksymtab] kgsl_gpu_stat
+  [__ksymtab_gpl] mi_soc_gov_update_gpufreq
+  其中 gen8_ 前缀: 0
+
+json -> /tmp/kgsl_syms.json

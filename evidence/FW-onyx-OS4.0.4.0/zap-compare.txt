@@ -1,0 +1,54 @@
+# zap.mbn 三代对比 + 驱动规则离线判定
+# 驱动规则来源: bsd/dev/adreno8/adreno8_zap.c:adreno8_zap_parse()，本文件由 tools/fw/zap_check.py 复刻
+
+odm_a:/firmware/gen80000_zap.mbn
+  size 12088  sha256 f159b075e77a997ad1d7c9982122c3d4dc84ae28a134584c9465e327a1789c70
+  ehsize=52 phentsize=32 version=1 phnum=3
+   PH: type=0 off=0 vaddr=0x0 filesz=148 memsz=0 flags=0x07000000
+   PH: type=1 off=4096 vaddr=0x1000 filesz=948 memsz=948 flags=0x08000007
+   PH: type=0 off=8192 vaddr=0x0 filesz=3896 memsz=3896 flags=0x02000000
+  driver-rule verdict: ACCEPT (metadata 148 B, hash 3896 B, 1 seg, memory 4096)
+
+vendor_a:/firmware/gen70900_zap.mbn
+  size 12088  sha256 4ee516f155219c010aaf7d822ad118ed98dd59608cb1fcd83ddd3ea8cd447a69
+  ehsize=52 phentsize=32 version=1 phnum=3
+   PH: type=0 off=0 vaddr=0x0 filesz=148 memsz=0 flags=0x07000000
+   PH: type=1 off=4096 vaddr=0x1000 filesz=1072 memsz=1072 flags=0x08000007
+   PH: type=0 off=8192 vaddr=0x0 filesz=3896 memsz=3896 flags=0x02000000
+  driver-rule verdict: ACCEPT (metadata 148 B, hash 3896 B, 1 seg, memory 4096)
+
+vendor_a:/firmware/gen70e00_zap.mbn
+  size 12088  sha256 2b810117c03ae7115ea52b19d15a8dd5a33c417d2db1118cb0469608f455df60
+  ehsize=52 phentsize=32 version=1 phnum=3
+   PH: type=0 off=0 vaddr=0x0 filesz=148 memsz=0 flags=0x07000000
+   PH: type=1 off=4096 vaddr=0x1000 filesz=1948 memsz=1948 flags=0x08000007
+   PH: type=0 off=8192 vaddr=0x0 filesz=3896 memsz=3896 flags=0x02000000
+  driver-rule verdict: ACCEPT (metadata 148 B, hash 3896 B, 1 seg, memory 4096)
+
+现用 fw-gpu/gen80000_zap.mbn(k90orig, 已被替换)
+  size 12088  sha256 288c7f33f0b5ed50dfefda13313541ed329dfb685c2cc9316a673f962cafeda8
+  ehsize=52 phentsize=32 version=1 phnum=3
+   PH: type=0 off=0 vaddr=0x0 filesz=148 memsz=0 flags=0x07000000
+   PH: type=1 off=4096 vaddr=0x1000 filesz=948 memsz=948 flags=0x08000007
+   PH: type=0 off=8192 vaddr=0x0 filesz=3896 memsz=3896 flags=0x02000000
+  driver-rule verdict: ACCEPT (metadata 148 B, hash 3896 B, 1 seg, memory 4096)
+
+替换后 fw-gpu/gen80000_zap.mbn
+  size 12088  sha256 f159b075e77a997ad1d7c9982122c3d4dc84ae28a134584c9465e327a1789c70
+  ehsize=52 phentsize=32 version=1 phnum=3
+   PH: type=0 off=0 vaddr=0x0 filesz=148 memsz=0 flags=0x07000000
+   PH: type=1 off=4096 vaddr=0x1000 filesz=948 memsz=948 flags=0x08000007
+   PH: type=0 off=8192 vaddr=0x0 filesz=3896 memsz=3896 flags=0x02000000
+  driver-rule verdict: ACCEPT (metadata 148 B, hash 3896 B, 1 seg, memory 4096)
+
+
+## 逐字节差（以 odm gen8 为基准）
+  gen70900: 差 3040 B  (seg[0+148]:4, seg[4096+948]:664, seg[8192+3896]:2288)
+  gen70e00: 差 3632 B  (seg[0+148]:4, seg[4096+948]:752, seg[8192+3896]:2289)
+  k90orig(旧打包): 差 96 B  (seg[0+148]:0, seg[4096+948]:0, seg[8192+3896]:96)
+  odm 替换后: 差 0 B  (seg[0+148]:0, seg[4096+948]:0, seg[8192+3896]:0)
+
+## 结论
+1) gen8 代码段 948 B；gen70900 1072 B；gen70e00 1948 B —— 三代代码长度就不同，跨代不可替换（未做真机 PAS 验证）。
+2) odm 的 gen8 zap 与原先打包那份：头 148 B、代码段 948 B 逐字节相同，96 B 差异全部落在 3896 B 的 hash/证书段 ⇒ 同代不同签名。
+3) 两份都过驱动规则 ⇒ 解析层无法区分签名对错，必须靠打包时用对文件（已把 fw-gpu/gen80000_zap.mbn 换成 odm 原件，旧件留 .k90orig-20261231）。

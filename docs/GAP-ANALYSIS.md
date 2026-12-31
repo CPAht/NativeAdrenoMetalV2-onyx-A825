@@ -337,3 +337,17 @@
    `libgsl.so` 2,284,152 B；`/lib64/libGLESv2_adreno.so` 是 23 B 软链，别当空文件。
 6. **GAP**：① `msm_kgsl.ko` 导出符号表未解析（553 是字符串计数，含 bpf/kcfi 符号）；② zap 三种同尺寸但内容不同，
    跨代可替换性未验证；③ `system_a`/`product_a`/`mi_ext_a` 未解；④ vendor 闭源 blob **不入库**，只留 sha256 清单。
+
+## 27. 2026-12-31 符号 / zap / 分区裁决（FW 第三轮）
+
+| # | 发现 | 裁决 | 落到哪 |
+|---|---|---|---|
+| 27.1 | `msm_kgsl.ko` 真 `gen8_*` 函数 **232** 个（不是字符串计数 553）；`STT_FUNC` 2,606、`STT_OBJECT` 3,157；真正 `EXPORT_SYMBOL` 只有 6 个且无 `gen8_*` | **吸收（只读对照，不链接）**：gen8 无跨模块 ABI，无法链接其实现；符号大小顺序作为我们 `adreno8_*` 各模块"该有多少活"的参照（如 `gen8_hwsched_process_msgq` 9,504 B 对应我们 `adreno8_hfi.c` 1,079 行是合理的量级） | `tools/fw/kgsl_symtab.py`、`evidence/…/kgsl-{symbols,gen8-functions}.txt`、`FW-…md §10` |
+| 27.2 | 三份 zap 同 12,088 B 但代码段 948 / 1,072 / 1,948 B；odm gen8 与旧打包件只差 **96 B，全在 hash/证书段** | **不吸收跨代**（尺寸即证据）；**同代换签名**（已执行：`fw-gpu/gen80000_zap.mbn` ← `f159b075…`，旧件留 `.k90orig-20261231`）；解析层无法分辨签名对错 ⇒ 加构建期 sha256 断言 | `tools/fw/zap_check.py`、`evidence/…/zap-compare.txt`、`FW-…md §11`、`onyx-GPU-bringup-decision-20261231.md` |
+| 27.3 | `adreno8_zap.c` 走 `annibale_image_file("fw", …)` 从 md0/md1 APFS 读，**不存在 odm 分区读取路径** | **不改驱动**（改分区读取要新增整套 UFS/EROFS 栈，收益为 0）；odm 来源在构建期由 `build.sh:420` 的 `cp ../fw-gpu/* root/fw/` 解决 | 同上 §1 |
+| 27.4 | GMU/HFI：`gen8_hfi_*` 一整套 + `gen8_hwsched_*` 与 `gen8_ringbuffer_submitcmd` 并存 | **保留现状**（RB 直提可出首帧，hwsched 不是首帧前置）；HFI 必须（投票/ perf 表）；`gen8_gmu_oob_set` 对应我们 `gx_power` | `onyx-GPU-bringup-decision-20261231.md` §2 |
+| 27.5 | 我们 `zap` 在 `gpu_cp_init` **之后**，与 PAS「先保护再使用」语义可疑 | **暂不改次序**（无真机证据不动已通过的 17 步）；待 PAS 三条命令有日志后做单变量 A/B | 同上 §2.3 / §2.4 |
+| 27.6 | `system_a` 4,519 文件 / `mi_ext_a` 76 / `odm_a` 2,005 / `product_a` 1,652，全部清单化；`system_a`+`mi_ext_a` 完整解出，`odm_a` 1,922/1,942、`product_a` 1,626/1,636 | **吸收为事实台账**：GPU 材料没有新增（`system_a` 只有 `gpuservice` 框架层；`odm_a /lib64` 无 Adreno 库）；`odm_a` 的 qdcm json 供 T3 面板对齐 | `tools/fw/erofs_walk.py`、`tools/fw/erofs_restore.py`、`evidence/…/erofs-partitions.txt`、`FW-…md §12` |
+| 27.7 | `product_a` 7 个目录报 `unsupported i_format` / `bogus i_mode`，同镜像其它文件字节与签名全对 | **判定镜像坏区**（不是工具问题）；不深挖（GPU 无关），登记避免以后重复排查 | `FW-…md §12.1` |
+| 27.8 | `odm_a` 20 / `product_a` 10 个失败件全是几十 MB 压缩大文件（`libarcsoft_*`、camera dlc、`/overlay/*.apk`） | **登记为工具边界**（疑 erofs-utils 1.9.4 大簇解码），需要时可换版本或单文件 `fsck --extract` 重试；GPU 相关文件无一失败 | `FW-…md §12.2` |
+| 27.9 | `odm_a/etc/thermal-gl-*.conf` 33 份为加密/二进制（头 `6e8160ae…`） | **不吸收内容**（不猜解密），只登记"有 33 份温控表"；T4 长稳压测若需温控参数再回来 | `FW-…md §12.3` |

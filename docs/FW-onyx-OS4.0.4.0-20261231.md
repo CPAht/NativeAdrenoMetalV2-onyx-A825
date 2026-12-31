@@ -267,3 +267,127 @@ qcom,ipc-core = <0x400000 0x140000>
 - `msm_kgsl.ko` 的 **导出符号表未解析**（只按字符串统计），553 这个数含 `__bpf_trace_*`/`__kcfi_typeid_*` 前缀的符号，不是函数个数。
 - zap 三份同尺寸但内容不同，是否「同尺寸是因为 ELF 头 + 固定 payload」未展开验证。
 - 未解 `system_a` / `product_a` / `mi_ext_a`，也没查 `odm_a` 其它目录（只按 `/firmware` 定位）。
+
+---
+
+## 10. `msm_kgsl.ko` 的真符号表（不是 553 个函数）
+
+### 10.1 为什么要重做
+
+§9.3 里那个「553 个 `gen8_*`」是 `strings` 计数，里面混着 `__bpf_trace_*`（199）、`__kcfi_typeid_*`（184）、
+`__SCK__*`（106）等编译器生成的符号，不能当函数名用。新写 `tools/fw/kgsl_symtab.py`：自研 ELF64 解析 + **自己应用 `.rela`**。
+
+关键点：内核模块 `EXPORT_SYMBOL` 产生的 `__ksymtab*` 三元组初值全是 0，真值在 `.rela___ksymtab*` 里；
+符号表下标必须与原始 `.symtab` 一一对应（`SECTION`/`FILE` 要占位），否则下标错位——这是第一版算出来的名字全乱的原因。
+
+### 10.2 实测数字（`evidence/FW-onyx-OS4.0.4.0/kgsl-symbols.txt`）
+
+| 项 | 值 |
+|---|---|
+| 段数 | 66 |
+| `.symtab` 条目 | 20,996 |
+| 应用的重定位 | 44,809 |
+| `STT_FUNC` 带非零大小 | 2,606（GLOBAL 1,112 / LOCAL 1,494） |
+| `STT_OBJECT` | 3,157 |
+| **`gen8_*` 真函数** | **232** |
+| 伪符号 | `__bpf_trace_*` 199 / `__kcfi_typeid_*` 184 / `__SCK__*` 106 / `__UNIQUE_ID_*` 18 / `__param_*` 6 / `_note_*` 2 |
+
+最大的几个（`kgsl-gen8-functions.txt`）：`gen8_hwsched_process_msgq` 9,504 B、`gen8_snapshot` 6,676、
+`gen8_start` 4,916、`gen8_ringbuffer_submitcmd` 3,360、`gen8_fault_header` 1,800、`gen8_hwsched_submit_drawobj` 1,784、
+`gen8_gmu_probe` 1,468、`gen8_hwsched_hfi_start` 1,420、`gen8_gmu_first_open` 1,396、`gen8_hwsched_reset_replay` 1,276。
+
+### 10.3 真正导出到模块外的只有 6 个
+
+`__ksymtab`：`kgsl_add_rcu_notifier`、`kgsl_del_rcu_notifier`、`kgsl_gpu_frame_count`、`kgsl_gpu_num_freqs`、`kgsl_gpu_stat`；
+`__ksymtab_gpl`：`mi_soc_gov_update_gpufreq`。
+
+**没有一个 `gen8_*`** ⇒ gen8 全是模块内部符号（`GLOBAL` 只是模块内可见），外部拿不到 ABI。
+对我们意味着：不能链接 kgsl 的 gen8 实现，只能**读它、对照它的结构**（这也是本仓库一直只借逻辑不整包塞的原因之一）。
+
+---
+
+## 11. zap 能不能跨代换？——不能（`evidence/FW-onyx-OS4.0.4.0/zap-compare.txt`）
+
+`tools/fw/zap_check.py` 把 `adreno8_zap.c:adreno8_zap_parse()` 的规则逐条搬到 Python（`ehsize=52`、`phentsize=32`、
+首 PH `type!=1 && p_offset==0`、`flags & 0x07000000 == 0x02000000` 为 hash 段、`0x08000000 + type==1` 为可加载段、
+`minimum` 4 KiB 对齐、header ≤ 4096、`memory_size ≤ 0x2000`），五份文件全部 `ACCEPT`。
+
+| 文件 | 大小 | sha256 | metadata | 代码段 | hash 段 | 判定 |
+|---|---|---|---|---|---|---|
+| `odm_a:/firmware/gen80000_zap.mbn` | 12,088 | `f159b075…` | 148 B | 948 B | 3,896 B | ACCEPT |
+| 旧打包件（k90 来源，现留 `.k90orig-20261231`） | 12,088 | `288c7f33…` | 148 B | 948 B | 3,896 B | ACCEPT |
+| `vendor_a:/firmware/gen70900_zap.mbn` | 12,088 | `4ee516f1…` | 148 B | **1,072 B** | 3,896 B | ACCEPT |
+| `vendor_a:/firmware/gen70e00_zap.mbn` | 12,088 | `2b810117…` | 148 B | **1,948 B** | 3,896 B | ACCEPT |
+
+逐字节差（以 odm gen8 为基准）：旧打包件 **只差 96 B，且全部落在 3,896 B 的 hash 段**（头 0、代码 0）
+⇒ **同代不同签名**；gen70900 差 3,040 B、gen70e00 差 3,632 B ⇒ **跨代连代码段长度都不同，不能换**。
+
+三条结论：
+
+1. 跨代 zap 不可替换（代码段长度都不同，未做真机 PAS 验证）；
+2. 同代 zap 只要签名段不同，**解析层分辨不出来**，只能靠「打包时用对文件」+ 构建期 sha256 断言；
+3. 已把 `turbo4pro-port/onyx/fw-gpu/gen80000_zap.mbn` 换成 odm 原件（`f159b075…`），旧件留
+   `gen80000_zap.mbn.k90orig-20261231`。驱动**不需要改**：`adreno8_zap.c:141` 走 `annibale_image_file("fw", …)`
+   从 md1/md0 的 APFS `fw/` 目录读，链路是 `build.sh:420` 的 `cp ../fw-gpu/* root/fw/`。详见
+   [`onyx-GPU-bringup-decision-20261231.md`](onyx-GPU-bringup-decision-20261231.md)。
+
+---
+
+## 12. 四个分区全解开（`evidence/FW-onyx-OS4.0.4.0/erofs-partitions.txt`）
+
+新工具 `tools/fw/erofs_walk.py`（逐目录 `dump.erofs --ls` BFS 出清单）与 `tools/fw/erofs_restore.py`
+（逐文件 `dump.erofs --cat` + 字节数校验）。为什么不用 `fsck.erofs --extract`：它遇到**一个**坏簇就整体退出，
+大分区只能落几百个文件。
+
+| 分区 | sb.blocks | 目录 | 文件 | 解出总字节 | 压缩文件 | 遍历错误 | 结果 |
+|---|---|---|---|---|---|---|---|
+| `system_a` | 234,215 (914.9 MiB) | 274 | 4,519 | 1,389.6 MiB | 4,088 | 0 | `fsck --extract` exit=0 |
+| `mi_ext_a` | 26,763 (104.5 MiB) | 99 | 76 | 106.3 MiB | 74 | 0 | `fsck --extract` exit=0 |
+| `odm_a` | 366,575 (1431.9 MiB) | 161 | 2,005 | 1,919.5 MiB | 1,931 | 0 | 逐文件 **1,922 成功 / 20 失败** |
+| `product_a` | 1,307,377 (5106.9 MiB) | 549 | 1,652 | 4,887.7 MiB | 1,624 | **7** | 逐文件 **1,626 成功 / 10 失败** |
+
+### 12.1 `product_a` 的 7 个遍历错误全在**一段连续 nid** 上
+
+`/priv-app`、`/usr`、`/vm-system`、`/prebuilts/com.android.deskclocklib.res20190812`、
+`/pangu/system/app/NQNfcNci/NQNfcNci.apk`、`/pangu/system/priv-app/SystemHelper/SystemHelper.apk`、
+`/pangu/system/framework/oat/arm64/com.tms.nfc.vdex`；报错形如 `unsupported i_format 54334/2198/4930`、
+`bogus i_mode (0)`。随机抽 6 个正常文件（`/app/MIS/MIS.apk` 24,224,913 B `PK\003\004`、`/lib64/libc++.so`
+1,152,760 B ELF、`/app/Healthkit/lib/arm64/libc++_shared.so` ELF、两个 `*_vdex0237…`）字节数与签名字节全对
+⇒ **不是抽取错误，是镜像里那一片 inode 元数据本身坏的**（`product_a.img` 的 sb `blocks` 也比分区实际小 102 MB）。
+
+### 12.2 20 + 10 个失败文件的共同特征：**都是几十 MB 的压缩大文件**
+
+`odm_a` 全清单见证据文件，典型：`libarcsoft_turbo_hdr_raw.so` want 90,269,088 got 82,051,072、
+`models.mbundle` 25,271,476→8,073,216、`evass.mbn` 2,183,784→0；`product_a` 集中在 `/overlay/*`、`/pangu/*`。
+小文件（含全部 GPU 相关：zap、qdcm json、`libadreno_utils`）**全部完好**。
+判断：这是 **erofs-utils 1.9.4 对「大簇（big pcluster）压缩文件」的解码边界**，不是文件夹坏；
+要完整取这几份大库，后续可换 `erofs-utils` 1.8/新 main 或改用 `fsck.erofs --extract` 逐个单文件跑。
+
+### 12.3 各分区里真正有用的东西
+
+- `system_a`：只有框架层 GPU 组件 —— `lib64/{libstatslog_gpustats,libgpuwork,libgralloctypes}.so`、`bin/{gpuservice,gpu_counter_producer}`、
+  `etc/init/gpuservice.rc`、`etc/bpf/{gpuMem,gpuWork}.bpf` + `bpf/miui/MiuiBpfGpuMem.o`。**没有驱动、没有固件**（符合预期）。
+- `mi_ext_a`：MIUI 附加（`etc/init/init.miui.mi_ext.rc`、`product/app/messaging`、权限 xml），与 GPU 无关。
+- `odm_a`：**真正的 GPU 资产在这里** ——
+  - `/firmware/gen80000_zap.mbn`（已采用）；
+  - 33 份 `/etc/thermal-gl-*.conf`（`4k/normal/mgame/tgame/video/camera/arvr/highfps/huanji/per-*/class0/cgame/danmu/xingtie/yuanshen` 等），
+    **内容是加密/二进制**（头 `6e 81 60 ae 0e 20 be d7…`），`--cat` 与还原件都不可读 ⇒ 只能当「有这份温控表」的事实，读不出参数；
+  - `/etc/display/qdcm_calib_data_xiaomi_o10u_{36_02_0b,42_02_0a}_video_mode_dsc_dsi_panel.json`（面板校准，T3 扫描输出对齐可用）；
+  - `/etc/camera/render/BuildIn/binShaders64/` **83 个 `*.bin`**：3 个 u32 头（`0x8740/0x7a6/0x2d54`）+ **zlib 流**，
+    解出 `OGL_BASE.bin` 11,604 B、头 `ce ca 0b b1`（不是明文 SHRM，暂只作 shader 格式旁证）；
+  - **`/lib64` 138 项里没有任何 Adreno/kgsl/gsl/vulkan 库**（全是相机/触控/显示特性：`libMiDispDevManager.so`、`libdither`、
+    `libframemasterintf`、`vendor.xiaomi.hardware.framemaster-V1-ndk.so`、arcsoft 系列）。GPU 用户态库只在 `vendor_a:/lib64`。
+- `product_a`：`/overlay/*` UI 层、`/pangu/*` NFC/TMS、apex —— 与 GPU 无直接关系，**唯一价值是确认「系统里没有别处藏 GPU blob」**。
+
+### 12.4 GPU 侧净结论
+
+**GPU 需要的四类文件全部到齐且有哈希**：固件（`gen80000_{sqe.fw,gmu.bin,aqe.fw}` + `gen80600_gmu.bin` + `gen80000_zap.mbn`）、
+内核模块（`msm_kgsl.ko`）、用户态（`egl/libGLESv2_adreno.so`、`hw/vulkan.adreno.so`、`libgsl.so`、`libEGL_adreno.so`、`libadreno_utils.so`）、
+校准（qdcm json）。**再解别的分区不会带来新的 GPU 材料**。
+
+### 12.5 诚实边界
+
+- 232 / 2,606 / 3,157 等数字来自自研 ELF 解析，未与 `readelf` 交叉验证（本机无 `llvm-objdump`，`readelf` 也不在 PATH）；
+  但 `__ksymtab` 三元组靠 `.rela` 还原后能还原出 6 个合理名字，是自校验的一个强证据。
+- 「大簇解码边界」是基于「失败件全是大文件、小文件全对」的推断，没有逐簇验证 cluster size。
+- `odm_a` 的 `thermal-gl-*.conf` 只确认不可读，没有尝试解密（不猜算法）。

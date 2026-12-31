@@ -44,3 +44,25 @@ python3 tools/fw/erofs_asset_manifest.py /tmp/dlkm/lib/modules
   `Failed to extract filesystem`。单文件请用 `dump.erofs --cat --path=...`。
 - `/lib64/libGLESv2_adreno.so` 这类 23 字节文件是**软链**（指向 `egl/libGLESv2_adreno.so`），`--cat` 出来的是链接目标文本。
 - 本机 7-Zip 无 EROFS 支持（`7z i` 不出 `Ero`），不要试图用它省事。
+
+## 追加工具（2026-12-31 第三轮）
+
+```bash
+# 1) 内核模块真符号表（自研 ELF64 + 自应用 .rela；__ksymtab 三元组初值为 0，真值在 .rela 里）
+python3 tools/fw/kgsl_symtab.py /tmp/dlkm/lib/modules/6.6.57-android15-8-4k/msm_kgsl.ko \
+        --prefix gen8_ --json /tmp/kgsl_syms.json
+
+# 2) zap 是否可用（复刻 adreno8_zap.c:adreno8_zap_parse 的规则）
+python3 tools/fw/zap_check.py /tmp/zap8.mbn
+
+# 3) 大分区清单 + 逐文件还原（fsck --extract 遇一个坏簇就整体退出，只能逐个来）
+python3 tools/fw/erofs_walk.py    /tmp/odm_a.img /tmp/odm_walk.json
+python3 tools/fw/erofs_restore.py /tmp/odm_a.img /tmp/odm_walk.json /tmp/odm_full
+```
+
+- `dump.erofs --cat --path=<file>` 对**普通文件**可用；`--ls` 只能用于目录，用在普通文件上报
+  `failed to list directory contents`。
+- `erofs_restore.py` 会校验字节数，失败件会打到 stdout（`FAIL <path> want=… got=…`），
+  实测 `odm_a` 20 件、`product_a` 10 件失败，全是几十 MB 的压缩大文件（疑 erofs-utils 1.9.4 大簇解码边界）。
+- 两个小坑：失败件多为「几十 MB 压缩大文件」，不是目录损坏；`product_a` 有 7 个目录的 inode 元数据本身坏了
+  （`unsupported i_format` / `bogus i_mode`），随机抽样同镜像其它文件字节与签名字节正确 ⇒ 镜像坏区。
