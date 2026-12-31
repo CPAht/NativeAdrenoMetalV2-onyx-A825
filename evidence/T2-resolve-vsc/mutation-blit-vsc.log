@@ -1,0 +1,25 @@
+M01 blit_setup samples enum raw instead of log2: rc=1 KILLED | FAIL store_rgba8_msaa1 blitsetup: dword[1] got=00000008 exp=00000000
+M02 blit_setup sample_0 drops depth/stencil: rc=1 KILLED | FAIL store_d32s8_depth blitsetup: dword[5] got=00008008 exp=0000800c
+M03 clear_color pkt4 count 4 -> 3: rc=1 KILLED | FAIL store_and_clear_rgba8 clearcolor: word count got=4 exp=5
+M04 blit_scissor align branch skipped: rc=1 KILLED | FAIL resolve_rgba8_msaa4_layer1 scissor: dword[1] got=00050003 exp=00000000
+M05 blit_scissor x2 rounds down instead of up: rc=1 KILLED | FAIL resolve_rgba8_msaa4_layer1 scissor: dword[2] got=003f0000 exp=003f003f
+M06 d32s8 depth view FMT6_32_FLOAT -> FMT6_8_UINT: rc=1 KILLED | FAIL store_d32s8_depth blitdst: dword[1] got=00000280 exp=00002500
+M07 stencil separate view pitch uses depth_pitch: rc=1 KILLED | FAIL store_d32s8_stencil blitdst: dword[4] got=0000000c exp=00000002
+M08 blit_dst layer addressing ignores layer index: rc=1 KILLED | FAIL store_rgba8_msaa1 blitdst: dword[2] got=10004000 exp=10000000
+M09 blit_dst flag address ignores layer index: rc=1 KILLED | FAIL resolve_rgba8_msaa4_layer1 blitdst: dword[6] got=21000000 exp=21000800
+M10 blit_dst flag pitch shifted >>4: rc=1 KILLED | FAIL store_rgba8_msaa1 blitdst: dword[8] got=00000100 exp=00001000
+M11 color pitch double-shifted >>6: rc=1 KILLED | FAIL store_rgba8_msaa1 blitdst: dword[4] got=00000000 exp=00000004
+M12 blit_dst gmem buffer base offset +1: rc=1 KILLED | FAIL store_rgba8_msaa1 blitdst: dword[10] got=00000001 exp=00000000
+M13 blit_dst flag packet omitted: rc=1 KILLED | FAIL store_rgba8_msaa1 blitdst: word count got=9 exp=13
+M14 blit_dst event CCU_RESOLVE -> CCU_RESOLVE_CLEAN: rc=1 KILLED | FAIL store_rgba8_msaa1 blitdst: dword[12] got=0000001a exp=0000001e
+M15 resolve_group_end event CCU_END_RESOLVE_GROUP -> CCU_RESOLVE: rc=1 KILLED | FAIL store_rgba8_msaa1 group: dword[1] got=0000001e exp=0000001f
+M16 vsc_save REG_TO_MEM cnt 32 -> 16: rc=1 KILLED | FAIL unit_vsc_save save: dword[1] got=00400c38 exp=00800c38
+M17 vsc_sync WAIT_MEM_WRITES / WAIT_FOR_ME swapped: rc=1 KILLED | FAIL unit_vsc_sync sync: dword[0] got=70138000 exp=70928000
+M18 handoff BV thread control emits BR: rc=1 KILLED | FAIL vsc_handoff_hw_binning handoff: dword[7] got=00000001 exp=00000002
+M19 bv_done event drops INC_BV_COUNT: rc=1 KILLED | FAIL unit_bv_done bv_done: dword[1] got=00000001 exp=00010001
+M20 bv_done marker RM7_BIN_VISIBILITY_END -> RM6_BIN_VISIBILITY: rc=1 KILLED | FAIL unit_bv_done bv_done: dword[3] got=00000002 exp=0000000f
+M21 handoff count op BR_WAIT_FOR_BV -> BV_WAIT_FOR_BR: rc=1 KILLED | FAIL vsc_handoff_hw_binning handoff: dword[15] got=00000004 exp=00000003
+M22 pseudo reg VSC_SIZE_BASE -> VSC_PIPE_DATA_DRAW_BASE: rc=1 KILLED | FAIL unit_vsc_pseudo pseudo: dword[4] got=00000008 exp=00000009
+M23 handoff restore offset 0 -> 8: rc=1 KILLED | FAIL vsc_handoff_hw_binning handoff: dword[28] got=00000008 exp=00000000
+M24 skip_ib2 local/global opcodes swapped: rc=1 KILLED | FAIL unit_skip_global_off skip: dword[0] got=70230001 exp=709d0001
+M25 handoff hw_binning BV segment skipped: rc=1 KILLED | FAIL vsc_handoff_hw_binning handoff: word count got=25 exp=31

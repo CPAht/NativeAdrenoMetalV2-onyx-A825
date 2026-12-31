@@ -846,6 +846,21 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_gmem_tile)], check=True)
 
+        if (a825_dir / "src/blit_emit_a825.cpp").is_file():
+            bin_blit_vsc = Path(td) / "pm4_a825_blit_vsc_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/blit_emit_a825.cpp"),
+                    str(a825_dir / "src/vsc_state_emit_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_blit_vsc_test.cpp"),
+                    "-o", str(bin_blit_vsc),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_blit_vsc)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

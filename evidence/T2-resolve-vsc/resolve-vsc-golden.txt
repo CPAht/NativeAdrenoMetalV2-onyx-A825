@@ -1,0 +1,122 @@
+# FD825 device: gmem_align=64x32 num_vsc_pipes=32 (fd_dev_info_raw 0x44030000)
+# oracle: Mesa 85fda3b36405 tu_clear_blit.cc / tu_image.cc / tu_cmd_buffer.cc transcription, A8XX pack macros (T2.5 resolve/store blit payload + VSC state handoff)
+case store_rgba8_msaa1 event=0 samples=1 separate_stencil=0 buffer_id=0
+  clearcolor words=0
+  blitsetup words=6
+    4088d501 00000000 4088d001 00000000 4088e301 00000000
+  scissor words=3
+    4888d102 00000000 007f007f
+  blitdst words=13
+    4888d704 00001800 10000000 00000000 00000004 4088dc83 11000000 00000000 00001000 4088d601 00000000 70460001
+    0000001e
+  group words=2
+    70460001 0000001f
+case resolve_rgba8_msaa4_layer1 event=0 samples=4 separate_stencil=0 buffer_id=0
+  clearcolor words=0
+  blitsetup words=6
+    4088d501 00000010 4088d001 00000000 4088e301 00000000
+  scissor words=3
+    4888d102 00000000 003f003f
+  blitdst words=13
+    4888d704 00001817 20010000 00000000 00000008 4088dc83 21000800 00000000 00002000 4088d601 00012340 70460001
+    0000001e
+  group words=2
+    70460001 0000001f
+case store_and_clear_rgba8 event=1 samples=1 separate_stencil=0 buffer_id=2
+  clearcolor words=5
+    4088df04 3f800000 00000000 40490fdb 7f800000
+  blitsetup words=6
+    4088d501 00000000 4088d001 00000000 4088e301 000020f1
+  scissor words=0
+  blitdst words=13
+    4888d704 00001800 10000000 00000000 00000004 4088dc83 11000000 00000000 00001000 4088d601 00000000 70460001
+    0000001e
+  group words=2
+    70460001 0000001f
+case store_d32s8_depth event=0 samples=1 separate_stencil=0 buffer_id=8
+  clearcolor words=0
+  blitsetup words=6
+    4088d501 00000000 4088d001 00000000 4088e301 0000800c
+  scissor words=3
+    4888d102 00000000 003f003f
+  blitdst words=13
+    4888d704 00002500 30000000 00000000 0000000c 4088dc83 31000000 00000000 00003000 4088d601 00004000 70460001
+    0000001e
+  group words=2
+    70460001 0000001f
+case store_d32s8_stencil event=0 samples=1 separate_stencil=1 buffer_id=9
+  clearcolor words=0
+  blitsetup words=6
+    4088d501 00000000 4088d001 00000000 4088e301 0000900c
+  scissor words=3
+    4888d102 00000000 003f003f
+  blitdst words=9
+    4888d704 00000280 32000000 00000000 00000002 4088d601 00008000 70460001 0000001e
+  group words=2
+    70460001 0000001f
+case resolve_to_sysmem_texture event=0 samples=1 separate_stencil=0 buffer_id=1
+  clearcolor words=0
+  blitsetup words=6
+    4088d501 00000000 4088d001 00000000 4088e301 00001000
+  scissor words=3
+    4888d102 00000000 007f007f
+  blitdst words=11
+    4888d704 00001800 10000000 00000000 00000004 4088dc83 11000000 00000000 00001000 70460001 0000001e
+  group words=2
+    70460001 0000001f
+case unit_markall_pipes32
+  markall words=33
+    400c3820 ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff
+    ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff
+    ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff ffffffff
+case unit_vsc_save
+  save words=4
+    703e8003 00800c38 040a1080 00000000
+case unit_vsc_sync
+  sync words=2
+    70928000 70138000
+case unit_thread_bv
+  thread words=2
+    70970001 00000002
+case unit_thread_br
+  thread words=2
+    70970001 00000001
+case unit_thread_br_nocb
+  thread words=2
+    70970001 08000001
+case unit_thread_both
+  thread words=2
+    70970001 00000003
+case unit_bv_done
+  bv_done words=4
+    70460001 00010001 70e50001 0000000f
+case unit_count_br_wait_bv
+  count_op words=2
+    709b0001 00000003
+case unit_count_bv_wait_br
+  count_op words=2
+    709b0001 00000004
+case unit_vsc_pseudo
+  pseudo words=10
+    70d68009 00000008 00408080 00000000 00000009 040a1000 00000000 0000000a 00400000 00000000
+case unit_vsc_restore
+  restore words=5
+    70490004 00000020 00000000 040a1080 00000000
+case unit_skip_global_off
+  skip words=2
+    709d0001 00000000
+case unit_skip_global_on
+  skip words=2
+    709d0001 00000001
+case unit_skip_local_on
+  skip words=2
+    70230001 00000001
+case vsc_handoff_hw_binning pipes=32 state_addr=40a1080
+  handoff words=31
+    703e8003 00800c38 040a1080 00000000 70928000 70138000 70970001 00000002 70460001 00010001 70e50001 0000000f
+    70970001 00000001 709b0001 00000003 70d68009 00000008 00408080 00000000 00000009 040a1000 00000000 0000000a
+    00400000 00000000 70490004 00000020 00000000 040a1080 00000000
+case vsc_handoff_no_binning pipes=32 state_addr=40a1080
+  handoff words=13
+    703e8003 00800c38 040a1080 00000000 70928000 70138000 70970001 00000001 70490004 00000020 00000000 040a1080
+    00000000
