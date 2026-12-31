@@ -29,23 +29,25 @@
 
 ## `.` (1 个文件)
 
-- `README.md` — 28,278 B
+- `README.md` — 31,104 B
 
-## `docs` (18 个文件)
+## `docs` (20 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
+- `2026-12-31-integration-log.md` — 6,540 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 43,131 B
-- `GAP-ANALYSIS.md` — 45,256 B
-- `STATUS.md` — 28,525 B
+- `FILE-INDEX.md` — 44,347 B
+- `GAP-ANALYSIS.md` — 47,887 B
+- `STATUS.md` — 30,201 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
 - `T2-gmem-emit-20261230.md` — 18,049 B
 - `T2-gmem-planner-20261230.md` — 13,926 B
 - `T2-gmem-tile-20261231.md` — 18,691 B
+- `T2-ib-validate-20261231.md` — 11,066 B
 - `T2-resolve-sysmem-20261231.md` — 28,839 B
 - `T2-resolve-vsc-20261231.md` — 20,711 B
 - `T2-store-load-pred-20261231.md` — 8,174 B
@@ -163,6 +165,11 @@
 - `mutation-gmem-tile.log` — 1,581 B
 - `run_cpp_tests.log` — 4,697 B
 
+## `evidence/T2-ib-validate` (2 个文件)
+
+- `mutation-ib-validate.log` — 634 B
+- `run_cpp_tests.log` — 5,519 B
+
 ## `evidence/T2-resolve-sysmem` (4 个文件)
 
 - `mutation-resolve-sysmem.log` — 2,625 B
@@ -197,6 +204,10 @@
 - `run_cpp_tests.log` — 5,286 B
 - `vsc-pred-golden.txt` — 2,850 B
 - `vsc_pred_oracle.cpp` — 11,269 B
+
+## `evidence/T2.8-reg-crosscheck` (1 个文件)
+
+- `a8xx-reg-crosscheck.txt` — 1,027 B
 
 ## `evidence/W0/GPU` (1 个文件)
 
@@ -603,6 +614,33 @@
 - `build.sh` — 16,845 B
 - `env.sh` — 2,749 B
 
+## `reference/snapintosh-adreno-a8xx-regs` (2 个文件)
+
+- `AdrenoA8xxRegs.h` — 562,265 B
+- `NOTICE.md` — 946 B
+
+## `reference/yupei-adreno825-metal-build` (1 个文件)
+
+- `NOTICE.md` — 1,204 B
+
+## `reference/yupei-adreno825-metal-build/kits/AdrenoPM4` (15 个文件)
+
+- `AGENTS.md` — 2,132 B
+- `AdrenoConstants.c` — 3,590 B
+- `AdrenoConstants.h` — 2,391 B
+- `AdrenoPM4.c` — 2,939 B
+- `AdrenoPM4.h` — 1,630 B
+- `AdrenoRaster.c` — 3,320 B
+- `AdrenoRaster.h` — 2,014 B
+- `AdrenoShader.c` — 4,250 B
+- `AdrenoShader.h` — 2,008 B
+- `AdrenoVPC.c` — 6,543 B
+- `AdrenoVPC.h` — 1,920 B
+- `README.md` — 281 B
+- `test_constants.c` — 7,473 B
+- `test_pm4.c` — 5,137 B
+- `test_vpc.c` — 9,539 B
+
 ## `source` (1 个文件)
 
 - `NOTICE.md` — 1,367 B
@@ -975,7 +1013,7 @@
 - `adreno_pm4.xml` — 94,755 B
 - `ocmem.xml` — 1,783 B
 
-## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (14 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (15 个文件)
 
 - `blit_emit_a825.hpp` — 6,943 B
 - `descriptors_a825.h` — 9,977 B
@@ -983,6 +1021,7 @@
 - `fail_site.hpp` — 1,394 B
 - `gmem_a825.h` — 8,153 B
 - `gmem_emit_a825.hpp` — 13,503 B
+- `ib_validate_a825.hpp` — 2,829 B
 - `ib_writer_a825.hpp` — 4,759 B
 - `mesa_a825_regs.hpp` — 2,702 B
 - `pm4_a825_hw.h` — 4,493 B
@@ -992,13 +1031,14 @@
 - `ubwc_a825.h` — 9,149 B
 - `vsc_state_emit_a825.hpp` — 10,940 B
 
-## `source/nativemetal-825/cpp/pm4-a825/src` (12 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/src` (13 个文件)
 
 - `blit_emit_a825.cpp` — 10,285 B
 - `descriptors_a825.cpp` — 45,991 B
 - `emitter_a825.cpp` — 7,286 B
 - `gmem_a825.cpp` — 18,289 B
 - `gmem_emit_a825.cpp` — 35,161 B
+- `ib_validate_a825.cpp` — 3,968 B
 - `ib_writer_a825.cpp` — 10,866 B
 - `pm4_a825_chip.cpp` — 1,629 B
 - `resolve_sysmem_emit_a825.cpp` — 25,344 B
@@ -1007,7 +1047,7 @@
 - `ubwc_a825.cpp` — 25,034 B
 - `vsc_state_emit_a825.cpp` — 15,001 B
 
-## `source/nativemetal-825/cpp/pm4-a825/tests` (12 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/tests` (13 个文件)
 
 - `pm4_a825_blit_vsc_test.cpp` — 48,009 B
 - `pm4_a825_descriptors_test.cpp` — 34,946 B
@@ -1015,6 +1055,7 @@
 - `pm4_a825_gmem_emit_test.cpp` — 149,296 B
 - `pm4_a825_gmem_test.cpp` — 209,764 B
 - `pm4_a825_gmem_tile_test.cpp` — 168,597 B
+- `pm4_a825_ib_validate_test.cpp` — 13,389 B
 - `pm4_a825_resolve_sysmem_test.cpp` — 62,850 B
 - `pm4_a825_store_load_pred_test.cpp` — 28,340 B
 - `pm4_a825_sysmem_msaa_test.cpp` — 49,199 B
@@ -1165,11 +1206,12 @@
 
 - `schema_layout_test.cpp` — 14,690 B
 
-## `source/nativemetal-825/tools` (8 个文件)
+## `source/nativemetal-825/tools` (9 个文件)
 
 - `generate_rd_manifest.py` — 16,146 B
+- `mutate_ib_validate.py` — 6,166 B
 - `mutate_store_load_pred.py` — 7,215 B
-- `run_cpp_tests.py` — 38,980 B
+- `run_cpp_tests.py` — 39,713 B
 - `run_objc_tests.py` — 7,688 B
 - `rust_arm64e_pac.cpp` — 5,798 B
 - `verify_mesa_pin.py` — 4,727 B
@@ -1206,10 +1248,11 @@
 - `repack_boot.py` — 5,522 B
 - `sxnu_control.py` — 4,014 B
 
-## `tools` (1 个文件)
+## `tools` (2 个文件)
 
+- `crosscheck_a8xx_regs.py` — 8,624 B
 - `gen_file_index.py` — 2,879 B
 
 ---
 
-**合计：808 个文件**（不含 `.git`）。
+**合计：836 个文件**（不含 `.git`）。

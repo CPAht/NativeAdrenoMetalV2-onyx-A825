@@ -1,0 +1,29 @@
+# A8xx second-source register cross-check
+
+mesa defines (A8XX_*): 1623
+snap registers:        5254
+snap fields:           3171
+
+## result
+register offsets: 378 agree, 0 disagree, 4876 only in snap
+field mask/shift: 266 agree, 0 disagree, 2905 only in snap
+
+## disagreements (0)
+none: every constant present on both sides matches.
+
+
+## our usage coverage
+distinct A8XX tokens referenced by cpp/pm4-a825: 68
+confirmed by both sources:   4
+Mesa only:                   64
+Snapintosh only:             0
+unresolved by either source: 0
+
+## honesty boundary
+- Agreement is only meaningful for constants present on both sides; `only in snap`
+  entries are unverified, not confirmed.
+- B states in its own header that it is generated from Mesa's freedreno register
+  database, so agreement between A and B proves *no transcription drift*, not two
+  independent confirmations of the register map. Use it as a completeness/typo
+  check, never as silicon evidence.
+- Nothing here exercises a register on hardware; that is still T4's job.

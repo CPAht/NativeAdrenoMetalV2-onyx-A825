@@ -191,3 +191,12 @@
 - **实证（`evidence/T2-store-load-pred/`）**：`store_load_pred_oracle.cpp`（328 行）**不**照抄"预算算准"写法，而是实现 Mesa 真实的占位 → 回填 → 空体 `resize(cur-3)` 机制，生成 `store-load-pred-golden.txt`（40 行 / 13 用例）；`pm4_a825_store_load_pred_test.cpp`（647 行，内嵌 golden）**153 项逐 dword 一致** + **93 项负向/不变量/容量/切段**（8 个谓词位、4 组合预算加法、10 类拒绝、body 计数不符、慢体不可达、容量精确边界 14/13、`UnsplitPass`、3/14 切段）；`tools/mutate_store_load_pred.py` **20 个定点变异 20/20 KILLED**；`run_cpp_tests.py` 追加块并全套 PASS（62 行 / 5,469 B）。
 - **诚实边界**：body 不是本模块产物——快路径 2D store 仍来自 `blit_emit_a825`，慢路径 3D store（`store_3d_blit` + `RB_CLEAR_TARGET` 切换 + `RB_CNTL`/`GRAS_SC_BIN_CNTL` 重设）与 load 侧 3D blit **仍未实现**；`REG_COMPARE`/`RENDER_MODE`/`THREAD_MODE` 三种 `CP_COND_REG_EXEC` 模式未做；`TU_DEBUG(LOG_SKIP_GMEM_OPS)` 的 `CP_MEM_TO_MEM` 探针不发射；oracle 是转写而非链接 Turnip；未上机、无 `cffdump`。
 - **仍未追平**：慢路径 3D store/load 与 `RB_CLEAR_TARGET` 切换、LRZ 启用路径、并发 binning 握手、`r3d_ops` 着色器 unresolve、MRT/描述符→PM4 状态接线、`cffdump` 等价校验、`NmV2Device`/120 Hz GOP（T3）、真机 FPS/p99/长稳（T4）。
+
+## 15. 2026-12-31 T2 第八步增量裁决（A8XX PM4 结构校验器 + A8xx 常量第二来源核对，主机对拍）
+
+- **裁决**：新增 `ib_validate_a825` 作为 `cpp/pm4-a825` 的**横向不变量层**——此前 11 个发射模块各自只有"golden 逐 dword 对拍"，只能证明"已知用例上输出与 Mesa 一致"，不能证明"调用方拼起来的整条 IB 是合法 PM4"。三类漏检风险（拼接错位、包头 count 与实际 body 不符、奇偶校验位误清）由此收口。语义借同 SoC/同 GPU 的 yupei `kits/AdrenoPM4`（MIT）：**解码即重建-比对**（用同一套编码函数重建包头与原词逐位比较）与**两遍纪律**（先全量校验并计数、再写输出）。未借其 C 结构体 / arena / relocation 表。
+- **验证**：296 项断言（ASan+UBSan `-Werror`）；`16/16` 变异被杀；直接解析 Mesa 真实 golden 片段（`70b98003 …` `CP_REG_TEST`、`70c70002 …` `unit_lrz_after_bv`）与自产 store/load 信封互验。变异过程暴露**测试断言过软**（`bad_word` 只需为 0 时被断言过，退化实现能活），补 `late_bad` 用例后杀掉——这类"变异杀掉测试而不是实现"的记录保留在文档里。
+- **第二来源常量核对**：`tools/crosscheck_a8xx_regs.py` 对撞 Snapintosh `AdrenoA8xxRegs.h`（562 KB / 8,763 行）。两边同名常量：寄存器偏移 **378 一致 / 0 冲突**，字段 MASK/SHIFT/WIDTH **266 一致 / 0 冲突**；本仓发射器引用的 **68 个 A8XX token 全部可解析**（0 未解析）。诚实边界：Snapintosh 头自述派生自 Mesa register DB，一致只证"无转写漂移"，不是独立第二来源、不是硅证据；单边存在的 4,876 寄存器 / 2,905 字段一律记为未验证。
+- **仍未解（T2.9+）**：patchpoint 重定位与 `CP_RESOURCE_LIST`（并发 binning 握手必需）、LRZ 启用路径、慢路径 3D store/load + `RB_CLEAR_TARGET`、`r3d_ops` unresolve、MRT/描述符→PM4 状态、IB 统计基线。校验器只解决"IB 拼错"，**不解决"寄存器语义/硬件行为对不对"**。
+- **决策未拍板（属用户）**：① 是否采纳 yupei 的 `has_fs_tex_prefetch=False` / `fibers_per_sp=128*2*16`（会改 IR3 编译结果，须先 A/B 单变量实验）；② 是否把 Mesa pin 提到带 A825 的主线（须先用 air2ir3 的 4 个补丁在现 pin 上验证，再整体升级并重生成 goldens）。
+- 证据：`evidence/T2-ib-validate/{run_cpp_tests.log,mutation-ib-validate.log}`、`evidence/T2.8-reg-crosscheck/a8xx-reg-crosscheck.txt`、`docs/T2-ib-validate-20261231.md`、`docs/2026-12-31-integration-log.md`。

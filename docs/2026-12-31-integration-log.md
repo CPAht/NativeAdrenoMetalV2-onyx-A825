@@ -1,0 +1,58 @@
+# 外部参考整合台账（2026-12-31）
+
+本文件记录"从外部同类项目里到底收进来了什么、按什么顺序用、什么还没用"，与 [`2026-12-31-peer-projects-survey.md`](2026-12-31-peer-projects-survey.md)（调研：谁在做什么、值不值得借）配对读。调研回答"看什么"，本文件回答"进来了没有、进了哪、后面怎么用"。
+
+---
+
+## 1. 已经 vendor 进仓库的（可 diff、可追溯、带许可）
+
+| 本地目录 | 上游 | 版本 | 许可 | 收它的理由 |
+|---|---|---|---|---|
+| `reference/yupei-adreno825-metal-build/kits/AdrenoPM4/` | `insen01/yupei-adreno825-metal-build` `kits/AdrenoPM4` | 2026-12-30 更新 | MIT（`LICENSE` 随件） | **同 SoC（SM8735）同 GPU（A825 `0x44030000`）**的另一份原生 Metal PM4 发射器：`AdrenoPM4.{c,h}` 的 type4/type7 编码 + `AdrenoPM4Plan` 结构校验、`AdrenoConstants.c` 的 `CP_LOAD_STATE6` 常量上传、`AdrenoVPC.c` 52 dword varying map、`AdrenoRaster.c` 60 dword raster state、`AdrenoShader.c`，各自带 `test_*.c` |
+| `reference/snapintosh-adreno-a8xx-regs/AdrenoA8xxRegs.h` | `Snapintosh/Snapintosh` `gpu/adreno-kext/include/` | main @ 2026-12-31 | MIT（文件头自带 Mesa 许可声明） | A8XX 寄存器/字段的**第二来源**（562 KB / 8,763 行），用来对撞本仓 pin 的 Mesa 生成头 |
+
+两份都只收「分析/查表/对撞」用途，**不进编译单元**——`reference/` 在任何 `g++`/`meson` 目标里都不出现，这一点与 `reference/hakios-onyx-27.2/NOTICE.md` 的既有约定一致。未收：`drivers/AdrenoMetal/NativeBridgeMetalFrontend.mm`（488 KB）、2.1 GB 的 `prebuilt/`、Mesa 全树补丁——都在上游可查，抄进来只会让仓库变重。
+
+---
+
+## 2. 已经落地的整合（有代码、有测试）
+
+| 采纳项 | 来源 | 落地物 | 验证 |
+|---|---|---|---|
+| **P0** 结构校验器：解码即重建-比对 + 先验证后写 | `AdrenoPM4.c` `AdrenoPM4Plan` 语义 | `cpp/pm4-a825/{include/pm4_a825/ib_validate_a825.hpp,src/ib_validate_a825.cpp}` | 296 项断言 + 16/16 变异 KILLED + 直接解析 Mesa 真实 golden 片段，见 [`T2-ib-validate-20261231.md`](T2-ib-validate-20261231.md) |
+| **P0** 第二来源常量核对 | `AdrenoA8xxRegs.h` | `tools/crosscheck_a8xx_regs.py` → `evidence/T2.8-reg-crosscheck/a8xx-reg-crosscheck.txt` | 两边都有的常量：寄存器 378 / 字段 266 **全一致，0 冲突**；本仓发射器引用的 68 个 A8XX token **全部可解析** |
+
+这两项是同一件事的两半：校验器保证"IB 的结构没错"，常量核对保证"IB 里写的寄存器号没抄错"。剩下一半（"这些寄存器在硅上的行为对不对"）只能 T4。
+
+---
+
+## 3. 还没落地、但已定好怎么落的（按顺序）
+
+| 顺序 | 事项 | 借谁的 | 本仓入口 | 判定标准 |
+|---|---|---|---|---|
+| T2.9 | **patchpoint 重定位 + `CP_RESOURCE_LIST`**：占位发射 → 记录偏移 → 提交前统一回填 | `compat/adreno-ib-command/stage_relocate.c`（Snapintosh）骨架 + `AdrenoPM4Plan` 的 plan/patch 分离 | 新 `ib_patchpoint_a825`，与 `ib_validate` 串成 `validate → relocate → (未来) submit` | 对现有 golden IB 做"占位-回填"往返，回填后 `ib_validate` 仍 Ok；注入 1 dword 破坏必须报错 |
+| T2.10 | **LRZ 启用路径**（非 NULL image view）：buffer/view/CNTL/fast-clear/`CP_RESOURCE_LIST`/`LRZ_CLEAR`/`LRZ_FLIP`/`tu_lrz_before_sysmem_br` | Mesa `tu_lrz.cc`（本仓固定 pin）+ SnapMetal 的 `emit_lrz_off`（默认关 LRZ 的实践作为回退开关） | `lrz_emit_a825` | 逐 dword 对拍 + 变异；同时保留"全 pass 无 LRZ"可跑通这条退路 |
+| T2.11 | **IB 统计进测试**：包型分布、dword 体积、每 pass 体积 | `SnapMetal/perf/ibstats.py` | `tools/ib_stats.py`，`run_cpp_tests.py` 输出基线数字 | 对 7 个 FD825 用例出稳定基线（数字进 evidence，不在测试里断言绝对值以免抖动） |
+| T2.12 | **描述符→PM4 状态对照表** | `air2ir3/BINDING-ABI.md` §5 的 per-pipeline / per-draw 清单 | `docs/` 新增对照表，逐项指向现有 emitter 入口 | 表里每一项要么已有 emitter，要么登记为 GAP，不许"两不靠" |
+
+---
+
+## 4. 明确不采纳（附理由，避免反复讨论）
+
+| 候选 | 为什么不用 |
+|---|---|
+| **整包套用 `AdrenoPM4` 的 C 结构 / arena** | 本仓是 C++20 + `std::vector` + `EmitStatus`，套进去会为了"像上游"牺牲已有的 `ensure_budget`/`UnsplitPass` 契约。只借语义 |
+| **yupei 的 `has_fs_tex_prefetch=False` / `fibers_per_sp=128*2*16` 直接改成我们的 A825 真值** | 这两项会改变 IR3 编译结果，属**单变量实验**：必须先在同一 AIR 上做 A/B（现 pin 值 vs yupei 值）比对指令序列，再决定。现在改等于同时动两个变量。待 T1 复现脚本扩成 A/B 模式后再议 |
+| **Mesa pin 一次性跳到最新主线** | 会把 T1 已验证的 13 个生成头 + 全部 goldens 一起搅动，收益（A825 已有条目）小于风险（goldens 全失效）。正确做法是**分两步**：先把 air2ir3 的"只编 nir+ir3"4 补丁用到现 pin 上验证可行性，再整体升级 pin 并重生成 |
+| **`NativeBridgeMetalFrontend.mm`（488 KB Objective-C++）** | 那是上游用户态桥接层，我们的目标是自己写 `NmV2Device`（T3）；抄进来只会变成第二个不可维护的桥 |
+| **`iDroid` / `Crimson` 的 Metal→Vulkan 路线** | 方向相反（我们是 Metal 原生 PM4 直发），已在调研文档裁决 |
+| **把 2.1 GB prebuilt / 整个 Mesa 树 vendor 进来** | 体积换不到新信息；需要时按 URL 现取 |
+
+---
+
+## 5. 诚实边界
+
+1. vendor 进来的都是**分析参考**，仓库里没有任何一行编译产物依赖它们；删掉 `reference/` 两个新目录，`run_cpp_tests.py` 与 `crosscheck_a8xx_regs.py` 之外的构建与测试全部不受影响（`crosscheck` 会报缺文件，这是唯一依赖点）。
+2. 常量核对的一致率再高，也只是"两家没有转写漂移"；Snapintosh 的头自己声明是从 Mesa 的 register DB 生成的，所以它**不是独立第二来源**，不能当硅证据。
+3. yupei 的 kit 是 C，我们没跑过它的 `test_*.c`（未在本机编译），只做了源码级比对；它的 A825 turnip 补丁值只用于核对我们的真值表，没有进构建。
+4. 是否把 pin 升级、是否采纳 `has_fs_tex_prefetch` / `fibers_per_sp`、是否 vendor 更多文件，都是**用户的决策点**，本文件只列代价与顺序，不代用户拍板。

@@ -1,0 +1,19 @@
+baseline: PASS pm4_a825_ib_validate_test: 296 checks
+M01_type4_count_bound: KILLED
+M02_type4_reg_bound: KILLED
+M03_type4_wrap_check_dropped: KILLED
+M04_type4_count_parity_dropped: KILLED
+M05_type4_reg_parity_dropped: KILLED
+M06_type7_count_bound: KILLED
+M07_type7_opcode_bound: KILLED
+M08_type7_count_parity_dropped: KILLED
+M09_type7_opcode_parity_dropped: KILLED
+M10_type7_rebuild_compare_dropped: KILLED
+M11_type4_rebuild_compare_dropped: KILLED
+M12_unknown_type_accepted: KILLED
+M13_truncation_bound: KILLED
+M14_capacity_bound: KILLED
+M15_null_words_accepted: KILLED
+M16_bad_word_index_lost: KILLED
+# 16/16 mutations KILLED
+exit=0
