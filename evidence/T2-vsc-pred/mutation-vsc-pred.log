@@ -1,0 +1,20 @@
+# T2.6b mutation test: vsc_state_emit_a825.cpp (T2.6 additions) vs tests/pm4_a825_vsc_pred_test.cpp
+# 18/18 mutations KILLED
+M01_pred_drop_skip_wait: KILLED FAIL unit_set_pred_first_tile_true pred: dword[1] got=80000000 exp=82000000
+M02_pred_val_ignores_false: KILLED FAIL unit_set_pred_first_tile_false pred: dword[3] got=00000020 exp=00000000
+M03_pred_mask_wrong_bit: KILLED FAIL unit_set_pred_first_tile_true pred: dword[2] got=00000002 exp=00000020
+M04_after_bv_pred_bit_wrong: KILLED FAIL unit_lrz_after_bv cond: dword[1] got=10140000 exp=10080000
+M05_after_bv_event_wrong: KILLED FAIL unit_lrz_after_bv cond: dword[4] got=00000033 exp=00000026
+M06_after_bv_dwords_field_wrong: KILLED FAIL unit_lrz_after_bv cond: dword[2] got=00000001 exp=00000002
+M07_clear_resource_flag_dropped: KILLED FAIL unit_lrz_before_tiles_img_cb lrz: dword[5] got=00000001 exp=00080001
+M08_clear_resource_hi_wrong: KILLED FAIL unit_lrz_before_tiles_img_cb lrz: dword[7] got=040a1080 exp=00000000
+M09_before_tiles_noimg_not_early_out: KILLED FAIL unit_lrz_before_tiles_noimg lrz: word count got=8 exp=4
+M10_before_tiles_clear_ignores_use_cb: KILLED FAIL unit_lrz_before_tiles_img_nocb lrz: word count got=8 exp=4
+M11_thread_br_patchpoint_no_cb_disable: KILLED FAIL unit_thread_br_patchpoint thread: dword[1] got=00000001 exp=08000001
+M12_composite_drops_lrz_after_bv: KILLED FAIL tile_vsc_hw_nocb_noimg vsc: word count got=35 exp=40
+M13_composite_else_branch_no_cb_disable: KILLED FAIL tile_vsc_not_possible_nocb_noimg vsc: dword[1] got=00000001 exp=08000001
+M14_composite_before_tiles_drops_use_cb: KILLED FAIL tile_vsc_hw_cb_img vsc: word count got=40 exp=44
+M15_composite_addrs_validation_dropped: KILLED FAIL vsc bad addrs binning: status got=0 exp=1
+M16_composite_fc_validation_dropped: KILLED FAIL vsc fc=0 with img+cb: status got=0 exp=1
+M17_composite_budget_short: KILLED FAIL cap hw refusal writes nothing: condition false got=0 exp=1
+M18_composite_thread_bv_wrong: KILLED FAIL tile_vsc_hw_nocb_noimg vsc: dword[7] got=00000001 exp=00000002

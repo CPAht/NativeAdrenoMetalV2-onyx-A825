@@ -23,27 +23,30 @@
 | `evidence/T2-gmem-tile/` | Mesa 85fda3b FD825 源（2026-12-31） | T2 第四步 tile begin/end / cond load-store / tile_render_end 发射转写 oracle（tileend 模式）、golden（7 用例 1765 行）、C++ 测试日志与 14/14 变异测试记录（4 文件） |
 | `evidence/T2-resolve-vsc/` | Mesa 85fda3b FD825 源（2026-12-31） | T2 第五步（上）resolve/store blit 载荷 + VSC state 交接转写 oracle、golden（23 用例 122 行）、C++ 测试日志与 25/25 变异测试记录（4 文件） |
 | `evidence/T2-sysmem-msaa/` | Mesa 85fda3b FD825 源（2026-12-31） | T2 第五步（下）sysmem 3D 直接渲染框架 + MSAA 状态发射转写 oracle、golden（26 用例 129 行）、C++ 测试日志与 27/27 变异测试记录（4 文件） |
+| `evidence/T2-resolve-sysmem/` | Mesa 85fda3b FD825 源（2026-12-31） | T2 第六步 resolve_sysmem CP_BLIT（2D A2D）载荷转写 oracle、golden（15 用例 128 行）、C++ 测试日志与 24/24 变异测试记录（4 文件） |
+| `evidence/T2-vsc-pred/` | Mesa 85fda3b FD825 源（2026-12-31） | T2 第六步 VSC 交接续（谓词 / LRZ 钩子 / 非 binning 线程补丁点）转写 oracle、golden（14 用例 54 行）、C++ 测试日志与 18/18 变异测试记录（4 文件） |
 
 ## `.` (1 个文件)
 
-- `README.md` — 21,211 B
+- `README.md` — 25,043 B
 
-## `docs` (15 个文件)
+## `docs` (16 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 41,174 B
-- `GAP-ANALYSIS.md` — 35,511 B
-- `STATUS.md` — 25,123 B
+- `FILE-INDEX.md` — 42,303 B
+- `GAP-ANALYSIS.md` — 41,900 B
+- `STATUS.md` — 27,383 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
 - `T2-gmem-emit-20261230.md` — 18,049 B
 - `T2-gmem-planner-20261230.md` — 13,926 B
 - `T2-gmem-tile-20261231.md` — 18,691 B
+- `T2-resolve-sysmem-20261231.md` — 28,741 B
 - `T2-resolve-vsc-20261231.md` — 20,711 B
-- `T2-sysmem-msaa-20261231.md` — 24,455 B
+- `T2-sysmem-msaa-20261231.md` — 24,720 B
 - `TRUTH.md` — 8,910 B
 
 ## `docs/source-reports` (9 个文件)
@@ -157,6 +160,13 @@
 - `mutation-gmem-tile.log` — 1,581 B
 - `run_cpp_tests.log` — 4,697 B
 
+## `evidence/T2-resolve-sysmem` (4 个文件)
+
+- `mutation-resolve-sysmem.log` — 2,625 B
+- `resolve-sysmem-golden.txt` — 8,176 B
+- `resolve_sysmem_oracle.cpp` — 34,487 B
+- `run_cpp_tests.log` — 5,286 B
+
 ## `evidence/T2-resolve-vsc` (4 个文件)
 
 - `mutation-blit-vsc.log` — 3,174 B
@@ -170,6 +180,13 @@
 - `run_cpp_tests.log` — 4,992 B
 - `sysmem3d-golden.txt` — 8,017 B
 - `sysmem_oracle.cpp` — 21,523 B
+
+## `evidence/T2-vsc-pred` (4 个文件)
+
+- `mutation-vsc-pred.log` — 2,031 B
+- `run_cpp_tests.log` — 5,286 B
+- `vsc-pred-golden.txt` — 2,850 B
+- `vsc_pred_oracle.cpp` — 11,269 B
 
 ## `evidence/W0/GPU` (1 个文件)
 
@@ -948,7 +965,7 @@
 - `adreno_pm4.xml` — 94,755 B
 - `ocmem.xml` — 1,783 B
 
-## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (12 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (13 个文件)
 
 - `blit_emit_a825.hpp` — 6,943 B
 - `descriptors_a825.h` — 9,977 B
@@ -959,11 +976,12 @@
 - `ib_writer_a825.hpp` — 4,759 B
 - `mesa_a825_regs.hpp` — 2,702 B
 - `pm4_a825_hw.h` — 4,493 B
+- `resolve_sysmem_emit_a825.hpp` — 11,382 B
 - `sysmem_emit_a825.hpp` — 10,185 B
 - `ubwc_a825.h` — 9,149 B
-- `vsc_state_emit_a825.hpp` — 6,933 B
+- `vsc_state_emit_a825.hpp` — 10,940 B
 
-## `source/nativemetal-825/cpp/pm4-a825/src` (10 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/src` (11 个文件)
 
 - `blit_emit_a825.cpp` — 10,285 B
 - `descriptors_a825.cpp` — 45,991 B
@@ -972,11 +990,12 @@
 - `gmem_emit_a825.cpp` — 35,161 B
 - `ib_writer_a825.cpp` — 10,866 B
 - `pm4_a825_chip.cpp` — 1,629 B
+- `resolve_sysmem_emit_a825.cpp` — 25,344 B
 - `sysmem_emit_a825.cpp` — 19,916 B
 - `ubwc_a825.cpp` — 25,034 B
-- `vsc_state_emit_a825.cpp` — 9,013 B
+- `vsc_state_emit_a825.cpp` — 15,001 B
 
-## `source/nativemetal-825/cpp/pm4-a825/tests` (9 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/tests` (11 个文件)
 
 - `pm4_a825_blit_vsc_test.cpp` — 48,009 B
 - `pm4_a825_descriptors_test.cpp` — 34,946 B
@@ -984,9 +1003,11 @@
 - `pm4_a825_gmem_emit_test.cpp` — 149,296 B
 - `pm4_a825_gmem_test.cpp` — 209,764 B
 - `pm4_a825_gmem_tile_test.cpp` — 168,597 B
+- `pm4_a825_resolve_sysmem_test.cpp` — 62,850 B
 - `pm4_a825_sysmem_msaa_test.cpp` — 49,199 B
 - `pm4_a825_test.cpp` — 3,002 B
 - `pm4_a825_ubwc_test.cpp` — 49,346 B
+- `pm4_a825_vsc_pred_test.cpp` — 29,917 B
 
 ## `source/nativemetal-825/manifests` (3 个文件)
 
@@ -1134,7 +1155,7 @@
 ## `source/nativemetal-825/tools` (7 个文件)
 
 - `generate_rd_manifest.py` — 16,146 B
-- `run_cpp_tests.py` — 37,136 B
+- `run_cpp_tests.py` — 38,349 B
 - `run_objc_tests.py` — 7,688 B
 - `rust_arm64e_pac.cpp` — 5,798 B
 - `verify_mesa_pin.py` — 4,727 B
@@ -1172,4 +1193,4 @@
 - `sxnu_control.py` — 4,014 B
 ---
 
-**合计：784 个文件**（不含 `.git`）。
+**合计：797 个文件**（不含 `.git`）。

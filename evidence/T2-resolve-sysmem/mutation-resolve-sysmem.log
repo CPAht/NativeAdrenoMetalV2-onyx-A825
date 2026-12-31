@@ -1,0 +1,26 @@
+# T2.6a mutation test: resolve_sysmem_emit_a825.cpp vs tests/pm4_a825_resolve_sysmem_test.cpp
+# 24/24 mutations KILLED
+M01_setup_srgb_ifmt_dropped: KILLED FAIL resolve_rgba8_srgb setup: dword[3] got=00f03000 exp=01f03000
+M02_setup_sp_1010102_remap_dropped: KILLED FAIL resolve_rgb10a2 setup: dword[9] got=0000f1b8 exp=0000f310
+M03_setup_rb_blt_mask_0x7: KILLED FAIL resolve_rgba8 setup: dword[3] got=00703000 exp=00f03000
+M04_setup_tpl1_raw_copy_true: KILLED FAIL resolve_rgba8 setup: dword[7] got=20000001 exp=20000000
+M05_setup_is_src_yuv_disabled: KILLED FAIL resolve_d24s8_ubwc setup: dword[3] got=00f09100 exp=00f89100
+M06_coords_dest_br_off_by_one: KILLED FAIL resolve_rgba8 coords: dword[2] got=0ad30500 exp=0ad304ff
+M07_coords_no_src_ignored: KILLED Assertion failed: ((fields.gras_a2d_src_xmin & 0xfffe0000) == 0), function __GRAS_A2D_SRC_XMIN, file a6xx-pack.xml.h, line 46755.
+M08_coords_xmax_off_by_one: KILLED FAIL resolve_rgba8 coords: dword[5] got=00050000 exp=0004ff00
+M09_src_color_fixup_dropped: KILLED FAIL resolve_s8_to_z24s8_fixup srccolor: dword[1] got=00000005 exp=00000002
+M10_src_depth_fmt_override_wrong: KILLED FAIL resolve_d32s8_depth srcdepth: dword[1] got=00000005 exp=0000004a
+M11_src_stencil_flags_not_cleared: KILLED FAIL resolve_d32s8_stencil srcstencil: dword[1] got=00001005 exp=00000005
+M12_dst_color_fixup_dropped: KILLED FAIL resolve_z24s8_to_s8_fixup resolve: dword[29] got=00000005 exp=00000002
+M13_dst_depth_fmt_override_wrong: KILLED FAIL resolve_d32s8_depth dstdepth: dword[1] got=00000005 exp=0000004a
+M14_dst_stencil_flags_not_cleared: KILLED FAIL resolve_d32s8_stencil dststencil: dword[1] got=00001005 exp=00000005
+M15_dst_color_pitch_wrong: KILLED FAIL resolve_rgba8 dstcolor: dword[4] got=00000051 exp=00000050
+M16_run_blit_op_wrong: KILLED FAIL resolve_rgba8 run: dword[1] got=00000004 exp=00000003
+M17_run_quirk_wfi_dropped: KILLED FAIL run quirk: dword count got=2 exp=3
+M18_run_eco_restore_wrong_value: KILLED FAIL run eco mismatch post WFI+restore: condition false got=0 exp=1
+M19_pass_initial_coords_dropped: KILLED FAIL resolve_rgba8 resolve: word count got=31 exp=39
+M20_pass_emit_layer_mask_inverted: KILLED FAIL resolve_multilayer_mask resolve: dword[21] got=10000000 exp=10100000
+M21_src_coord_bound_exclusive: KILLED FAIL coords src_x=0x1ffff w=1 ok: status got=1 exp=0
+M22_dst_coord_bound_exclusive: KILLED FAIL coords dst 0x3fff w=1 ok: status got=1 exp=0
+M23_pass_budget_short: KILLED FAIL cap resolve refusal writes nothing: condition false got=0 exp=1
+M24_stencil_src_dwords_wrong: KILLED FAIL resolve_d32s8_stencil dwords fn 31: condition false got=0 exp=1

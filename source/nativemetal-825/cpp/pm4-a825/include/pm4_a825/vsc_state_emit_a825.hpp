@@ -127,4 +127,80 @@ EmitStatus emit_a825_vsc_state_handoff(IbWriter &writer, bool hw_binning,
                                        const A825VscHandoffAddrs &addrs,
                                        uint32_t pipe_count = NM_A825_NUM_VSC_PIPES);
 
+// ---- VSC handoff continuation (T2.6): predicates, LRZ hooks, non-binning thread patchpoint ----
+
+// Mesa tu_common.h:152-161 enum tu_predicate_bit.
+enum class A825PredicateBit : uint32_t {
+    LoadStore = 0,
+    PerfCntrs = 1,
+    CbEnabled = 2,
+    VtxStatsRunning = 3,
+    VtxStatsNotRunning = 4,
+    FirstTile = 5,
+    FastStore = 6,
+    NoFastStore = 7,
+};
+
+constexpr uint32_t kA825SetPredBitDwords = 4u;          // CP_REG_TEST: hdr + flags, mask, val
+constexpr uint32_t kA825CondRegExecHeaderDwords = 3u;   // CP_COND_REG_EXEC: hdr + cond, dwords
+constexpr uint32_t kA825LrzAfterBvDwords = 5u;          // cond header 3 + LRZ_CACHE_FLUSH event 2
+constexpr uint32_t kA825LrzBeforeTilesBaseDwords = 4u;  // CP_REG_TEST FIRST_TILE
+constexpr uint32_t kA825LrzClearResourceDwords = 4u;    // CP_EVENT_WRITE7(CLEAR_LRZ_RESOURCE) + qw
+constexpr uint32_t kA825ThreadBrPatchpointDwords = 2u;  // CP_THREAD_CONTROL BR | CB disable
+
+inline constexpr uint32_t a825_lrz_before_tiles_dwords(bool has_lrz_image, bool use_cb) {
+    return kA825LrzBeforeTilesBaseDwords +
+           ((has_lrz_image && use_cb) ? kA825LrzClearResourceDwords : 0u);
+}
+
+// Dword count of emit_a825_tile_render_begin_vsc (VSC handoff + tu_lrz_before_tiles).
+inline constexpr uint32_t a825_tile_render_begin_vsc_dwords(bool binning_possible,
+                                                            bool use_binning, bool use_cb,
+                                                            bool has_lrz_image) {
+    const uint32_t handoff =
+        binning_possible
+            ? kA825VscStateSaveDwords + kA825VscSyncDwords +
+                  (use_binning ? (kA825ThreadControlDwords + kA825LrzAfterBvDwords +
+                                  kA825BvDoneEventDwords)
+                               : 0u) +
+                  kA825ThreadControlDwords +
+                  (use_binning ? (kA825BvBrCountOpDwords + kA825VscPseudoDwords) : 0u) +
+                  kA825VscStateRestoreDwords
+            : kA825ThreadBrPatchpointDwords;
+    return handoff + a825_lrz_before_tiles_dwords(has_lrz_image, use_cb);
+}
+
+// tu_cs.h:555-558 tu7_set_pred_bit: CP_REG_TEST(3) [
+//   A6XX_CP_REG_TEST_0_PRED_UPDATE | A6XX_CP_REG_TEST_0_SKIP_WAIT_FOR_ME,
+//   mask = 1 << bit, val ? mask : 0 ].
+EmitStatus emit_a825_set_pred_bit(IbWriter &writer, A825PredicateBit bit, bool val);
+
+// tu_lrz.cc:607-620 tu_lrz_after_bv (A7XX+):
+//   CP_COND_REG_EXEC(MODE=PRED_TEST | PRED_BIT(CB_ENABLED), dwords=2) { LRZ_CACHE_FLUSH }.
+EmitStatus emit_a825_lrz_after_bv(IbWriter &writer);
+
+// tu_lrz.cc:637-679 tu_lrz_before_tiles (A7XX+):
+//   CP_REG_TEST(FIRST_TILE = true); if !has_lrz_image return; if use_cb ->
+//   CP_EVENT_WRITE7(3)[EVENT(DUMMY_EVENT) | CLEAR_LRZ_RESOURCE, fc_iova lo, hi].
+// fc_iova is only validated/emitted when has_lrz_image && use_cb.
+EmitStatus emit_a825_lrz_before_tiles(IbWriter &writer, bool has_lrz_image, bool use_cb,
+                                      uint64_t fc_iova);
+
+// tu_cmd_buffer.cc:458-477 tu7_set_thread_br_patchpoint(cmd, cs, false):
+//   CP_THREAD_CONTROL(BR | CONCURRENT_BIN_DISABLE) raw pre-patchpoint value.
+EmitStatus emit_a825_thread_br_patchpoint(IbWriter &writer);
+
+// tu6_tile_render_begin VSC block continuation (after CP_SKIP_IB2_ENABLE_GLOBAL):
+//   if (vsc->binning_possible) { save; sync; [use_binning: thread BV; tu_lrz_after_bv;
+//       bv_done]; thread BR; [use_binning: count_op(BR wait BV); CP_SET_PSEUDO_REG];
+//       restore; }
+//   else { tu7_set_thread_br_patchpoint(false); }
+//   tu_lrz_before_tiles(has_lrz_image, use_cb, fc_iova);
+// addrs/pipe_count are validated only when binning_possible; lrz_fc_iova only when
+// has_lrz_image && use_cb.
+EmitStatus emit_a825_tile_render_begin_vsc(IbWriter &writer, bool binning_possible,
+                                           bool use_binning, bool use_cb,
+                                           const A825VscHandoffAddrs &addrs, uint32_t pipe_count,
+                                           bool has_lrz_image, uint64_t lrz_fc_iova);
+
 } // namespace nm::pm4::a825

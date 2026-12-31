@@ -116,8 +116,8 @@ FD825 设备真值（`evidence/T2-a8xx-descriptors/gmem-probe.txt`、Mesa `freed
 
 ## 5. 下一步（T2 续）
 
-1. **LRZ 启用路径**（非 NULL view）：`tu6_emit_lrz_buffer` 非零 CRB、`tu_lrz_tiling_begin/end` 的 `GRAS_LRZ_CNTL` 全字段、`LRZ_FEEDBACK`、`tu_lrz_after_bv`/`tu_lrz_before_tiles` 的 `CP_COND_REG_EXEC` 谓词（`PRED_TEST`、`TU_PREDICATE_CB_ENABLED`/`FIRST_TILE`）。
-2. **sysmem resolve 载荷**：`resolve_sysmem` 的 `CP_BLIT`/`tu6_emit_blit` 2D copy（与已落地的 blit-event fast path 衔接，替换/补充 `tu6_emit_sysmem_resolves` 的空体）。
+1. **LRZ 启用路径**（非 NULL view）：`tu6_emit_lrz_buffer` 非零 CRB、`tu_lrz_tiling_begin/end` 的 `GRAS_LRZ_CNTL` 全字段、`LRZ_FEEDBACK`。`tu_lrz_after_bv`/`tu_lrz_before_tiles` 的 `CP_COND_REG_EXEC` 谓词与 `FIRST_TILE`/`CLEAR_LRZ_RESOURCE` 钩子已由 T2 第六步落地（见 [`T2-resolve-sysmem-20261231.md`](T2-resolve-sysmem-20261231.md)）；仍缺非 NULL LRZ 图的 buffer/view/CNTL/资源表。
+2. **sysmem resolve 载荷**：`resolve_sysmem` 的 `CP_BLIT` 2D A2D 载荷（r2d_ops）已由 T2 第六步落地（`resolve_sysmem_emit_a825`：setup/coords/src/dst/run，见 [`T2-resolve-sysmem-20261231.md`](T2-resolve-sysmem-20261231.md)）；仍缺 `r3d_ops` 着色器 unresolve 与 store fast/no-fast 谓词。
 3. **MRT / 描述符 → PM4 状态接线**：`descriptors_a825` 输出驱动 `RB_MRT_*`、`SP_FS_*`、`TPL1_*` 状态；MRT UBWC 标志与多点采样格式；`RB_CCU_CNTL`。
 4. **blit 2D/3D 慢路径**（`tu_store_gmem_attachment` 的 `RB_CLEAR_TARGET` 切换、`CP_BLIT`、3D blit CS、`tu6_emit_blit_consts_load`）、并发 binning 握手、FDM（若后续需要）。
 5. **`cffdump` 校验 + 真机 `[NM-V2]` 原生栈闭环**（T3 的 `NmV2Device` + 120 Hz GOP）。

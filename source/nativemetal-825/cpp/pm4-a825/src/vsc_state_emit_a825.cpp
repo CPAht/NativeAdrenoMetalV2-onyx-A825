@@ -87,6 +87,52 @@ EmitStatus seq_vsc_state_restore(IbWriter &w, uint32_t count, uint32_t offset,
     return w.pkt7(CP_MEM_TO_SCRATCH_MEM, body, 4u);
 }
 
+// tu_cs.h:555-558 tu7_set_pred_bit / tu7_set_pred_mask
+EmitStatus seq_set_pred_bit(IbWriter &w, uint32_t bit, bool val) {
+    const uint32_t mask = 1u << bit;
+    const uint32_t body[3] = {
+        A6XX_CP_REG_TEST_0_PRED_UPDATE | A6XX_CP_REG_TEST_0_SKIP_WAIT_FOR_ME,
+        mask,
+        val ? mask : 0u,
+    };
+    return w.pkt7(CP_REG_TEST, body, 3u);
+}
+
+// tu_lrz.cc:607-620 tu_lrz_after_bv: cond PRED_TEST CB_ENABLED { LRZ_CACHE_FLUSH }.
+EmitStatus seq_lrz_after_bv(IbWriter &w) {
+    const fd_reg_pair ev = CP_EVENT_WRITE7_0(.event = LRZ_CACHE_FLUSH,
+                                             .write_src = EV_WRITE_USER_32B,
+                                             .write_dst = EV_DST_RAM, .write_enabled = false);
+    const uint32_t cond = CP_COND_REG_EXEC_0_MODE(PRED_TEST) |
+                          CP_COND_REG_EXEC_0_PRED_BIT(2u); // TU_PREDICATE_CB_ENABLED
+    const uint32_t hdr[2] = {cond, 2u}; // body dwords: CP_EVENT_WRITE7 header + value
+    EmitStatus st = w.pkt7(CP_COND_REG_EXEC, hdr, 2u);
+    if (st != EmitStatus::Ok) return st;
+    const uint32_t val = static_cast<uint32_t>(ev.value);
+    return w.pkt7(CP_EVENT_WRITE7, &val, 1u);
+}
+
+// tu_lrz.cc:624-637 tu_lrz_clear_resource
+EmitStatus seq_lrz_clear_resource(IbWriter &w, uint64_t fc_iova) {
+    const uint32_t flags = CP_EVENT_WRITE7_0_EVENT(DUMMY_EVENT) |
+                           CP_EVENT_WRITE7_0_CLEAR_LRZ_RESOURCE;
+    const uint32_t body[3] = {
+        flags,
+        static_cast<uint32_t>(fc_iova & 0xFFFFFFFFu),
+        static_cast<uint32_t>(fc_iova >> 32),
+    };
+    return w.pkt7(CP_EVENT_WRITE7, body, 3u);
+}
+
+// tu_lrz.cc:637-679 tu_lrz_before_tiles (A7XX+)
+EmitStatus seq_lrz_before_tiles(IbWriter &w, bool has_lrz_image, bool use_cb, uint64_t fc_iova) {
+    EmitStatus st = seq_set_pred_bit(w, 5u /* TU_PREDICATE_FIRST_TILE */, true);
+    if (st != EmitStatus::Ok) return st;
+    if (!has_lrz_image) return EmitStatus::Ok;
+    if (use_cb) return seq_lrz_clear_resource(w, fc_iova);
+    return EmitStatus::Ok;
+}
+
 } // namespace
 
 EmitStatus emit_a825_vsc_mark_all_visible(IbWriter &writer, uint32_t pipe_count) {
@@ -204,6 +250,90 @@ EmitStatus emit_a825_vsc_state_handoff(IbWriter &writer, bool hw_binning,
         if (st != EmitStatus::Ok) return st;
     }
     return seq_vsc_state_restore(writer, pipe_count, 0u, addrs.state_addr);
+}
+
+EmitStatus emit_a825_set_pred_bit(IbWriter &writer, A825PredicateBit bit, bool val) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    const uint32_t b = static_cast<uint32_t>(bit);
+    if (b > static_cast<uint32_t>(A825PredicateBit::NoFastStore)) {
+        return EmitStatus::InvalidArgument;
+    }
+    EmitStatus st = writer.ensure_budget(kA825SetPredBitDwords);
+    if (st != EmitStatus::Ok) return st;
+    return seq_set_pred_bit(writer, b, val);
+}
+
+EmitStatus emit_a825_lrz_after_bv(IbWriter &writer) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825LrzAfterBvDwords);
+    if (st != EmitStatus::Ok) return st;
+    return seq_lrz_after_bv(writer);
+}
+
+EmitStatus emit_a825_lrz_before_tiles(IbWriter &writer, bool has_lrz_image, bool use_cb,
+                                      uint64_t fc_iova) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    const bool emit_clear = has_lrz_image && use_cb;
+    if (emit_clear && !valid_va(fc_iova)) return EmitStatus::InvalidArgument;
+    EmitStatus st = writer.ensure_budget(a825_lrz_before_tiles_dwords(has_lrz_image, use_cb));
+    if (st != EmitStatus::Ok) return st;
+    return seq_lrz_before_tiles(writer, has_lrz_image, use_cb, fc_iova);
+}
+
+EmitStatus emit_a825_thread_br_patchpoint(IbWriter &writer) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    EmitStatus st = writer.ensure_budget(kA825ThreadBrPatchpointDwords);
+    if (st != EmitStatus::Ok) return st;
+    return seq_thread_control(writer, A825Thread::Br, true);
+}
+
+// tu_cmd_buffer.cc:3611-3668 + tu_lrz.cc:637-679
+EmitStatus emit_a825_tile_render_begin_vsc(IbWriter &writer, bool binning_possible,
+                                           bool use_binning, bool use_cb,
+                                           const A825VscHandoffAddrs &addrs, uint32_t pipe_count,
+                                           bool has_lrz_image, uint64_t lrz_fc_iova) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    if (binning_possible) {
+        if (!valid_addrs(addrs)) return EmitStatus::InvalidArgument;
+        if (!valid_pipe_count(pipe_count)) return EmitStatus::InvalidArgument;
+    }
+    if (has_lrz_image && use_cb && !valid_va(lrz_fc_iova)) {
+        return EmitStatus::InvalidArgument;
+    }
+    const uint32_t dwords = a825_tile_render_begin_vsc_dwords(binning_possible, use_binning,
+                                                              use_cb, has_lrz_image);
+    EmitStatus st = writer.ensure_budget(dwords);
+    if (st != EmitStatus::Ok) return st;
+
+    if (binning_possible) {
+        st = seq_vsc_state_save(writer, addrs.state_addr);
+        if (st != EmitStatus::Ok) return st;
+        st = seq_vsc_sync(writer);
+        if (st != EmitStatus::Ok) return st;
+        if (use_binning) {
+            st = seq_thread_control(writer, A825Thread::Bv, false);
+            if (st != EmitStatus::Ok) return st;
+            st = seq_lrz_after_bv(writer);
+            if (st != EmitStatus::Ok) return st;
+            st = seq_bv_done_event(writer);
+            if (st != EmitStatus::Ok) return st;
+        }
+        st = seq_thread_control(writer, A825Thread::Br, false);
+        if (st != EmitStatus::Ok) return st;
+        if (use_binning) {
+            st = seq_bv_br_count_op(writer, A825PipeCountOp::BrWaitForBv);
+            if (st != EmitStatus::Ok) return st;
+            st = seq_vsc_emit_pseudo(writer, addrs);
+            if (st != EmitStatus::Ok) return st;
+        }
+        st = seq_vsc_state_restore(writer, pipe_count, 0u, addrs.state_addr);
+        if (st != EmitStatus::Ok) return st;
+    } else {
+        // tu6_tile_render_begin else-if (CHIP >= A7XX): re-enable CB while staying on BR.
+        st = seq_thread_control(writer, A825Thread::Br, true);
+        if (st != EmitStatus::Ok) return st;
+    }
+    return seq_lrz_before_tiles(writer, has_lrz_image, use_cb, lrz_fc_iova);
 }
 
 } // namespace nm::pm4::a825
