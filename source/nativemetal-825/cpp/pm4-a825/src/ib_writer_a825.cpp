@@ -85,11 +85,14 @@ EmitStatus IbWriter::begin_pass(uint32_t pass_id, bool unsplittable) {
     if (active_pass_ != 0u) return EmitStatus::InvalidArgument;
     active_pass_ = pass_id;
     pass_unsplittable_ = unsplittable;
+    passes_.push_back(IbPass{pass_id, word_count(), 0u, unsplittable});
     return EmitStatus::Ok;
 }
 
 EmitStatus IbWriter::end_pass(uint32_t pass_id) {
     if (active_pass_ == 0u || active_pass_ != pass_id) return EmitStatus::InvalidArgument;
+    if (passes_.empty() || passes_.back().pass_id != pass_id) return EmitStatus::InvalidArgument;
+    passes_.back().word_count = word_count() - passes_.back().word_offset;
     active_pass_ = 0u;
     pass_unsplittable_ = false;
     return EmitStatus::Ok;

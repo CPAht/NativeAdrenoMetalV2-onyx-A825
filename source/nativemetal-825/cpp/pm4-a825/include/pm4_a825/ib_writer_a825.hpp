@@ -44,6 +44,16 @@ struct IbSegment {
     uint32_t flags = 0;
 };
 
+// Pass bookkeeping: the writer records the dword span each (pass_id, unsplittable) pair covers,
+// across segment splits. It is pure bookkeeping -- it does not change emission -- and exists so
+// callers can report "dwords per pass" (tools/ib_stats_a825, T2.11).
+struct IbPass {
+    uint32_t pass_id = 0;
+    uint32_t word_offset = 0; /* index into words() */
+    uint32_t word_count = 0;  /* filled in at end_pass() */
+    bool unsplittable = false;
+};
+
 // Segment flags (caller-defined; the writer only stores them).
 constexpr uint32_t kSegFlagContainsClear = 1u << 0;
 constexpr uint32_t kSegFlagContainsDraw  = 1u << 1;
@@ -65,6 +75,7 @@ public:
     uint32_t word_count() const { return static_cast<uint32_t>(words_.size()); }
     const std::vector<uint32_t> &words() const { return words_; }
     const std::vector<IbSegment> &segments() const { return segments_; }
+    const std::vector<IbPass> &passes() const { return passes_; }
     const IbLimits &limits() const { return limits_; }
 
     // --- pass / split discipline -----------------------------------------
@@ -110,6 +121,7 @@ private:
     uint32_t chip_id_ = NM_A825_CHIP_ID;
     std::vector<uint32_t> words_;
     std::vector<IbSegment> segments_;
+    std::vector<IbPass> passes_;
     uint32_t seg_word_start_ = 0;
     bool open_ = false;
     uint32_t active_pass_ = 0;

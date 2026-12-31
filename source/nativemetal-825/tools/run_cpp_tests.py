@@ -983,6 +983,26 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_sync)], check=True)
 
+        if (a825_dir / "src/ib_stats_a825.cpp").is_file():
+            bin_ib_stats = Path(td) / "pm4_a825_ib_stats_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/ib_stats_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_ib_stats_test.cpp"),
+                    "-o", str(bin_ib_stats),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_ib_stats)], check=True)
+            # T2.11: the same parser over every pinned golden, cross-checked against an
+            # independent Python transcription of Mesa's predicates. --check writes nothing.
+            subprocess.run(
+                ["python3", str(a825_dir.parents[1] / "tools/ib_stats_baseline.py"), "--check"],
+                check=True,
+            )
+
         if (a825_dir / "src/lrz_emit_a825.cpp").is_file():
             bin_lrz = Path(td) / "pm4_a825_lrz_test"
             subprocess.run(

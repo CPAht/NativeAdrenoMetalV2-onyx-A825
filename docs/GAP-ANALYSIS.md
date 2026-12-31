@@ -244,3 +244,15 @@
 - **诚实边界**：只复现发射不复现决策（`tu6_calculate_lrz_state` 的整套位推导未转写，`lrz_track_quirk` 的 `CP_REG_WRITE(3)` 路径未建模）；`depth_format` 是字段值不是 VkFormat（`tu6_pipe2depth` 表未转写，只校验 ≤ 7）；`tu_lrz_tiling_begin` 只覆盖 fast-clear + gpu-dir-tracking 一条分支（`reuse_previous_state`、`!valid_at_start`、CB 谓词 flip、`!fast_clear` 的 `tu6_clear_lrz`/`dirty_lrz_fc` 都未落）；A8XX pack 的 `greater` 位 Mesa 从不显式设置，本仓不发明参数；无 cffdump 无真机。
 - **下一步**：T2.11 IB 统计基线、T2.12 描述符→PM4 对照表；LRZ 剩余分支（`tu6_clear_lrz` 的 `CP_MEM_TO_REG`、`dirty_lrz_fc`、CB 谓词 flip 复用 `cond_exec_pred` + `CP_RESOURCE_LIST`）。
 - 证据：`evidence/T2-lrz/{lrz_oracle.cpp,lrz-golden.txt,run_cpp_tests.log,mutation-lrz.log}`、`docs/T2-lrz-20261231.md`。
+
+## 20. 2026-12-31 T2 第十三步增量裁决（IB 统计 `ib_stats_a825`，双解析器基线 + 变异全杀）
+
+- **裁决**：到 T2.10 为止所有测试都是"与 golden 逐 dword 比对"，结构性盲点在于 golden 自己错了比对照样通过（发射器与 golden 出自同一份理解）。`ib_stats_a825` 换方向：不产流，用 Mesa 自己的包头谓词重新走一遍已生成的流，回答"这条流能不能按包解析、多大、体积花在哪"，并作为 T3 `NmV2Device` 预算表的输入。
+- **认知修正（关键）**：type-7 的 opcode 只有 **7 位（bits 22:16）**，bit23 是奇偶校验位——`0x70dc0010` 是 opcode `0x5c`（`CP_CONTEXT_REG_BUNCH`），`70e50001` 是 `0x65`（`CP_SET_MARKER`）。初版拿裸字节当 opcode 索引被 `-Warray-bounds` 拦下，改正后成为两条断言。
+- **落点**：`ib_stats_a825.{hpp,cpp}`（Mesa 谓词/字段解码逐行 + `A825IbStats` 聚合 + `format_*` 两种输出 + 128 项 opcode 名字表 + 抽出对外可调用的 `check_a825_ib_stats_sum`）、`IbWriter` 纯记账增量（`IbPass` + `passes()` + `begin/end_pass`）、`tests/{pm4_a825_ib_stats_test.cpp,pm4_a825_ib_stats_probe.cpp}`、`tools/ib_stats_baseline.py`（Python 独立第二实现）、`tools/mutate_ib_stats.py`（33 个变异）。
+- **验证**：218 项断言（ASan+UBSan、`-Werror`）；**双解析器 132 用例 0 mismatch**（2049 dword / 532 包，写 `evidence/T2-ib-stats/ib-stats-baseline.txt`）；`run_cpp_tests.py` 门控接入，全套 exit 0；**33/33 变异 KILLED**。
+- **变异逼出来的四件事**：① 首轮 6 个 SURVIVED 全是"掩码比真实字段窄"（type0 0xC→0xE、type3 0x80FE→0x80FF、type4 offset 0x7FFFF→0x3FFFF / size 0x7F→0x3F、type7 size 0x3FFF→0x1FFF、type7 保留 nibble 被删）——自家流永远用不到字段高位，必须用"只有该宽度能编码"的头（`0x20000000`+8192、`0xC0000001`、`0x44000001`、`0x401234c1`+65、`0x7010bfff`+16383、`0x71108000`）才能压住，且这些头必须由上游编码器算，不能手拼；② `a825_type3_total_dwords/opcode` 是死代码（walker 在解码前就拒绝 type-3），杀不掉的变异正确解法是**删掉函数**而不是硬凑测试，M16/M17 改指向求和循环与上下文下界；③ 求和校验在原实现里不可构造，抽出 `check_a825_ib_stats_sum` 变成可独立校验的契约，用 7=3+4 / 6 / 8 三个方向把"削弱成 `sum < total`"杀死；④ 去掉 `+1` 的变异在 size=0 时给出零步长，walker 自旋 23 分钟——`compile_and_run` 加 `timeout=30` 计 KILLED，并把"发射器永远 +1、外部流若 0 步长需硬断言"写进边界。
+- **另一条不对称事实**：Mesa `pm4_pkt4_hdr` 把寄存器号 mask 到 `0x3FFFF`（18 位），`pkt_is_type4` 读 `0x7FFFF`（19 位）——bit18 只有外来流可能带，本仓解码器跟 `pkt_is_type4` 保持 19 位并在用例里标注"外来头"。
+- **诚实边界**：只做结构统计不判语义；两个解析器共享同一份 Mesa 理解（排除抄写错误，不排除误读）；基线数字是当刻快照，测试只断言两解析器一致、不断言绝对值；opcode 名字表有别名（92 既是 `CP_CONTEXT_REG_BUNCH` 也是 `CP_WAIT_UNTIL_READ`）；`pass` 是 `IbWriter` 语义不是硬件概念；无 cffdump 无真机回读。
+- **下一步**：T2.12 描述符→PM4 状态对照表；LRZ 剩余分支（`tu6_clear_lrz` 的 `CP_MEM_TO_REG`、`dirty_lrz_fc`、CB 谓词 flip、`tu_lrz_tiling_end`）；给 walker 补 0 步长硬断言。
+- 证据：`evidence/T2-ib-stats/{ib-stats-baseline.txt,run_cpp_tests.log,mutation-ib-stats.log}`、`docs/T2-ib-stats-20261231.md`。

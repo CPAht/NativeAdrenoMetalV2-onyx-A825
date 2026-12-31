@@ -33,7 +33,7 @@
 
 | 顺序 | 事项 | 借谁的 | 本仓入口 | 判定标准 |
 |---|---|---|---|---|
-| T2.11 | **IB 统计进测试**：包型分布、dword 体积、每 pass 体积 | `SnapMetal/perf/ibstats.py` | `tools/ib_stats.py`，`run_cpp_tests.py` 输出基线数字 | 对 7 个 FD825 用例出稳定基线（数字进 evidence，不在测试里断言绝对值以免抖动） |
+| T2.11 ✅ | **IB 统计进测试**：包型分布、dword 体积、每 pass 体积 | `SnapMetal/perf/ibstats.py`（借口径，未 vendor 该文件） | `cpp/pm4-a825/{include,src}/ib_stats_a825.*`（Mesa 谓词逐行 + 聚合 + 两种 format）、`tests/pm4_a825_ib_stats_{test,probe}.cpp`、`tools/ib_stats_baseline.py`（Python 独立第二实现）、`tools/mutate_ib_stats.py` | 已落地：218 断言 + 132 用例双解析器 0 mismatch（2049 dword / 532 包进 `evidence/T2-ib-stats/`）+ 33/33 变异 KILLED；测试只断言两解析器一致，不写死绝对值 |
 | T2.12 | **描述符→PM4 状态对照表** | `air2ir3/BINDING-ABI.md` §5 的 per-pipeline / per-draw 清单 | `docs/` 新增对照表，逐项指向现有 emitter 入口 | 表里每一项要么已有 emitter，要么登记为 GAP，不许"两不靠" |
 
 ---

@@ -31,22 +31,23 @@
 
 - `README.md` — 34,846 B
 
-## `docs` (24 个文件)
+## `docs` (25 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 7,457 B
+- `2026-12-31-integration-log.md` — 7,757 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 45,868 B
-- `GAP-ANALYSIS.md` — 60,086 B
-- `STATUS.md` — 34,953 B
+- `FILE-INDEX.md` — 46,293 B
+- `GAP-ANALYSIS.md` — 63,773 B
+- `STATUS.md` — 36,217 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
 - `T2-gmem-emit-20261230.md` — 18,049 B
 - `T2-gmem-planner-20261230.md` — 13,926 B
 - `T2-gmem-tile-20261231.md` — 18,691 B
+- `T2-ib-stats-20261231.md` — 12,969 B
 - `T2-ib-validate-20261231.md` — 11,066 B
 - `T2-lrz-20261231.md` — 10,962 B
 - `T2-patchpoint-20261231.md` — 13,654 B
@@ -168,6 +169,12 @@
 - `gmem_emit_oracle.cpp` — 34,016 B
 - `mutation-gmem-tile.log` — 1,581 B
 - `run_cpp_tests.log` — 4,697 B
+
+## `evidence/T2-ib-stats` (3 个文件)
+
+- `ib-stats-baseline.txt` — 27,543 B
+- `mutation-ib-stats.log` — 1,080 B
+- `run_cpp_tests.log` — 5,848 B
 
 ## `evidence/T2-ib-validate` (2 个文件)
 
@@ -1045,7 +1052,7 @@
 - `adreno_pm4.xml` — 94,755 B
 - `ocmem.xml` — 1,783 B
 
-## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (19 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (20 个文件)
 
 - `blit_emit_a825.hpp` — 6,943 B
 - `descriptors_a825.h` — 9,977 B
@@ -1054,8 +1061,9 @@
 - `gmem_a825.h` — 8,153 B
 - `gmem_emit_a825.hpp` — 13,503 B
 - `ib_patchpoint_a825.hpp` — 7,884 B
+- `ib_stats_a825.hpp` — 6,486 B
 - `ib_validate_a825.hpp` — 2,829 B
-- `ib_writer_a825.hpp` — 5,374 B
+- `ib_writer_a825.hpp` — 5,929 B
 - `lrz_emit_a825.hpp` — 5,556 B
 - `mesa_a825_regs.hpp` — 2,702 B
 - `pm4_a825_hw.h` — 4,493 B
@@ -1067,7 +1075,7 @@
 - `ubwc_a825.h` — 9,149 B
 - `vsc_state_emit_a825.hpp` — 10,940 B
 
-## `source/nativemetal-825/cpp/pm4-a825/src` (17 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/src` (18 个文件)
 
 - `blit_emit_a825.cpp` — 10,285 B
 - `descriptors_a825.cpp` — 45,991 B
@@ -1075,8 +1083,9 @@
 - `gmem_a825.cpp` — 18,289 B
 - `gmem_emit_a825.cpp` — 35,161 B
 - `ib_patchpoint_a825.cpp` — 9,440 B
+- `ib_stats_a825.cpp` — 16,368 B
 - `ib_validate_a825.cpp` — 3,968 B
-- `ib_writer_a825.cpp` — 11,074 B
+- `ib_writer_a825.cpp` — 11,319 B
 - `lrz_emit_a825.cpp` — 9,018 B
 - `pm4_a825_chip.cpp` — 1,629 B
 - `resolve_sysmem_emit_a825.cpp` — 25,344 B
@@ -1087,7 +1096,7 @@
 - `ubwc_a825.cpp` — 25,034 B
 - `vsc_state_emit_a825.cpp` — 15,001 B
 
-## `source/nativemetal-825/cpp/pm4-a825/tests` (17 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/tests` (19 个文件)
 
 - `pm4_a825_blit_vsc_test.cpp` — 48,009 B
 - `pm4_a825_descriptors_test.cpp` — 34,946 B
@@ -1095,6 +1104,8 @@
 - `pm4_a825_gmem_emit_test.cpp` — 149,296 B
 - `pm4_a825_gmem_test.cpp` — 209,764 B
 - `pm4_a825_gmem_tile_test.cpp` — 168,597 B
+- `pm4_a825_ib_stats_probe.cpp` — 2,479 B
+- `pm4_a825_ib_stats_test.cpp` — 23,449 B
 - `pm4_a825_ib_validate_test.cpp` — 13,389 B
 - `pm4_a825_lrz_test.cpp` — 14,202 B
 - `pm4_a825_patchpoint_test.cpp` — 21,275 B
@@ -1250,16 +1261,18 @@
 
 - `schema_layout_test.cpp` — 14,690 B
 
-## `source/nativemetal-825/tools` (13 个文件)
+## `source/nativemetal-825/tools` (15 个文件)
 
 - `generate_rd_manifest.py` — 16,146 B
+- `ib_stats_baseline.py` — 11,603 B
+- `mutate_ib_stats.py` — 10,806 B
 - `mutate_ib_validate.py` — 6,429 B
 - `mutate_lrz.py` — 10,453 B
 - `mutate_patchpoint.py` — 8,706 B
 - `mutate_resource_list.py` — 6,739 B
 - `mutate_store_load_pred.py` — 7,215 B
 - `mutate_sync.py` — 8,791 B
-- `run_cpp_tests.py` — 42,621 B
+- `run_cpp_tests.py` — 43,541 B
 - `run_objc_tests.py` — 7,688 B
 - `rust_arm64e_pac.cpp` — 5,798 B
 - `verify_mesa_pin.py` — 4,727 B
@@ -1303,4 +1316,4 @@
 
 ---
 
-**合计：872 个文件**（不含 `.git`）。
+**合计：882 个文件**（不含 `.git`）。

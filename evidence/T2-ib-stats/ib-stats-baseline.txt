@@ -1,0 +1,142 @@
+# T2.11 IB statistics baseline — every pinned golden stream in evidence/
+# produced by: python3 source/nativemetal-825/tools/ib_stats_baseline.py
+# two parsers, same input: src/ib_stats_a825.cpp (C++) vs tools/ib_stats_baseline.py
+# cases=132 parsed=132 refused=0 cross_check_mismatches=0
+#
+# columns: dwords packets t0 t2 t4pkts/t4dwords t7pkts/t7dwords max pads ctx4 crb
+#
+   108   26   0   0     12/26     14/82    27     0    14    54  T2-sysmem-msaa:sysmem3d-golden.txt:sysmem_pass_begin_end_prev_gmem  [all] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    99   23   0   0     10/22     13/77    27     0    12    54  T2-sysmem-msaa:sysmem3d-golden.txt:sysmem_begin_prev_unknown  [all] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    95   21   0   0     10/22     11/73    27     0    12    54  T2-sysmem-msaa:sysmem3d-golden.txt:sysmem_begin_prev_gmem  [all] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    72   18   0   0     10/22      8/50    27     0    12    36  T2-sysmem-msaa:sysmem3d-golden.txt:sysmem_begin_novpc_prev_gmem  [all] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    68   19   0   0     17/64       2/4     6     0    47     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_per_layer_rect  [resolve] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    66   15   0   0      9/20      6/46    27     0    11    36  T2-sysmem-msaa:sysmem3d-golden.txt:sysmem_begin_prev_sysmem  [all] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    60   17   0   0     15/56       2/4     6     0    41     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_multilayer_mask  [resolve] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    44   14   0   0       0/0     14/44    10     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:tile_vsc_hw_cb_img  [vsc] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+    40   13   0   0       0/0     13/40    10     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:tile_vsc_hw_nocb_img  [vsc] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+    40   13   0   0       0/0     13/40    10     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:tile_vsc_hw_nocb_noimg  [vsc] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-emit:gmem-emit-golden.txt:d32f_L0_D1 planner=1280x2772_rgba8_d32f layout=0 divisor=1 fb=1280x2772 tile=1280x96 hw_binning=1 tiles=1x29 pipe0=1x1 pipecount=1x29 usedpipes=29 draw_pitch=1040 prim_pitch=4040 draw_ovf=500000400 prim_ovf=500000404  [binsize] {evidence/T2-gmem-emit/gmem-emit-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-emit:gmem-emit-golden.txt:d32s8_msaa4_L0_D1 planner=1280x2772_bgra8_d32s8_msaa4 layout=0 divisor=1 fb=1280x2772 tile=64x288 hw_binning=1 tiles=20x10 pipe0=3x3 pipecount=7x4 usedpipes=28 draw_pitch=1040 prim_pitch=4040 draw_ovf=400000300 prim_ovf=400000304  [binsize] {evidence/T2-gmem-emit/gmem-emit-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-emit:gmem-emit-golden.txt:r8_layers6_L0_D1_nohw planner=128x128_r8_layers6 layout=0 divisor=1 fb=128x128 tile=128x128 hw_binning=0 tiles=1x1 pipe0=1x1 pipecount=1x1 usedpipes=1 draw_pitch=1040 prim_pitch=4040 draw_ovf=700000600 prim_ovf=700000604  [binsize] {evidence/T2-gmem-emit/gmem-emit-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-emit:gmem-emit-golden.txt:rgba8_L0_D1 planner=1280x2772_rgba8 layout=0 divisor=1 fb=1280x2772 tile=256x928 hw_binning=1 tiles=5x3 pipe0=1x1 pipecount=5x3 usedpipes=15 draw_pitch=1040 prim_pitch=4040 draw_ovf=100002000 prim_ovf=100002004  [binsize] {evidence/T2-gmem-emit/gmem-emit-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-emit:gmem-emit-golden.txt:rgba8_L0_D2_scaled planner=1280x2772_rgba8 layout=0 divisor=2 fb=1280x2772 tile=128x448 hw_binning=1 tiles=10x7 pipe0=2x2 pipecount=5x4 usedpipes=20 draw_pitch=2040 prim_pitch=8040 draw_ovf=200000100 prim_ovf=200000104  [binsize] {evidence/T2-gmem-emit/gmem-emit-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-emit:gmem-emit-golden.txt:rgba8_L1_D2 planner=1280x2772_rgba8 layout=1 divisor=2 fb=1280x2772 tile=320x352 hw_binning=1 tiles=4x8 pipe0=1x1 pipecount=4x8 usedpipes=32 draw_pitch=1040 prim_pitch=4040 draw_ovf=300000200 prim_ovf=300000204  [binsize] {evidence/T2-gmem-emit/gmem-emit-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-emit:gmem-emit-golden.txt:sysmem_only_L0_D1 planner=1280x2772_sysmem_only layout=0 divisor=1 fb=1280x2772 tile=1280x704 hw_binning=1 tiles=1x4 pipe0=1x1 pipecount=1x4 usedpipes=4 draw_pitch=1040 prim_pitch=4040 draw_ovf=600000500 prim_ovf=600000504  [binsize] {evidence/T2-gmem-emit/gmem-emit-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-tile:gmem-tileend-golden.txt:d32f_L0_D1 planner=1280x2772_rgba8_d32f layout=0 divisor=1 fb=1280x2772 tile=1280x96 hw_binning=1 tiles=1x29 pipe0=1x1 pipecount=1x29 usedpipes=29 draw_pitch=1040 prim_pitch=4040 draw_ovf=500000400 prim_ovf=500000404  [binsize] {evidence/T2-gmem-tile/gmem-tileend-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-tile:gmem-tileend-golden.txt:d32s8_msaa4_L0_D1 planner=1280x2772_bgra8_d32s8_msaa4 layout=0 divisor=1 fb=1280x2772 tile=64x288 hw_binning=1 tiles=20x10 pipe0=3x3 pipecount=7x4 usedpipes=28 draw_pitch=1040 prim_pitch=4040 draw_ovf=400000300 prim_ovf=400000304  [binsize] {evidence/T2-gmem-tile/gmem-tileend-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-tile:gmem-tileend-golden.txt:r8_layers6_L0_D1_nohw planner=128x128_r8_layers6 layout=0 divisor=1 fb=128x128 tile=128x128 hw_binning=0 tiles=1x1 pipe0=1x1 pipecount=1x1 usedpipes=1 draw_pitch=1040 prim_pitch=4040 draw_ovf=700000600 prim_ovf=700000604  [binsize] {evidence/T2-gmem-tile/gmem-tileend-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-tile:gmem-tileend-golden.txt:rgba8_L0_D1 planner=1280x2772_rgba8 layout=0 divisor=1 fb=1280x2772 tile=256x928 hw_binning=1 tiles=5x3 pipe0=1x1 pipecount=5x3 usedpipes=15 draw_pitch=1040 prim_pitch=4040 draw_ovf=100002000 prim_ovf=100002004  [binsize] {evidence/T2-gmem-tile/gmem-tileend-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-tile:gmem-tileend-golden.txt:rgba8_L0_D2_scaled planner=1280x2772_rgba8 layout=0 divisor=2 fb=1280x2772 tile=128x448 hw_binning=1 tiles=10x7 pipe0=2x2 pipecount=5x4 usedpipes=20 draw_pitch=2040 prim_pitch=8040 draw_ovf=200000100 prim_ovf=200000104  [binsize] {evidence/T2-gmem-tile/gmem-tileend-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-tile:gmem-tileend-golden.txt:rgba8_L1_D2 planner=1280x2772_rgba8 layout=1 divisor=2 fb=1280x2772 tile=320x352 hw_binning=1 tiles=4x8 pipe0=1x1 pipecount=4x8 usedpipes=32 draw_pitch=1040 prim_pitch=4040 draw_ovf=300000200 prim_ovf=300000204  [binsize] {evidence/T2-gmem-tile/gmem-tileend-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-gmem-tile:gmem-tileend-golden.txt:sysmem_only_L0_D1 planner=1280x2772_sysmem_only layout=0 divisor=1 fb=1280x2772 tile=1280x704 hw_binning=1 tiles=1x4 pipe0=1x1 pipecount=1x4 usedpipes=4 draw_pitch=1040 prim_pitch=4040 draw_ovf=600000500 prim_ovf=600000504  [binsize] {evidence/T2-gmem-tile/gmem-tileend-golden.txt}
+    33    1   0   0      1/33       0/0    33     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_markall_pipes32  [markall] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+    33    8   0   0       1/2      7/31    19     0     1    18  T2-sysmem-msaa:sysmem3d-golden.txt:ccu_sysmem_prev_unknown  [ccu] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    33    4   0   0       3/6      1/27    27     0     3    26  T2-sysmem-msaa:sysmem3d-golden.txt:sysmem_bin_size  [binsize] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    31   10   0   0       0/0     10/31    10     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:vsc_handoff_hw_binning pipes=32 state_addr=40a1080  [handoff] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+    29    6   0   0       1/2      5/27    19     0     1    18  T2-sysmem-msaa:sysmem3d-golden.txt:ccu_sysmem_prev_gmem  [ccu] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    27    6   0   0       4/8      2/19    17     0     4    16  T2-lrz:lrz-golden.txt:lrz_tiling_begin_fastclear  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+    27    8   0   0       0/0      8/27     7     0     0     0  T2-sync-wait:sync-golden.txt:lrz_disable_predraw_bv_block  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
+    21    7   0   0       0/0      7/21     5     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:tile_vsc_nohw_cb_img  [vsc] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+    17    1   0   0       0/0      1/17    17     0     0    16  T2-lrz:lrz-golden.txt:lrz_buffer_desc_null  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+    17    1   0   0       0/0      1/17    17     0     0    16  T2-lrz:lrz-golden.txt:lrz_buffer_desc_real  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+    17    6   0   0       0/0      6/17     5     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:tile_vsc_nohw_nocb_noimg  [vsc] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+    15    3   0   0       0/0      3/15     5     0     0     0  T2-resource-list:resource-list-golden.txt:cb_begin_reuse_and_store_full  [block] {evidence/T2-resource-list/resource-list-golden.txt}
+    14    8   0   0       0/0      8/14     3     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:store_cond_fastcond  [store] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+    13    5   0   0       0/0      5/13     5     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:vsc_handoff_no_binning pipes=32 state_addr=40a1080  [handoff] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+    13    1   0   0       0/0      1/13    13     0     0    12  T2-sysmem-msaa:sysmem3d-golden.txt:msaa_1x  [msaa] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    13    1   0   0       0/0      1/13    13     0     0    12  T2-sysmem-msaa:sysmem3d-golden.txt:msaa_1x_disable_input  [msaa] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    13    1   0   0       0/0      1/13    13     0     0    12  T2-sysmem-msaa:sysmem3d-golden.txt:msaa_2x  [msaa] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    13    1   0   0       0/0      1/13    13     0     0    12  T2-sysmem-msaa:sysmem3d-golden.txt:msaa_4x  [msaa] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    13    1   0   0       0/0      1/13    13     0     0    12  T2-sysmem-msaa:sysmem3d-golden.txt:msaa_4x_disable  [msaa] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    13    1   0   0       0/0      1/13    13     0     0    12  T2-sysmem-msaa:sysmem3d-golden.txt:msaa_8x  [msaa] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    13    5   0   0       2/4       3/9     5     0     2     0  T2-sysmem-msaa:sysmem3d-golden.txt:sysmem_end  [all] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    13    1   0   0       0/0      1/13    13     0     0    12  T2-sysmem-msaa:sysmem3d-golden.txt:update_msaa_4x  [msaa] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    13    1   0   0       0/0      1/13    13     0     0    12  T2-sysmem-msaa:sysmem3d-golden.txt:update_msaa_zero  [msaa] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+    11    7   0   0       0/0      7/11     3     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:store_nocond_fastcond  [store] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+    10    5   0   0       3/6       2/4     2     0     3     0  T2-lrz:lrz-golden.txt:disable_lrz_via_depth_view  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_d24s8_ubwc  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_d32s8_depth  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_d32s8_stencil  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_r16g16_sfloat  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_r32_sint  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_r8_uint  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_rgb10a2  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_rgba8  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_rgba8_srgb  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_s8_to_z24s8_fixup  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    5   0   0      5/10       0/0     2     0     5     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:resolve_z24s8_to_s8_fixup  [setup] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+    10    1   0   0       0/0      1/10    10     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_vsc_pseudo  [pseudo] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+    10    3   0   0       0/0      3/10     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:tile_vsc_not_possible_cb_img  [vsc] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     9    7   0   0       0/0       7/9     3     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:load_cond_body6  [load] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     9    5   0   0       0/0       5/9     2     0     0     0  T2-sysmem-msaa:sysmem3d-golden.txt:unresolve_end_ds  [unresolve_end] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+     8    6   0   0       0/0       6/8     3     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:store_cond_nofastcond  [store] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     8    2   0   0       0/0       2/8     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_lrz_before_tiles_img_cb  [lrz] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     7    5   0   0       0/0       5/7     3     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:unit_cond_fast_store_body4  [cond] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     7    5   0   0       0/0       5/7     3     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:unit_cond_no_fast_store_body4  [cond] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     7    5   0   0       0/0       5/7     3     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:unit_cond_predtest_ldst_body4  [cond] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     7    1   0   0       0/0       1/7     7     0     0     0  T2-sync-wait:sync-golden.txt:wait_mem_poll_memory  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
+     7    1   0   0       0/0       1/7     7     0     0     0  T2-sync-wait:sync-golden.txt:wait_onchip_val_reslist_overflow  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
+     7    4   0   0       0/0       4/7     2     0     0     0  T2-sysmem-msaa:sysmem3d-golden.txt:resolve_begin_ds  [resolve_begin] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+     6    3   0   0       0/0       3/6     2     0     0     0  T2-patchpoint:patchpoint-golden.txt:cb_barrier_info_pop  [resolved_from_disabled] {evidence/T2-patchpoint/patchpoint-golden.txt}
+     6    3   0   0       3/6       0/0     2     0     3     0  T2-resolve-vsc:resolve-vsc-golden.txt:resolve_rgba8_msaa4_layer1 event=0 samples=4 separate_stencil=0 buffer_id=0  [blitsetup] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     6    3   0   0       3/6       0/0     2     0     3     0  T2-resolve-vsc:resolve-vsc-golden.txt:resolve_to_sysmem_texture event=0 samples=1 separate_stencil=0 buffer_id=1  [blitsetup] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     6    3   0   0       3/6       0/0     2     0     3     0  T2-resolve-vsc:resolve-vsc-golden.txt:store_d32s8_depth event=0 samples=1 separate_stencil=0 buffer_id=8  [blitsetup] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     6    3   0   0       3/6       0/0     2     0     3     0  T2-resolve-vsc:resolve-vsc-golden.txt:store_d32s8_stencil event=0 samples=1 separate_stencil=1 buffer_id=9  [blitsetup] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     6    3   0   0       3/6       0/0     2     0     3     0  T2-resolve-vsc:resolve-vsc-golden.txt:store_rgba8_msaa1 event=0 samples=1 separate_stencil=0 buffer_id=0  [blitsetup] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     6    6   0   0       0/0       6/6     1     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:load_nocond_body6  [load] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     6    3   0   0       1/2       2/4     2     0     1     0  T2-sysmem-msaa:sysmem3d-golden.txt:ccu_sysmem_prev_gmem_novpc  [ccu] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+     6    2   0   0       0/0       2/6     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:tile_vsc_not_possible_nocb_noimg  [vsc] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     5    1   0   0       0/0       1/5     5     0     0     0  T2-patchpoint:patchpoint-golden.txt:va64_backfill_extension  [as_emitted] {evidence/T2-patchpoint/patchpoint-golden.txt}
+     5    1   0   0       1/5       0/0     5     0     4     0  T2-resolve-vsc:resolve-vsc-golden.txt:store_and_clear_rgba8 event=1 samples=1 separate_stencil=0 buffer_id=2  [clearcolor] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     5    1   0   0       0/0       1/5     5     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_vsc_restore  [restore] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     5    1   0   0       0/0       1/5     5     0     0     0  T2-resource-list:resource-list-golden.txt:cb_begin_bv_lrz_encoding  [block] {evidence/T2-resource-list/resource-list-golden.txt}
+     5    1   0   0       0/0       1/5     5     0     0     0  T2-resource-list:resource-list-golden.txt:cb_begin_reuse_previous_state  [block] {evidence/T2-resource-list/resource-list-golden.txt}
+     5    1   0   0       0/0       1/5     5     0     0     0  T2-resource-list:resource-list-golden.txt:cb_begin_store_overflow_onchip5  [block] {evidence/T2-resource-list/resource-list-golden.txt}
+     5    1   0   0       0/0       1/5     5     0     0     0  T2-resource-list:resource-list-golden.txt:clear_resource_overflow_high_addr  [block] {evidence/T2-resource-list/resource-list-golden.txt}
+     5    5   0   0       0/0       5/5     1     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:store_nocond_nofastcond  [store] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     5    3   0   0       0/0       3/5     2     0     0     0  T2-sysmem-msaa:sysmem3d-golden.txt:resolve_begin_color  [resolve_begin] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+     5    3   0   0       0/0       3/5     2     0     0     0  T2-sysmem-msaa:sysmem3d-golden.txt:unresolve_begin  [unresolve_begin] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+     5    3   0   0       0/0       3/5     2     0     0     0  T2-sysmem-msaa:sysmem3d-golden.txt:unresolve_end_color  [unresolve_end] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+     5    2   0   0       0/0       2/5     3     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_lrz_after_bv  [cond] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     4    2   0   0       0/0       2/4     2     0     0     0  T2-lrz:lrz-golden.txt:lrz_clear_then_flush  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+     4    2   0   0       2/4       0/0     2     0     2     0  T2-lrz:lrz-golden.txt:lrz_cntl_enable_dir_ge  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+     4    2   0   0       0/0       2/4     2     0     0     0  T2-patchpoint:patchpoint-golden.txt:barrier_before_cb_enabled  [resolved_from_disabled] {evidence/T2-patchpoint/patchpoint-golden.txt}
+     4    1   0   0       0/0       1/4     4     4     0     0  T2-patchpoint:patchpoint-golden.txt:patchable_region_disabled_by_default  [as_emitted] {evidence/T2-patchpoint/patchpoint-golden.txt}
+     4    3   0   0       0/0       3/4     2     1     0     0  T2-patchpoint:patchpoint-golden.txt:patchable_region_enabled_by_default  [as_emitted] {evidence/T2-patchpoint/patchpoint-golden.txt}
+     4    2   0   0       0/0       2/4     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_bv_done  [bv_done] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_vsc_save  [save] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:unit_set_pred_fast_pair  [pred] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:unit_set_pred_mask_extra_bits  [pred] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-store-load-pred:store-load-pred-golden.txt:unit_set_pred_no_fast_pair  [pred] {evidence/T2-store-load-pred/store-load-pred-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-sync-wait:sync-golden.txt:wait_onchip_timestamp_bv  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_lrz_before_tiles_img_nocb  [lrz] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_lrz_before_tiles_noimg  [lrz] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_set_pred_first_tile_false  [pred] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_set_pred_first_tile_true  [pred] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     3    1   0   0       1/3       0/0     3     0     2     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:unit_coords_no_src  [coords] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+     3    1   0   0       0/0       1/3     3     0     0     0  T2-sync-wait:sync-golden.txt:write_onchip_timestamp_bv  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-lrz:lrz-golden.txt:lrz_event_flip  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+     2    1   0   0       1/2       0/0     2     0     1     0  T2-lrz:lrz-golden.txt:lrz_view_info_invalid  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+     2    1   0   0       1/2       0/0     2     0     1     0  T2-lrz:lrz-golden.txt:lrz_view_info_valid  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-patchpoint:patchpoint-golden.txt:thread_br_patchpoint  [as_emitted] {evidence/T2-patchpoint/patchpoint-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-patchpoint:patchpoint-golden.txt:thread_br_patchpoint_force_disable  [as_emitted] {evidence/T2-patchpoint/patchpoint-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:unit_run  [run] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_count_br_wait_bv  [count_op] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_count_bv_wait_br  [count_op] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_skip_global_off  [skip] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_skip_global_on  [skip] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_skip_local_on  [skip] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_thread_both  [thread] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_thread_br  [thread] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_thread_br_nocb  [thread] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_thread_bv  [thread] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    2   0   0       0/0       2/2     1     0     0     0  T2-resolve-vsc:resolve-vsc-golden.txt:unit_vsc_sync  [sync] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-sync-wait:sync-golden.txt:modify_timestamp_local_add1  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-sync-wait:sync-golden.txt:queue_one_time_submit  [cmdbuf0] {evidence/T2-sync-wait/sync-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-sync-wait:sync-golden.txt:queue_simultaneous_after_cb  [cmdbuf0] {evidence/T2-sync-wait/sync-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-sync-wait:sync-golden.txt:queue_simultaneous_middle  [cmdbuf0] {evidence/T2-sync-wait/sync-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-sync-wait:sync-golden.txt:queue_three_cmdbufs  [cmdbuf0] {evidence/T2-sync-wait/sync-golden.txt}
+     2    1   0   0       0/0       1/2     2     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_thread_br_patchpoint  [thread] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+#
+# aggregate over parsed cases: dwords=2049 packets=532
+# cross-check: 132/132 parsed cases agree field-by-field between the two parsers
