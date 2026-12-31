@@ -1,0 +1,60 @@
+# A1 取证：iOS 27.2 24B119 的内核版本真值（一手）
+采集日期：2026-12-31（CST）
+采集方式：不下载 10.22 GiB 整包，用 `ipsw extract --remote --kernel` 走 HTTP Range 只取 kernelcache 成员
+  命令：ipsw extract --kernel --remote \
+        https://updates.cdn-apple.com/2026FallFCS/22a2de9b-5ef9-44b7-9ace-62f861167fd8/iPhone12,1_27.2_24B119_Restore.ipsw \
+        -o /tmp/ipsw-24B119
+  产物：kernelcache.release.iPhone12,1（67,796,992 B）
+  sha256：8cc8eccc429aa95397aef0ffe64b226e71b014d84190c1e3f84cf5c270a6e6bc
+  持久化：/Users/ht/WorkBuddy/refs/ipsw-24B119/kernelcache.release.iPhone12,1
+
+## 1. 目标版本 24B119（iOS 27.2）
+
+$ strings -a kernelcache.release.iPhone12,1 | grep -m2 "Darwin Kernel Version"
+@(#)VERSION: Darwin Kernel Version 27.2.0: Tue Oct 13 21:42:30 PDT 2026; root:xnu-13432.42.3~28/RELEASE_ARM64_T8030
+Darwin Kernel Version 27.2.0: Tue Oct 13 21:42:30 PDT 2026; root:xnu-13432.42.3~28/RELEASE_ARM64_T8030
+
+=> iOS 27.2 24B119 的内核 = Darwin 27.2.0 / xnu-13432.42.3~28
+
+## 2. 对照组：iOS 27.0.1 24A446（本机已解出的 kernelcache）
+
+文件：/Users/ht/WorkBuddy/2026-12-30-20-33-38/.work/UniXNU/out/ipsw/24A446/kernelcache.decompressed
+Darwin Kernel Version 27.0.0: Thu Aug 13 21:42:06 PDT 2026; root:xnu-13432.2.10~2/RELEASE_ARM64_T8142
+
+## 3. 对照组：iOS 26.6.2 23G90（本项目所有真机日志）
+
+Darwin Kernel Version 25.6.0: Mon Oct 26 12:50:44 CST 2026;
+  builder:xnu12377[xnu-12377.121.6-1-gae10a9-dirty]/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+=> Darwin 25 / xnu-12377.121.6
+
+## 4. 结论
+
+- Darwin 主版本与 xnu 主编号一一对应：25 → 12377；27 → 13432。
+- **`24B119 = XNU 12377.121.6` 这个配对是错的**，此前审计里标「待取证」的那一格，现在证伪，不是「未知」。
+- 本项目/参考项目用 `12377.121.6` 源码树去配 24B119 用户态，属**跨 Darwin 大版本的混合构建**（Darwin 25 内核 + Darwin 27 用户态），
+  性质必须在文档里写明，不能写成「24B119 的内核」。
+- onyx（iPhone18,2 伪装）用同一 build：24B119 的 iPhone18,2 kernelcache 未单独抽取（同一 build 的 Darwin/xnu 串由构建号决定，
+  设备只影响 T8xxx 与机型段）。若后续需要 onyx 机的 kernel 特性（页大小/DT），再用同样的 --remote 手法取 iPhone18,2 那份。
+
+## 5. 对 A2 的直接后果（新发现）
+
+BuildManifest（`ipsw info --remote`）显示 24B119 的系统卷是 **AEA 加密**：
+  FileSystem = 141-08279-215.dmg.aea
+  SystemOS   = 141-10128-227.dmg.aea
+=> 24B119 用户态不能像 26.x 那样直接挂 dmg，必须先 AEA 解密（本地已有 `refs/k90-0.3.14/annibale-0.3.14/tools/ipsw/aea.py`
+   + `aea-key.py`，纯 Python 复刻 `aea decrypt -key-value`，支持 LZFSE 段）。
+
+## 6. G-2 部分取证：24B119 的 AIR / Metal 版本（从本机已部署的 27.2 系统卷只读 strings）
+
+文件：/Users/ht/WorkBuddy/ios-onyx-build/deploy27/system27-v10.sparse.img（5,347,855,820 B，iPhone APFS 镜像，hdiutil 无法识别，未挂载）
+
+$ strings -a system27-v10.sparse.img | grep -o "air64_v[0-9]*-apple-ios[0-9.]*" | sort -u
+air64_v28-apple-ios26.0.0
+air64_v29-apple-ios27.2.0
+
+$ strings -a system27-v10.sparse.img | grep -o -E "2023\.[0-9]+\.[0-9]+" | sort -u
+2023.922.4          # 紧邻 "Apple metal version 3"，即 Metal 编译器版本
+
+=> 27.2 体系里**新增 `air64_v29-apple-ios27.2.0`**（26.0 的 v28 仍作为旧 metallib 保留在同一镜像里）。
+   这对 T1 是实质影响：T1 只验证过 26.6.2 时代的 AIR（且当时没有记录 triple），
+   **v29 是否被 Mesa 的 AIR 前端吃下，尚未测**。
