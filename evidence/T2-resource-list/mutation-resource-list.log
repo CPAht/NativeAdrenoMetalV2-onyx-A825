@@ -1,0 +1,21 @@
+baseline: PASS pm4_a825_resource_list_test: 132 checks
+M01_bv_count_literal: KILLED
+M02_bv_write_flag_dropped: KILLED
+M03_bv_encoding_dropped: KILLED
+M04_bv_limbs_swapped: KILLED
+M05_br_count_field_zero: KILLED
+M06_br_overflow_dropped: KILLED
+M07_br_onchip_dropped: KILLED
+M08_br_limbs_swapped: KILLED
+M09_shape_exclusivity_dropped: KILLED
+M10_bv_odd_iova_allowed: KILLED
+M11_bv_address_limit_dropped: KILLED
+M12_br_alignment_dropped: KILLED
+M13_onchip_without_overflow_allowed: KILLED
+M14_onchip_addr_width_unchecked: KILLED
+M15_opcode_changed: KILLED
+M17_cb_begin_lrz_encoding_direct: KILLED
+M18_cb_begin_reuse_flag_dropped: KILLED
+M19_payload_size_changed: KILLED
+# 18/18 mutations KILLED
+exit=0

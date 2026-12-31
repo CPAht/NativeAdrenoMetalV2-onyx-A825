@@ -105,29 +105,31 @@ def main() -> int:
             return 2
         print("baseline:", ran.stdout.strip())
 
+        # Mutations are applied to a copy inside the temp dir, never to the working tree: an
+        # in-place edit that outlives the function (e.g. the process being killed) would leave the
+        # repository holding a mutated validator, and git cannot tell because the file is tracked.
         original = SRC.read_text()
+        src_copy = Path(td) / SRC.name
+        src_copy.write_text(original)
         survived: list[str] = []
         for name, old, new in MUTATIONS:
             if old not in original:
                 print(f"{name}: ANCHOR MISSING")
                 survived.append(name)
                 continue
-            mutated = original.replace(old, new, 1)
-            SRC.write_text(mutated)
-            try:
-                binary = Path(td) / name
-                res = build(SRC, binary)
-                if res.returncode != 0:
-                    print(f"{name}: KILLED (build error)")
-                    continue
-                run = subprocess.run([str(binary)], capture_output=True, text=True)
-                if run.returncode != 0:
-                    print(f"{name}: KILLED")
-                else:
-                    print(f"{name}: SURVIVED")
-                    survived.append(name)
-            finally:
-                SRC.write_text(original)
+            src_copy.write_text(original.replace(old, new, 1))
+            binary = Path(td) / name
+            res = build(src_copy, binary)
+            if res.returncode != 0:
+                print(f"{name}: KILLED (build error)")
+                continue
+            run = subprocess.run([str(binary)], capture_output=True, text=True)
+            if run.returncode != 0:
+                print(f"{name}: KILLED")
+            else:
+                print(f"{name}: SURVIVED")
+                survived.append(name)
+        src_copy.write_text(original)
 
         total = len(MUTATIONS)
         print(f"# {total - len(survived)}/{total} mutations KILLED")

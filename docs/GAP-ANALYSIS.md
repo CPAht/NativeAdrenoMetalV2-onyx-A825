@@ -200,3 +200,13 @@
 - **仍未解（T2.9+）**：patchpoint 重定位与 `CP_RESOURCE_LIST`（并发 binning 握手必需）、LRZ 启用路径、慢路径 3D store/load + `RB_CLEAR_TARGET`、`r3d_ops` unresolve、MRT/描述符→PM4 状态、IB 统计基线。校验器只解决"IB 拼错"，**不解决"寄存器语义/硬件行为对不对"**。
 - **决策未拍板（属用户）**：① 是否采纳 yupei 的 `has_fs_tex_prefetch=False` / `fibers_per_sp=128*2*16`（会改 IR3 编译结果，须先 A/B 单变量实验）；② 是否把 Mesa pin 提到带 A825 的主线（须先用 air2ir3 的 4 个补丁在现 pin 上验证，再整体升级并重生成 goldens）。
 - 证据：`evidence/T2-ib-validate/{run_cpp_tests.log,mutation-ib-validate.log}`、`evidence/T2.8-reg-crosscheck/a8xx-reg-crosscheck.txt`、`docs/T2-ib-validate-20261231.md`、`docs/2026-12-31-integration-log.md`。
+
+## 16. 2026-12-31 T2 第九步增量裁决（`CP_RESOURCE_LIST` BV/BR 资源声明，主机对拍）
+
+- **裁决**：补上并发 bin / LRZ 双缓冲的唯一握手手段。此前 T2.4 已经发过 on-chip `RESLIST_OVERFLOW` 复位事件（`TU_ONCHIP_CB_RESLIST_OVERFLOW=5`），但**从未发过资源列表本身**，等于 CP 侧不知道任何 BV/BR 依赖，LRZ 启用路径（T2.10）无握手可用。逐行转写 `tu_lrz.cc:487-517`（`tu_lrz_cb_begin` 三种形态）与 `tu_lrz.cc:948-956`（`tu_lrz_clear_resource` 溢出形态）：BV 计数为裸字面量、BV 值词 `iova | WRITE | ENCODING`、BR flags 在**计数词**（`OVERFLOW` bit31、`ONCHIP_ADDR` 24..26）、BR 值词是裸 VA、包恒声明 4 payload。
+- **形态约束**：Mesa 只会发"恰好一个资源"（1 BV 或 1 BR），两种形态互斥且刚好填满 4 payload；更宽的列表需要不同 declared count，pin 的 Mesa 无证据，故一律拒绝而非猜测。
+- **验证**：132 项断言（ASan+UBSan `-Werror`）；5 个 golden（Mesa 真实宏 + `pm4_pkt7_hdr`）逐 dword 一致；每个包再走 `ib_validate`；4 个 `BV_RES_*` 编码逐位验证；切段/容量/不可切段 pass 三类边界；**18/18 变异被杀**。
+- **顺手修的工程隐患**：`tools/mutate_*.py` 原实现就地改工作区源文件、靠 `finally` 还原。本轮 `mutate_resource_list.py` 被中途截断，`src/resource_list_emit_a825.cpp` 被留在变异态（编译过、测试炸）。两个脚本已改为**临时目录内改副本**，工作区只读；`mutate_ib_validate.py` 同步改造后仍 16/16。
+- **诚实边界**：golden 来自我们转写的 oracle（遍历序按 `tu_lrz.cc` 手抄），Mesa 别处若有别的形态不覆盖；`BV_RES_DIRECT/INDIRECT_*` 三个编码只验证位域，硬件行为无证据；资源列表从未在真机执行。
+- **下一步 T2.9b**：`tu7_set_thread_br_patchpoint` 与并发 binning 的 `CP_WAIT_TIMESTAMP`/`CP_WAIT_REG_MEM` 需要 BO 地址**占位后回填**，需给 `IbWriter` 增加按 dword 下标回填 64 位值的能力并保留 segment 归属，落成 `ib_patchpoint_a825`；回填前后都必须能通过 `ib_validate`——这才是 T2.8 校验器的真正用武之处。
+- 证据：`evidence/T2-resource-list/{resource_list_oracle.cpp,resource-list-golden.txt,run_cpp_tests.log,mutation-resource-list.log}`、`docs/T2-resource-list-20261231.md`。
