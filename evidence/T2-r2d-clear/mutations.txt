@@ -1,0 +1,28 @@
+baseline: PASS r2d_clear_a825: 92 checks
+M01_pixel_op_blending: KILLED
+M02_rb_solid_color_off: KILLED
+M03_rb_ifmt_zero: KILLED
+M04_gras_ifmt_zero: KILLED
+M05_rb_rotate_90: KILLED
+M06_tpl1_raw_copy_on: KILLED
+M07_sp_srgb_forced: KILLED
+M08_sp_half_precision_forced: KILLED
+M09_clear_color_wrong_base_reg: KILLED
+M10_clear_color_three_dwords: KILLED
+M11_dst_swap_wxyz: KILLED
+M12_dst_srgb_forced: KILLED
+M13_dst_base_dropped: KILLED
+M14_pitch_halved: KILLED
+M15_coords_tl_x_from_br: KILLED
+M16_coords_br_y_from_tl: KILLED
+M17_blit_op_fill: KILLED
+M18_clear_color_before_setup: KILLED
+M19_lrz_pitch_no_times_two: KILLED
+M20_lrz_base_ignores_buffer_index: KILLED
+M21_lrz_width_off_by_one: KILLED
+M22_lrz_height_off_by_one: KILLED
+M23_lrz_buffers_forced_one: KILLED
+M24_lrz_clear_value_dropped: KILLED
+M25_pitch_bound_widened: KILLED
+M26_coord_bound_widened: KILLED
+# 26/26 mutations KILLED

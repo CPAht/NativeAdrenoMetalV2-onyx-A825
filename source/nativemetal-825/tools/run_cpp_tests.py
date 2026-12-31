@@ -1084,6 +1084,23 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_lrz_layout)], check=True)
 
+        if (a825_dir / "src/r2d_clear_a825.cpp").is_file():
+            # T2.19: R2D (A2D BLIT) buffer clear and tu6_clear_lrz. This is the packet that actually
+            # wipes LRZ/depth to the cleared state; the 28-dword golden is reproduced by
+            # evidence/T2-r2d-clear/r2d_oracle.cpp from the same pinned Mesa registers.
+            bin_r2d_clear = Path(td) / "pm4_a825_r2d_clear_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/r2d_clear_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_r2d_clear_test.cpp"),
+                    "-o", str(bin_r2d_clear),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_r2d_clear)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

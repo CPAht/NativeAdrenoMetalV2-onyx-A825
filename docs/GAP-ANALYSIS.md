@@ -351,3 +351,14 @@
 | 27.7 | `product_a` 7 个目录报 `unsupported i_format` / `bogus i_mode`，同镜像其它文件字节与签名全对 | **判定镜像坏区**（不是工具问题）；不深挖（GPU 无关），登记避免以后重复排查 | `FW-…md §12.1` |
 | 27.8 | `odm_a` 20 / `product_a` 10 个失败件全是几十 MB 压缩大文件（`libarcsoft_*`、camera dlc、`/overlay/*.apk`） | **登记为工具边界**（疑 erofs-utils 1.9.4 大簇解码），需要时可换版本或单文件 `fsck --extract` 重试；GPU 相关文件无一失败 | `FW-…md §12.2` |
 | 27.9 | `odm_a/etc/thermal-gl-*.conf` 33 份为加密/二进制（头 `6e8160ae…`） | **不吸收内容**（不猜解密），只登记"有 33 份温控表"；T4 长稳压测若需温控参数再回来 | `FW-…md §12.3` |
+
+## 28. 2026-12-31 T2 第十九步裁决（r2d 缓冲清除 / `tu6_clear_lrz`，`r2d_clear_a825`）
+
+| # | 发现 | 裁决 | 落到哪 |
+|---|---|---|---|
+| 28.1 | `tu6_clear_lrz` 是 A7XX+ 的 **2×r2d Z16 buffer clear**（`tu_clear_blit.cc:2461-2509`），不是 `CP_MEM_TO_REG`（§23.3 已纠错），也不是 CCU resolve | **吸收并落地**：`r2d_clear_a825` 提供 28 dword 骨架 + `buffers*28` 组合器；查 T2.10 的握手"清完再启"顺序约束 | `docs/T2.19-r2d-lrz-clear-20261231.md`、`r2d_clear_a825` |
+| 28.2 | Z16 clear color 侧 **两个真值源不一致**：`tu` 发 `fui(quantize(depth,16))`（1.0→`0x3f800000`），gallium `emit_clear_color` 在 `R2D_FLOAT32` 分支发 `color->ui[i]`（1.0→`0x0000ffff`） | **取 `tu` 语义**（iOS/桌面真跑的是 Vulkan 路径），gallium 分歧登记为**待真机单变量 A/B**，不当作等价 | 同上 §4.1 |
+| 28.3 | `DEST_BUFFER_PITCH` 是**字节**且 pack 右移 6 ⇒ `sizeof(fc1)`（<64）会截断到 0；`lrz_pitch` 是 **2 字节单位**（`freedreno_lrz_layout.c:13`） | **照 Mesa 原样发**，不在模块里做对齐放大；`dirty_lrz_fc` 的 `pitch<64` 行为用 golden 固定下来 | 同上 §4.3 |
+| 28.4 | `RB_A2D_BLT_CNTL` 与 `GRAS_A2D_BLT_CNTL`（0x8c00 / 0x8500）位布局完全相同；`tu` 与 gallium 的写入**顺序不同** | **断言两个 dword 逐位相等**（变异 M03/M04 各自独立被杀证明这条断言是活的）；顺序取 `tu` 序（纯寄存器写，无跨寄存器序约束） | 同上 §3 #2-#5、§4.4 |
+| 28.5 | `FD_CACHE_CLEAN` / 收尾 flush（`CCU_CLEAN_COLOR｜CACHE_INVALIDATE｜WAIT_FOR_IDLE`）/ `RB_DBG_ECO_CNTL_blit` / `blit_wfi_quirk` 的 WFI 都是**设备级 magic/props** | **归 caller**，不进模块（与 `sync_emit`/`store_load_pred` 的边界一致）；登记为接线项，不算 GAP | 同上 §4.5、§7 |
+| 28.6 | 只做了 linear buffer 目标；image/tiled/UBWC 的 `r2d_src`/`r2d_dst`/`fixup_src_format`/`is_src_yuv` 未 port | **显式收窄范围**（`tu6_clear_lrz`/`dirty_lrz_fc`/sysmem clear 全走 buffer 目标，够用）；tiled 路径登记为 T2.x 后续 | 同上 §7 |

@@ -155,3 +155,19 @@
 - 证据：`evidence/FW-onyx-OS4.0.4.0/{kgsl-symbols.txt,kgsl-gen8-functions.txt,zap-compare.txt,erofs-partitions.txt}`。
 - 文档：[`FW-onyx-OS4.0.4.0-20261231.md`](FW-onyx-OS4.0.4.0-20261231.md) §10–§12、
   [`onyx-GPU-bringup-decision-20261231.md`](onyx-GPU-bringup-decision-20261231.md)、`GAP-ANALYSIS.md` §27。
+
+## 12. 2026-12-31 增补：r2d 缓冲清除 / `tu6_clear_lrz` 落地（T2.19）
+
+- 吸收对象：Mesa pin `85fda3b` 的 `tu_clear_blit.cc`
+  `r2d_coords:283-301` / `r2d_clear_value:303-379` / `format_to_ifmt:175` / `r2d_dst_buffer:587-603` /
+  `r2d_setup_common:605-697` / `r2d_run:728-756` / `tu6_clear_lrz:2461-2509` / `tu6_dirty_lrz_fc:2511-2547`，
+  外加 `fdl/fd6_format_table.c:79`（`Z16_UNORM → FMT6_16_UNORM + WZYX`）、`fdl/freedreno_lrz_layout.c:13`
+  （`lrz_pitch` 以 2 字节为单位）与第二源 `gallium/a6xx/fd6_blitter.cc:826-877` + `:672-777`。
+- 落地：`cpp/pm4-a825/{include/pm4_a825,src}/r2d_clear_a825.{hpp,cpp}` —— 28 dword 骨架
+  （setup 10 + clear color 5 + dst buffer 7 + coords 4 + `CP_BLIT` 2）与 `emit_a825_lrz_clear`（`buffers*28`）。
+- 验证：92 checks / 全套 **59 PASS** / **26/26 变异 KILLED** / golden 由独立第二实现复算且 `diff` 空 /
+  IB 统计基线 153 用例未变 / A8XX 寄存器对撞 0 冲突。
+- 证据：`evidence/T2-r2d-clear/{r2d_oracle.cpp,oracle-output.txt,mutations.txt}`。
+- 分歧登记：Z16 clear color 的 `tu`（float `0x3f800000`）与 gallium（unorm `0x0000ffff`）不一致，
+  取 `tu` 语义、待真机单变量 A/B（`GAP-ANALYSIS.md` §28.2）。
+- 文档：[`T2.19-r2d-lrz-clear-20261231.md`](T2.19-r2d-lrz-clear-20261231.md)、`GAP-ANALYSIS.md` §28、`STATUS.md` §0。
