@@ -256,3 +256,15 @@
 - **诚实边界**：只做结构统计不判语义；两个解析器共享同一份 Mesa 理解（排除抄写错误，不排除误读）；基线数字是当刻快照，测试只断言两解析器一致、不断言绝对值；opcode 名字表有别名（92 既是 `CP_CONTEXT_REG_BUNCH` 也是 `CP_WAIT_UNTIL_READ`）；`pass` 是 `IbWriter` 语义不是硬件概念；无 cffdump 无真机回读。
 - **下一步**：T2.12 描述符→PM4 状态对照表；LRZ 剩余分支（`tu6_clear_lrz` 的 `CP_MEM_TO_REG`、`dirty_lrz_fc`、CB 谓词 flip、`tu_lrz_tiling_end`）；给 walker 补 0 步长硬断言。
 - 证据：`evidence/T2-ib-stats/{ib-stats-baseline.txt,run_cpp_tests.log,mutation-ib-stats.log}`、`docs/T2-ib-stats-20261231.md`。
+
+## 21. 2026-12-31 T2 第十四步增量裁决（描述符→PM4 状态 `desc_state_a825` + 对照表）
+
+- **裁决**：T2.1 的描述符是"内容正确、位置未知"的字节块，硬件永远看不到它，除非被三层 PM4 状态包住：bindless base（表在哪）、`SP_<stage>_CONFIG`（哪个 stage 用不用）、`CP_LOAD_STATE6`+`SS6_BINDLESS`（哪一段搬进常量文件）。于是补 `desc_state_a825`，并产出 `docs/T2-desc-state-20261231.md` 的 **15 项状态对照表**——每项要么指向已有 emitter，要么登记 GAP。
+- **两个必须写死的认知修正**：① A8XX 的 `SP_UPDATE_CNTL`（0xab1f）**没有 bindless 字段**（A6XX `9..13`/`14..18`、A7XX `9..16`/`17..24`、A8XX 只有 `VS..CS_STATE`），Mesa 的跨代 union pack 对 A8XX **静默丢弃** `.cs_bindless/.gfx_bindless`，而 `tu_cmd_buffer.cc:4751` 那条没有 `CHIP < A8XX` 守卫——照抄 A7XX 会写保留位；本仓改为**拒绝**（`state_bits & ~0x3f` → `InvalidArgument`），失效语义走独立的 `SP_*_BINDLESS_INVALIDATE`。② `sp_xs_config` 把 `num_samp` **同时**写进 `NTEX` 和 `NSAMP`（bindless 下"非 bindless 纹理槽数"无意义），本仓逐位复刻并用不变量断言钉死，防止后来"顺手修正"。
+- **落点**：`desc_state_a825.{hpp,cpp}`（5 个发射入口 3/2/2/2/4 dword + 7 个纯查询函数 + 9 条拒绝 + 6 stage 寄存器 + 8 set 上限 + `kA825BindlessTableAlign=64`），`tests/pm4_a825_desc_state_test.cpp`（170 断言）、`tools/mutate_desc_state.py`、`evidence/T2-desc-state/{desc_state_oracle.cpp,desc-state-golden.txt,run_cpp_tests.log,mutation-desc-state.log}`。
+- **验证**：170 项断言（ASan+UBSan、`-Werror`）；11 个 golden 用例逐 dword（oracle 用仓库 pinned 生成头的 `A7XX_*_BINDLESS_BASE_DESCRIPTOR_DESC_SIZE/_ADDR`、`A8XX_SP_UPDATE_CNTL_*` 位常量、`A6XX_SP_VS_CONFIG_*`、`CP_LOAD_STATE6_0_*` + `pm4_pkt4_hdr`/`pm4_pkt7_hdr` 重算）；**30/30 killable 变异 KILLED + 2 等价变异经证明**；门控接入、全套 exit 0；顺带把 T2.11 双解析器基线从 132 用例扩到 **143 用例 0 mismatch**（2049→2084 dword、532→545 包，因基线自动扫 `evidence/**/*golden*.txt`）。
+- **变异逼出的等价分析**：`(iova & ~3) | 3` ≡ `iova | 3`（`DESC_SIZE` 恰为 3，掩码不可观测）；`CP_LOAD_STATE6` 64 位源操作数高半字结构性恒零（`offset | base<<28`，`base ≤ 7`，上限 `0x7fffffffc`）。两个都**不是**测试缺口，本轮把等价性做成"跑变异体并断言输出逐字节相同"的正向证据，而不是塞进 killable 里追。
+- **两个工具坑**：`A7XX_SP_GFX_BINDLESS_BASE_DESCRIPTOR(_i, …)` 在 pinned pack 头里展开成**逗号表达式**（只能在 `fd_reg_pair x[]={...}` 里用，不能赋给单个变量）→ oracle 改用 `..._DESC_SIZE()/_ADDR()` 自拼；`A8XX_SP_UPDATE_CNTL` 的 pack 函数 pinned reggen 模板**未生成**（只有宏引用）→ oracle 直接用 `A8XX_SP_UPDATE_CNTL_VS_STATE` 等位常量。
+- **诚实边界**：不复现决策（哪些 set 已绑定、动态偏移落哪个 reserved set 由调用方定，本仓不持描述符池）；描述符内容与表基址从未在同一条流里被硬件读过（无 cffdump 无真机）；`SP_*_CONFIG` 的 `N*` 只按字段宽度拒，与硬件容量无关；**sampler/sampled image 预取分支（`SB6_*_TEX` + `SP_PS_INITIAL_TEX_LOAD_CMD_BINDLESS`）未建模 ⇒ 目前只有 UAV/SSBO/storage image/AS 类描述符能端到端发射**；`SS6_INDIRECT`/`SS6_UBO` 未建模，`count*mul` 的 `mul` 未参与。
+- **下一步**：T2.13 sampler/采样图预取分支补齐；把"等价变异"分类固化进所有 `mutate_*.py`；LRZ 剩余分支；`cffdump` 等价校验。
+- 证据：`evidence/T2-desc-state/{desc_state_oracle.cpp,desc-state-golden.txt,run_cpp_tests.log,mutation-desc-state.log}`、`docs/T2-desc-state-20261231.md`。

@@ -34,7 +34,7 @@
 | 顺序 | 事项 | 借谁的 | 本仓入口 | 判定标准 |
 |---|---|---|---|---|
 | T2.11 ✅ | **IB 统计进测试**：包型分布、dword 体积、每 pass 体积 | `SnapMetal/perf/ibstats.py`（借口径，未 vendor 该文件） | `cpp/pm4-a825/{include,src}/ib_stats_a825.*`（Mesa 谓词逐行 + 聚合 + 两种 format）、`tests/pm4_a825_ib_stats_{test,probe}.cpp`、`tools/ib_stats_baseline.py`（Python 独立第二实现）、`tools/mutate_ib_stats.py` | 已落地：218 断言 + 132 用例双解析器 0 mismatch（2049 dword / 532 包进 `evidence/T2-ib-stats/`）+ 33/33 变异 KILLED；测试只断言两解析器一致，不写死绝对值 |
-| T2.12 | **描述符→PM4 状态对照表** | `air2ir3/BINDING-ABI.md` §5 的 per-pipeline / per-draw 清单 | `docs/` 新增对照表，逐项指向现有 emitter 入口 | 表里每一项要么已有 emitter，要么登记为 GAP，不许"两不靠" |
+| T2.12 ✅ | **描述符→PM4 状态对照表** | `air2ir3/BINDING-ABI.md` §5 的 per-pipeline / per-draw 清单 + Mesa `tu_cmd_buffer.cc:4684-4760` / `tu_pipeline.cc:40-55,344-355` | `cpp/pm4-a825/{include,src}/desc_state_a825.*`（bindless base 3 dword / invalidate 2 / `SP_UPDATE_CNTL` 2 / stage CONFIG 2 / `CP_LOAD_STATE6`+`SS6_BINDLESS` 4）、`tests/pm4_a825_desc_state_test.cpp`、`tools/mutate_desc_state.py`、`docs/T2-desc-state-20261231.md`（15 项状态对照表） | 已落地：170 断言 + 11 golden 逐 dword + **30/30 killable 变异 KILLED（另 2 个等价变异经证明等价）**；对照表 15 项全部"已落地 / ➖不适用 / ⚠️GAP"三分类，无"两不靠"；同时把双解析器基线扩到 143 用例 0 mismatch |
 
 ---
 

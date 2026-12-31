@@ -1018,6 +1018,23 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_lrz)], check=True)
 
+        if (a825_dir / "src/desc_state_a825.cpp").is_file():
+            # T2.12: descriptor -> PM4 state (bindless bases, invalidate, SP_UPDATE_CNTL, stage
+            # CONFIG, CP_LOAD_STATE6 with SS6_BINDLESS).
+            bin_desc = Path(td) / "pm4_a825_desc_state_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/ib_validate_a825.cpp"),
+                    str(a825_dir / "src/desc_state_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_desc_state_test.cpp"),
+                    "-o", str(bin_desc),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_desc)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

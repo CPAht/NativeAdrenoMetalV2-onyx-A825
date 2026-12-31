@@ -1,0 +1,34 @@
+case bindless_base_gfx_set0
+  as_emitted words=3
+    40ab0a02 0a000043 00000000
+case bindless_base_gfx_set7_high
+  as_emitted words=3
+    40ab1802 23456783 00000001
+case bindless_base_cs_set3
+  as_emitted words=3
+    48a9ee02 00ffffc3 00000000
+case bindless_invalidate_gfx
+  as_emitted words=2
+    48ab0801 00000001
+case bindless_invalidate_cs
+  as_emitted words=2
+    48a9c001 00000001
+case sp_update_cntl_a8xx_empty
+  as_emitted words=2
+    48ab1f01 00000000
+case sp_update_cntl_a8xx_all_states
+  as_emitted words=2
+    48ab1f01 0000003f
+case stage_config_vs_ps_cs
+  as_emitted words=6
+    48a82301 0088090b 48ab0401 00020301
+    48a9bb01 0200010f
+case load_state_uav_graphics
+  as_emitted words=4
+    70b68003 06390000 20000010 00000000
+case load_state_uav_compute
+  as_emitted words=4
+    70348003 0235c000 30000000 00000000
+case load_state_num_unit_clamp
+  as_emitted words=4
+    70328003 ffe14000 10000004 00000000

@@ -1,7 +1,7 @@
 # T2.11 IB statistics baseline — every pinned golden stream in evidence/
 # produced by: python3 source/nativemetal-825/tools/ib_stats_baseline.py
 # two parsers, same input: src/ib_stats_a825.cpp (C++) vs tools/ib_stats_baseline.py
-# cases=132 parsed=132 refused=0 cross_check_mismatches=0
+# cases=143 parsed=143 refused=0 cross_check_mismatches=0
 #
 # columns: dwords packets t0 t2 t4pkts/t4dwords t7pkts/t7dwords max pads ctx4 crb
 #
@@ -77,6 +77,7 @@
      7    1   0   0       0/0       1/7     7     0     0     0  T2-sync-wait:sync-golden.txt:wait_mem_poll_memory  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
      7    1   0   0       0/0       1/7     7     0     0     0  T2-sync-wait:sync-golden.txt:wait_onchip_val_reslist_overflow  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
      7    4   0   0       0/0       4/7     2     0     0     0  T2-sysmem-msaa:sysmem3d-golden.txt:resolve_begin_ds  [resolve_begin] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
+     6    3   0   0       3/6       0/0     2     0     3     0  T2-desc-state:desc-state-golden.txt:stage_config_vs_ps_cs  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
      6    3   0   0       0/0       3/6     2     0     0     0  T2-patchpoint:patchpoint-golden.txt:cb_barrier_info_pop  [resolved_from_disabled] {evidence/T2-patchpoint/patchpoint-golden.txt}
      6    3   0   0       3/6       0/0     2     0     3     0  T2-resolve-vsc:resolve-vsc-golden.txt:resolve_rgba8_msaa4_layer1 event=0 samples=4 separate_stencil=0 buffer_id=0  [blitsetup] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
      6    3   0   0       3/6       0/0     2     0     3     0  T2-resolve-vsc:resolve-vsc-golden.txt:resolve_to_sysmem_texture event=0 samples=1 separate_stencil=0 buffer_id=1  [blitsetup] {evidence/T2-resolve-vsc/resolve-vsc-golden.txt}
@@ -98,6 +99,9 @@
      5    3   0   0       0/0       3/5     2     0     0     0  T2-sysmem-msaa:sysmem3d-golden.txt:unresolve_begin  [unresolve_begin] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
      5    3   0   0       0/0       3/5     2     0     0     0  T2-sysmem-msaa:sysmem3d-golden.txt:unresolve_end_color  [unresolve_end] {evidence/T2-sysmem-msaa/sysmem3d-golden.txt}
      5    2   0   0       0/0       2/5     3     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_lrz_after_bv  [cond] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-desc-state:desc-state-golden.txt:load_state_num_unit_clamp  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-desc-state:desc-state-golden.txt:load_state_uav_compute  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
+     4    1   0   0       0/0       1/4     4     0     0     0  T2-desc-state:desc-state-golden.txt:load_state_uav_graphics  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
      4    2   0   0       0/0       2/4     2     0     0     0  T2-lrz:lrz-golden.txt:lrz_clear_then_flush  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
      4    2   0   0       2/4       0/0     2     0     2     0  T2-lrz:lrz-golden.txt:lrz_cntl_enable_dir_ge  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
      4    2   0   0       0/0       2/4     2     0     0     0  T2-patchpoint:patchpoint-golden.txt:barrier_before_cb_enabled  [resolved_from_disabled] {evidence/T2-patchpoint/patchpoint-golden.txt}
@@ -113,8 +117,15 @@
      4    1   0   0       0/0       1/4     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_lrz_before_tiles_noimg  [lrz] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
      4    1   0   0       0/0       1/4     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_set_pred_first_tile_false  [pred] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
      4    1   0   0       0/0       1/4     4     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_set_pred_first_tile_true  [pred] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
+     3    1   0   0       1/3       0/0     3     0     2     0  T2-desc-state:desc-state-golden.txt:bindless_base_cs_set3  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
+     3    1   0   0       1/3       0/0     3     0     2     0  T2-desc-state:desc-state-golden.txt:bindless_base_gfx_set0  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
+     3    1   0   0       1/3       0/0     3     0     2     0  T2-desc-state:desc-state-golden.txt:bindless_base_gfx_set7_high  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
      3    1   0   0       1/3       0/0     3     0     2     0  T2-resolve-sysmem:resolve-sysmem-golden.txt:unit_coords_no_src  [coords] {evidence/T2-resolve-sysmem/resolve-sysmem-golden.txt}
      3    1   0   0       0/0       1/3     3     0     0     0  T2-sync-wait:sync-golden.txt:write_onchip_timestamp_bv  [as_emitted] {evidence/T2-sync-wait/sync-golden.txt}
+     2    1   0   0       1/2       0/0     2     0     1     0  T2-desc-state:desc-state-golden.txt:bindless_invalidate_cs  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
+     2    1   0   0       1/2       0/0     2     0     1     0  T2-desc-state:desc-state-golden.txt:bindless_invalidate_gfx  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
+     2    1   0   0       1/2       0/0     2     0     1     0  T2-desc-state:desc-state-golden.txt:sp_update_cntl_a8xx_all_states  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
+     2    1   0   0       1/2       0/0     2     0     1     0  T2-desc-state:desc-state-golden.txt:sp_update_cntl_a8xx_empty  [as_emitted] {evidence/T2-desc-state/desc-state-golden.txt}
      2    1   0   0       0/0       1/2     2     0     0     0  T2-lrz:lrz-golden.txt:lrz_event_flip  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
      2    1   0   0       1/2       0/0     2     0     1     0  T2-lrz:lrz-golden.txt:lrz_view_info_invalid  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
      2    1   0   0       1/2       0/0     2     0     1     0  T2-lrz:lrz-golden.txt:lrz_view_info_valid  [as_emitted] {evidence/T2-lrz/lrz-golden.txt}
@@ -138,5 +149,5 @@
      2    1   0   0       0/0       1/2     2     0     0     0  T2-sync-wait:sync-golden.txt:queue_three_cmdbufs  [cmdbuf0] {evidence/T2-sync-wait/sync-golden.txt}
      2    1   0   0       0/0       1/2     2     0     0     0  T2-vsc-pred:vsc-pred-golden.txt:unit_thread_br_patchpoint  [thread] {evidence/T2-vsc-pred/vsc-pred-golden.txt}
 #
-# aggregate over parsed cases: dwords=2049 packets=532
-# cross-check: 132/132 parsed cases agree field-by-field between the two parsers
+# aggregate over parsed cases: dwords=2084 packets=545
+# cross-check: 143/143 parsed cases agree field-by-field between the two parsers
