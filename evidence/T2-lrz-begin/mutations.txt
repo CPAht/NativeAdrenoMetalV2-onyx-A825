@@ -1,0 +1,27 @@
+baseline: PASS lrz_begin_a825: 300 checks
+M01_flip_event_is_cache_flush: KILLED
+M02_cntl_fc_enable_dropped: KILLED
+M03_cntl_enable_dropped: KILLED
+M04_buffer_pitch_not_doubled: KILLED
+M05_reuse_branch_writes_invalid_view: KILLED
+M06_slow_clear_always: KILLED
+M07_slow_clear_one_buffer: KILLED
+M08_fc_dirty_gate_ignored: KILLED
+M09_dirty_fc_no_bidir_always: KILLED
+M10_budget_one_dword_short: KILLED
+M11_allow_layer_count_zero: KILLED
+M12_allow_buffer_count_three: KILLED
+M13_allow_reuse_without_dir_tracking: KILLED
+M14_allow_null_lrz_iova: KILLED
+M15_dirty_fc_ifmt_type_float: KILLED
+M16_dirty_fc_color_format_z16: KILLED
+M17_dirty_fc_width_off_by_one: KILLED
+M18_dirty_fc_pitch_halved: KILLED
+M19_lint_L1_missing_buffer_setup: KILLED
+M20_lint_L2_fc_enable_conflict: KILLED
+M21_lint_L3_clear_event_required: KILLED
+M22_lint_L4_dirty_without_slow_clear: KILLED
+M23_lint_L5_flip_before_enable: KILLED
+M24_lint_L7_disable_needs_zero_view: KILLED
+M25_trace_capacity_one_step: KILLED
+# 25/25 mutations KILLED

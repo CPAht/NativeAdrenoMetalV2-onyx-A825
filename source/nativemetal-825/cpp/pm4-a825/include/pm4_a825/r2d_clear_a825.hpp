@@ -82,8 +82,12 @@ struct A825R2dDst {
     uint32_t color_swap = WZYX;
     bool srgb = false;
     uint64_t base = 0;
-    // Byte pitch exactly as Mesa passes it: A6XX_RB_A2D_DEST_BUFFER_PITCH shifts it right by 6,
-    // so a sub-64-byte pitch (tu6_dirty_lrz_fc passes sizeof(fc1)) is legal and truncates to 0.
+    // Byte pitch exactly as Mesa passes it: A6XX_RB_A2D_DEST_BUFFER_PITCH shifts it right by 6, so
+    // the units are 64 bytes and the field is a plain right shift. Mesa's own call sites are lossless
+    // (tu6_clear_lrz passes lrz_pitch * 2 >= 128 B, tu6_dirty_lrz_fc passes sizeof(fc1) = 4096 B);
+    // a caller passing < 64 B would truncate to 0 and lose the pitch, which is why this is
+    // documented rather than clamped. Correction (2026-12-31): an earlier version of this comment
+    // claimed tu6_dirty_lrz_fc passes a sub-64-byte pitch - it does not, sizeof(fc1) is 4096.
     uint32_t pitch_bytes = 0;
 };
 

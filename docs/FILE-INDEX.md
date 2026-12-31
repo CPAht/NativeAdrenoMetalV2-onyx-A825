@@ -31,17 +31,17 @@
 
 - `README.md` — 34,846 B
 
-## `docs` (33 个文件)
+## `docs` (34 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 19,178 B
+- `2026-12-31-integration-log.md` — 21,526 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 49,577 B
+- `FILE-INDEX.md` — 49,931 B
 - `FW-onyx-OS4.0.4.0-20261231.md` — 26,779 B
-- `GAP-ANALYSIS.md` — 87,042 B
-- `STATUS.md` — 45,352 B
+- `GAP-ANALYSIS.md` — 89,515 B
+- `STATUS.md` — 46,834 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
@@ -62,7 +62,8 @@
 - `T2-sysmem-msaa-20261231.md` — 24,720 B
 - `T2-tex-load-20261231.md` — 10,811 B
 - `T2.16-upstream-borrow-20261231.md` — 10,954 B
-- `T2.19-r2d-lrz-clear-20261231.md` — 12,149 B
+- `T2.19-r2d-lrz-clear-20261231.md` — 12,617 B
+- `T2.20-lrz-begin-20261231.md` — 11,315 B
 - `TRUTH.md` — 8,910 B
 - `UPSTREAM-PR-AUDIT-20261231.md` — 36,574 B
 - `onyx-GPU-bringup-decision-20261231.md` — 7,891 B
@@ -221,6 +222,11 @@
 - `lrz_oracle.cpp` — 9,208 B
 - `mutation-lrz.log` — 1,145 B
 - `run_cpp_tests.log` — 5,670 B
+
+## `evidence/T2-lrz-begin` (2 个文件)
+
+- `lrz_begin_oracle.cpp` — 11,766 B
+- `oracle-output.txt` — 1,646 B
 
 ## `evidence/T2-lrz-layout` (5 个文件)
 
@@ -1125,7 +1131,7 @@
 - `adreno_pm4.xml` — 94,755 B
 - `ocmem.xml` — 1,783 B
 
-## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (25 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/include/pm4_a825` (26 个文件)
 
 - `blit_emit_a825.hpp` — 6,943 B
 - `desc_state_a825.hpp` — 8,214 B
@@ -1139,11 +1145,12 @@
 - `ib_stats_a825.hpp` — 6,486 B
 - `ib_validate_a825.hpp` — 2,829 B
 - `ib_writer_a825.hpp` — 5,929 B
+- `lrz_begin_a825.hpp` — 8,102 B
 - `lrz_emit_a825.hpp` — 5,556 B
 - `lrz_layout_a825.hpp` — 5,121 B
 - `mesa_a825_regs.hpp` — 2,702 B
 - `pm4_a825_hw.h` — 4,493 B
-- `r2d_clear_a825.hpp` — 7,406 B
+- `r2d_clear_a825.hpp` — 7,801 B
 - `resolve_sysmem_emit_a825.hpp` — 11,382 B
 - `resource_list_emit_a825.hpp` — 4,269 B
 - `store_load_pred_emit_a825.hpp` — 8,618 B
@@ -1153,7 +1160,7 @@
 - `ubwc_a825.h` — 9,149 B
 - `vsc_state_emit_a825.hpp` — 10,940 B
 
-## `source/nativemetal-825/cpp/pm4-a825/src` (23 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/src` (24 个文件)
 
 - `blit_emit_a825.cpp` — 10,285 B
 - `desc_state_a825.cpp` — 7,765 B
@@ -1166,6 +1173,7 @@
 - `ib_stats_a825.cpp` — 16,368 B
 - `ib_validate_a825.cpp` — 3,968 B
 - `ib_writer_a825.cpp` — 11,319 B
+- `lrz_begin_a825.cpp` — 17,778 B
 - `lrz_emit_a825.cpp` — 9,018 B
 - `lrz_layout_a825.cpp` — 6,113 B
 - `pm4_a825_chip.cpp` — 1,629 B
@@ -1179,8 +1187,9 @@
 - `ubwc_a825.cpp` — 25,034 B
 - `vsc_state_emit_a825.cpp` — 15,001 B
 
-## `source/nativemetal-825/cpp/pm4-a825/tests` (25 个文件)
+## `source/nativemetal-825/cpp/pm4-a825/tests` (27 个文件)
 
+- `lrz_begin_golden_a825.hpp` — 1,646 B
 - `pm4_a825_blit_vsc_test.cpp` — 48,009 B
 - `pm4_a825_desc_state_test.cpp` — 20,156 B
 - `pm4_a825_descriptors_test.cpp` — 34,946 B
@@ -1192,6 +1201,7 @@
 - `pm4_a825_ib_stats_probe.cpp` — 2,479 B
 - `pm4_a825_ib_stats_test.cpp` — 23,449 B
 - `pm4_a825_ib_validate_test.cpp` — 13,389 B
+- `pm4_a825_lrz_begin_test.cpp` — 23,418 B
 - `pm4_a825_lrz_layout_test.cpp` — 12,228 B
 - `pm4_a825_lrz_test.cpp` — 14,202 B
 - `pm4_a825_patchpoint_test.cpp` — 21,275 B
@@ -1350,7 +1360,7 @@
 
 - `schema_layout_test.cpp` — 14,690 B
 
-## `source/nativemetal-825/tools` (20 个文件)
+## `source/nativemetal-825/tools` (21 个文件)
 
 - `generate_rd_manifest.py` — 16,146 B
 - `ib_stats_baseline.py` — 11,603 B
@@ -1359,6 +1369,7 @@
 - `mutate_ib_stats.py` — 10,806 B
 - `mutate_ib_validate.py` — 6,429 B
 - `mutate_lrz.py` — 10,453 B
+- `mutate_lrz_begin.py` — 8,071 B
 - `mutate_lrz_layout.py` — 6,902 B
 - `mutate_patchpoint.py` — 8,706 B
 - `mutate_r2d_clear.py` — 7,783 B
@@ -1366,7 +1377,7 @@
 - `mutate_store_load_pred.py` — 7,215 B
 - `mutate_sync.py` — 8,791 B
 - `mutate_tex_load.py` — 16,368 B
-- `run_cpp_tests.py` — 47,659 B
+- `run_cpp_tests.py` — 49,017 B
 - `run_objc_tests.py` — 7,688 B
 - `rust_arm64e_pac.cpp` — 5,798 B
 - `verify_mesa_pin.py` — 4,727 B
@@ -1425,4 +1436,4 @@
 
 ---
 
-**合计：958 个文件**（不含 `.git`）。
+**合计：966 个文件**（不含 `.git`）。

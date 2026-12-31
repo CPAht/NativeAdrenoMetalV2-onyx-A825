@@ -1101,6 +1101,31 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_r2d_clear)], check=True)
 
+        if (a825_dir / "src/lrz_begin_a825.cpp").is_file():
+            # T2.20: the LRZ "begin" chain composer (tu_lrz_cb_begin -> buffer -> flip -> view/cntl
+            # -> DEPTH_CLEAR/LRZ_CLEAR -> [slow clear -> dirty fc]) plus the order lint that makes
+            # the branch exclusivity decidable. The dirty-fc golden comes from
+            # evidence/T2-lrz-begin/dirty_fc_oracle.cpp.
+            bin_lrz_begin = Path(td) / "pm4_a825_lrz_begin_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    f"-I{a825_dir / 'tests'}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/lrz_layout_a825.cpp"),
+                    str(a825_dir / "src/lrz_emit_a825.cpp"),
+                    str(a825_dir / "src/r2d_clear_a825.cpp"),
+                    str(a825_dir / "src/resource_list_emit_a825.cpp"),
+                    str(a825_dir / "src/store_load_pred_emit_a825.cpp"),
+                    str(a825_dir / "src/vsc_state_emit_a825.cpp"),
+                    str(a825_dir / "src/lrz_begin_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_lrz_begin_test.cpp"),
+                    "-o", str(bin_lrz_begin),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_lrz_begin)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

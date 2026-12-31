@@ -358,7 +358,19 @@
 |---|---|---|---|
 | 28.1 | `tu6_clear_lrz` 是 A7XX+ 的 **2×r2d Z16 buffer clear**（`tu_clear_blit.cc:2461-2509`），不是 `CP_MEM_TO_REG`（§23.3 已纠错），也不是 CCU resolve | **吸收并落地**：`r2d_clear_a825` 提供 28 dword 骨架 + `buffers*28` 组合器；查 T2.10 的握手"清完再启"顺序约束 | `docs/T2.19-r2d-lrz-clear-20261231.md`、`r2d_clear_a825` |
 | 28.2 | Z16 clear color 侧 **两个真值源不一致**：`tu` 发 `fui(quantize(depth,16))`（1.0→`0x3f800000`），gallium `emit_clear_color` 在 `R2D_FLOAT32` 分支发 `color->ui[i]`（1.0→`0x0000ffff`） | **取 `tu` 语义**（iOS/桌面真跑的是 Vulkan 路径），gallium 分歧登记为**待真机单变量 A/B**，不当作等价 | 同上 §4.1 |
-| 28.3 | `DEST_BUFFER_PITCH` 是**字节**且 pack 右移 6 ⇒ `sizeof(fc1)`（<64）会截断到 0；`lrz_pitch` 是 **2 字节单位**（`freedreno_lrz_layout.c:13`） | **照 Mesa 原样发**，不在模块里做对齐放大；`dirty_lrz_fc` 的 `pitch<64` 行为用 golden 固定下来 | 同上 §4.3 |
+| 28.3 | `DEST_BUFFER_PITCH` 是**字节**、单位 64 B（pack 右移 6）；`lrz_pitch` 是 **2 字节单位**（`freedreno_lrz_layout.c:13`）。**勘误**：本表初版称 `sizeof(fc1)` < 64 会截断到 0 是错的，`fd_lrzfc_layout<A8XX>::fc1` = 4096 B（T2.20 golden 实测字段值 `0x40`） | **照 Mesa 原样发**，不在模块里做对齐放大/钳位；两个调用点均无损 | 同上 §4.3（已改正） |
 | 28.4 | `RB_A2D_BLT_CNTL` 与 `GRAS_A2D_BLT_CNTL`（0x8c00 / 0x8500）位布局完全相同；`tu` 与 gallium 的写入**顺序不同** | **断言两个 dword 逐位相等**（变异 M03/M04 各自独立被杀证明这条断言是活的）；顺序取 `tu` 序（纯寄存器写，无跨寄存器序约束） | 同上 §3 #2-#5、§4.4 |
 | 28.5 | `FD_CACHE_CLEAN` / 收尾 flush（`CCU_CLEAN_COLOR｜CACHE_INVALIDATE｜WAIT_FOR_IDLE`）/ `RB_DBG_ECO_CNTL_blit` / `blit_wfi_quirk` 的 WFI 都是**设备级 magic/props** | **归 caller**，不进模块（与 `sync_emit`/`store_load_pred` 的边界一致）；登记为接线项，不算 GAP | 同上 §4.5、§7 |
 | 28.6 | 只做了 linear buffer 目标；image/tiled/UBWC 的 `r2d_src`/`r2d_dst`/`fixup_src_format`/`is_src_yuv` 未 port | **显式收窄范围**（`tu6_clear_lrz`/`dirty_lrz_fc`/sysmem clear 全走 buffer 目标，够用）；tiled 路径登记为 T2.x 后续 | 同上 §7 |
+
+## 29. 2026-12-31 T2 第二十步裁决（LRZ begin 链组合器 + 顺序 lint，`lrz_begin_a825`）
+
+| # | 发现 | 裁决 | 落到哪 |
+|---|---|---|---|
+| 29.1 | `tu_lrz_tiling_begin` 的真实次序**不是"先清后启"**：buffer regs → [FLIP@CB_ENABLED] → [reuse: 写完 view 就 return] → [无效 view: disable+view0 return] → view → CNTL/CNTL2 → DEPTH_CLEAR → `FD_LRZ_CLEAR` → [仅 `!fast_clear`: `tu6_clear_lrz` + `dirty_lrz_fc`] | **按函数体原顺序整体转写**，不按"直觉顺序"重排；分支互斥做成 fatal lint（L2） | `lrz_begin_a825`、`docs/T2.20-…md §2-§3` |
+| 29.2 | A7XX+ 把 `fc_enable`/`disable_on_wrong_dir` 搬进 `GRAS_LRZ_CNTL2`，`GRAS_LRZ_CNTL` 自身只留 `enable` 等位 | **吸收（T2.18 已落地，本步首次在链中取值校验）**：`CNTL=0x00000001`、`CNTL2=0x00000003` 进 golden | `docs/T2.20-…md §4` #29-#32 |
+| 29.3 | `reuse_previous_state` 在 Mesa 是 `assert(gpu_dir_tracking)`，release 下该约束不存在 | **改成拒绝**（`InvalidArgument`），比上游更严；不属于等价变异 | `lrz_begin_a825.cpp` 前置校验、`docs/T2.20-…md §8.2` |
+| 29.4 | 慢清分支（134/124/93 dword）只做了计数与 trace 断言，未做全链 golden | **显式收窄**：`dirty_lrz_fc` 41 dword 与 `clear_lrz` 28 dword 各自有 golden，但"链内拼接"未逐 dword 对拍；列为 T2.21 第一项 | `docs/T2.20-…md §8.5` |
+| 29.5 | 首轮变异 M01–M04（FLIP 事件 / `CNTL.enable` / `CNTL2.fc_enable` / `BUFFER_PITCH*2`）全部存活 | **不能当等价变异**：补 37 dword 全链 golden 后 4/4 KILLED；确立"形状测试不覆盖字段值"为后续所有模块的硬要求 | `tools/mutate_lrz_begin.py`、`docs/T2.20-…md §7` |
+| 29.6 | `PIPE_FORMAT_R32_UINT` 在 Mesa 里同时被判定为 `R2D_INT32`（`is_pure_integer`）与 `OUTPUT_IFMT_2D_UINT`（`is_pure_uint`） | **按上游原样发**，不"修正"；登记为真机 A/B 可选项（若 32 位 FC 清无效，这是第一嫌疑） | `docs/T2.20-…md §5`、§8.4 邻域 |
+| 29.7 | `GRAS_LRZ_BUFFER_PITCH` 两个字段是 **64 字节单位**，而 `CB_CNTL.double_buffer_pitch` / `BUFFER_SLICE_PITCH` 是原始字节 | **单元转换留在调用点**，模块不猜；golden 逐 dword 钉死（`0x000b0004` / `0x0002c000` / `0x00016000`） | `docs/T2.20-…md §4` #10-#21 |

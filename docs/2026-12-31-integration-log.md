@@ -171,3 +171,23 @@
 - 分歧登记：Z16 clear color 的 `tu`（float `0x3f800000`）与 gallium（unorm `0x0000ffff`）不一致，
   取 `tu` 语义、待真机单变量 A/B（`GAP-ANALYSIS.md` §28.2）。
 - 文档：[`T2.19-r2d-lrz-clear-20261231.md`](T2.19-r2d-lrz-clear-20261231.md)、`GAP-ANALYSIS.md` §28、`STATUS.md` §0。
+
+## 13. 2026-12-31 增补：LRZ begin 链组合器 + 顺序 lint（T2.20）
+
+- 吸收对象：Mesa pin `85fda3b` 的 `tu_lrz.cc:474-517`（`tu_lrz_cb_begin`）/ `:534-604`（`tu_lrz_tiling_begin`）/
+  `:113-160`（`tu6_emit_lrz_buffer`）/ `:177-194`（A7XX+ 的 `CNTL`/`CNTL2` 拆分）/ `:196-214`（`disable_via_depth_view`），
+  加 `tu_clear_blit.cc:2461-2547`（T2.19 的两套清法）与 `common/freedreno_lrz.h:112-190`（`fd_lrzfc_layout<A8XX>`）。
+- 为什么必须是"链"：到 T2.19 为止布局（T2.17）、`GRAS_LRZ_*`（T2.18）、r2d 慢清（T2.19）、BV/BR（T2.10）各自都对了，
+  但"谁先谁后"写在 `tu_lrz_tiling_begin` 一个函数体里，**没有任何包承载它**；而 `LRZ_CNTL.fc_enable`（硬件清 FC 位图）
+  与 `tu6_clear_lrz`（r2d 慢清）是 Mesa 的**互斥两分支**，同发即矛盾 —— 这个错在 dword 计数上完全看不出来。
+- 落地：`cpp/pm4-a825/{include/pm4_a825,src}/lrz_begin_a825.{hpp,cpp}` —— 11 个 step 的 `a825_lrz_begin_dwords`
+  （0 / 29 / 37 / 35 / 39 / 42 / 32 / 134 / 124 / 93 分档）、`emit_a825_lrz_begin`（全量前置校验 + 末尾断言实际写入量）、
+  `emit_a825_dirty_lrz_fc`（41 dword，`fc1`@0 + `fc2`@0x1000，`PIXEL_FORMAT_R32_UINT` 按 Mesa 原样发 `R2D_INT32` +
+  `OUTPUT_IFMT_2D_UINT` 这对上游自身不一致的组合）、`a825_check_lrz_begin_order`（L1–L8 全 fatal）。
+- 验证：**300 checks** / 全套 **60 PASS** / **25/25 变异 KILLED** / 37 dword 全链 golden + 41 dword `dirty_lrz_fc` golden
+  由独立 oracle（`evidence/T2-lrz-begin/lrz_begin_oracle.cpp`）复算 / IB 统计基线 153 用例 0 mismatch / 寄存器对撞 0 冲突。
+- 关键教训（本轮唯一新增方法论）：首轮变异 4 条存活（FLIP 事件、`CNTL.enable`、`CNTL2.fc_enable`、`BUFFER_PITCH`），
+  因为当时只测"包数/步数/trace 形状"。**形状测试对分支正确性有效，对字段正确性零覆盖** —— 补 37 dword 全链 golden 后 4/4 被杀。
+- 勘误：T2.19 §4.3 / `r2d_clear_a825.hpp` / `GAP-ANALYSIS.md` §28.3 关于「`sizeof(fc1)` < 64 会截断到 0」的说法是错的，
+  `fc1` = 4096 B（golden 实测字段 `0x40`），三处已就地改正。
+- 文档：[`T2.20-lrz-begin-20261231.md`](T2.20-lrz-begin-20261231.md)、`GAP-ANALYSIS.md` §29、`STATUS.md` §0。
