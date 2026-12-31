@@ -21,6 +21,7 @@
 |---|---|---|---|
 | **P0** 结构校验器：解码即重建-比对 + 先验证后写 | `AdrenoPM4.c` `AdrenoPM4Plan` 语义 | `cpp/pm4-a825/{include/pm4_a825/ib_validate_a825.hpp,src/ib_validate_a825.cpp}` | 296 项断言 + 16/16 变异 KILLED + 直接解析 Mesa 真实 golden 片段，见 [`T2-ib-validate-20261231.md`](T2-ib-validate-20261231.md) |
 | **P0** 第二来源常量核对 | `AdrenoA8xxRegs.h` | `tools/crosscheck_a8xx_regs.py` → `evidence/T2.8-reg-crosscheck/a8xx-reg-crosscheck.txt` | 两边都有的常量：寄存器 378 / 字段 266 **全一致，0 冲突**；本仓发射器引用的 68 个 A8XX token **全部可解析** |
+| **P0** patchpoint / control-point 回填 | `CP_RESOURCE_LIST` 之外的握手机制（Mesa `tu_cmd_buffer.cc` / `tu_cs.h` / `tu_queue.cc` 逐行） | `cpp/pm4-a825/{include/pm4_a825/ib_patchpoint_a825.hpp,src/ib_patchpoint_a825.cpp}` + `IbWriter::patch_u32` | 205 项断言 + 21/21 变异 KILLED + 双路径等价（占位回填 ≡ 直接发真值），见 [`T2-patchpoint-20261231.md`](T2-patchpoint-20261231.md) |
 
 这两项是同一件事的两半：校验器保证"IB 的结构没错"，常量核对保证"IB 里写的寄存器号没抄错"。剩下一半（"这些寄存器在硅上的行为对不对"）只能 T4。
 
@@ -30,7 +31,7 @@
 
 | 顺序 | 事项 | 借谁的 | 本仓入口 | 判定标准 |
 |---|---|---|---|---|
-| T2.9 | **patchpoint 重定位 + `CP_RESOURCE_LIST`**：占位发射 → 记录偏移 → 提交前统一回填 | `compat/adreno-ib-command/stage_relocate.c`（Snapintosh）骨架 + `AdrenoPM4Plan` 的 plan/patch 分离 | 新 `ib_patchpoint_a825`，与 `ib_validate` 串成 `validate → relocate → (未来) submit` | 对现有 golden IB 做"占位-回填"往返，回填后 `ib_validate` 仍 Ok；注入 1 dword 破坏必须报错 |
+| T2.9c | **并发 bin 握手**：`CP_WAIT_TIMESTAMP(3)` / `CP_WAIT_REG_MEM(6)` / `CP_MODIFY_TIMESTAMP` + 队列层跨 cmdbuf 解析 | Mesa `tu_cs.h:581-592`（`tu7_wait_onchip_val`）+ `tu_queue.cc:305-333` 的跨 cmdbuf 部分 | `ib_patchpoint_a825` 的 Va64 patchpoint 就是它们的操作数落点 | 逐 dword 对拍 + 变异；Va64 回填后再过 `ib_validate` |
 | T2.10 | **LRZ 启用路径**（非 NULL image view）：buffer/view/CNTL/fast-clear/`CP_RESOURCE_LIST`/`LRZ_CLEAR`/`LRZ_FLIP`/`tu_lrz_before_sysmem_br` | Mesa `tu_lrz.cc`（本仓固定 pin）+ SnapMetal 的 `emit_lrz_off`（默认关 LRZ 的实践作为回退开关） | `lrz_emit_a825` | 逐 dword 对拍 + 变异；同时保留"全 pass 无 LRZ"可跑通这条退路 |
 | T2.11 | **IB 统计进测试**：包型分布、dword 体积、每 pass 体积 | `SnapMetal/perf/ibstats.py` | `tools/ib_stats.py`，`run_cpp_tests.py` 输出基线数字 | 对 7 个 FD825 用例出稳定基线（数字进 evidence，不在测试里断言绝对值以免抖动） |
 | T2.12 | **描述符→PM4 状态对照表** | `air2ir3/BINDING-ABI.md` §5 的 per-pipeline / per-draw 清单 | `docs/` 新增对照表，逐项指向现有 emitter 入口 | 表里每一项要么已有 emitter，要么登记为 GAP，不许"两不靠" |

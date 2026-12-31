@@ -155,6 +155,12 @@ EmitStatus IbWriter::reg64(const fd_reg_pair &r_lo, uint64_t value) {
     return pkt4(r_lo.reg, v, 2u);
 }
 
+EmitStatus IbWriter::patch_u32(uint32_t dword_index, uint32_t value) {
+    if (dword_index >= words_.size()) return EmitStatus::InvalidArgument;
+    words_[dword_index] = value;
+    return EmitStatus::Ok;
+}
+
 EmitStatus IbWriter::nop(uint32_t count) {
     if (!open_) return EmitStatus::NoOpenSegment;
     if (count == 0u || count == 0x7FFFu) return EmitStatus::InvalidArgument;

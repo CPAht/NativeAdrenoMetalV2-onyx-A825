@@ -92,6 +92,15 @@ public:
     // CP_CONTEXT_REG_BUNCH: context bank only (0x8000..0xBFFF, bit 10 clear).
     EmitStatus context_reg_bunch(const std::pair<uint32_t, uint32_t> *reg_vals, size_t count);
 
+    // --- late patching (patchpoint / relocation) --------------------------
+    // Absolute dword index of the next word to be written, across all segments. Record this to
+    // come back and patch the value later (see ib_patchpoint_a825).
+    uint32_t dword_index() const { return static_cast<uint32_t>(words_.size()); }
+    // Overwrite one already-written dword in place. Length and segment layout are untouched, so a
+    // patch can never invalidate words()/segments(); only the value changes. Refuses an index that
+    // was never written.
+    EmitStatus patch_u32(uint32_t dword_index, uint32_t value);
+
     // --- .rd export for offline cffdump / packet cross-check --------------
     // Writes a Mesa .rd file (RD_CHIP_ID=0x44030000, one RD_GPUADDR per segment).
     EmitStatus write_rd(uint64_t base_ib_va, const char *path) const;

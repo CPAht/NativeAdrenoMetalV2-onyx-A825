@@ -210,3 +210,14 @@
 - **诚实边界**：golden 来自我们转写的 oracle（遍历序按 `tu_lrz.cc` 手抄），Mesa 别处若有别的形态不覆盖；`BV_RES_DIRECT/INDIRECT_*` 三个编码只验证位域，硬件行为无证据；资源列表从未在真机执行。
 - **下一步 T2.9b**：`tu7_set_thread_br_patchpoint` 与并发 binning 的 `CP_WAIT_TIMESTAMP`/`CP_WAIT_REG_MEM` 需要 BO 地址**占位后回填**，需给 `IbWriter` 增加按 dword 下标回填 64 位值的能力并保留 segment 归属，落成 `ib_patchpoint_a825`；回填前后都必须能通过 `ib_validate`——这才是 T2.8 校验器的真正用武之处。
 - 证据：`evidence/T2-resource-list/{resource_list_oracle.cpp,resource-list-golden.txt,run_cpp_tests.log,mutation-resource-list.log}`、`docs/T2-resource-list-20261231.md`。
+
+## 17. 2026-12-31 T2 第十步增量裁决（patchpoint / control-point 回填 `ib_patchpoint_a825` + `IbWriter::patch_u32`，主机对拍）
+
+- **裁决**：前 12 个发射模块的共同前提是"每个 dword 发射时就知道真值"。并发 bin 打破它：能否与别的 BV 并发，只有 `vkQueueSubmit()` 排到一堆时才决定。于是补上 Turnip 的两形状回填机制——**值词 patch**（`tu7_set_thread_br_patchpoint`，`tu_cmd_buffer.cc:458-483`）与**包头 patch**（`tu_cs_patchable_start/end`，`tu_cs.h:464-490`），解析语义照 `tu_queue.cc:305-333`（倒序遍历 + `CB_ENABLED`/`BARRIER` 状态机 + one-time submit 冻结）。
+- **写入原语**：`IbWriter` 新增 `dword_index()` 与 `patch_u32()`。契约是**只改值不改长度**，故回填不可能让 `words()`/`segments_` 失效、不破坏 `ensure_budget` 记账；且回填**不要求 segment 开着**（真正回填发生在提交前）。下标是跨段绝对下标。
+- **本地扩展（非 Mesa）**：`add_va_patchpoint()` 把 64 位操作数记成一个控制点（连续两 dword），服务 `CP_WAIT_REG_MEM`/`CP_WAIT_TIMESTAMP` 的地址回填。明确标注无上游出处。
+- **验证**：205 项断言（ASan+UBSan `-Werror`）；7 个 golden 用例逐 dword（含 `70970001 08000001` 占位 → `70970001 00000001` 允许 CB；`70108003` → `70108000` 区域开关）；**21/21 变异被杀**；双路径等价（占位+回填 vs 直接发真值，用真实 `CP_RESOURCE_LIST` BV 包做载体，逐 dword 完全相同）；切段后下标 1/9 双命中；每个状态都过 `ib_validate`。
+- **对拍抓到自己的两处**：① resolve 第一版忘写 `enable_cb` 状态转移，golden 立即炸；② `BARRIER` 清位一开始无任何用例覆盖（M08 SURVIVED），补"BARRIER 在 CB_ENABLED 之前"的 oracle 用例后才杀掉。另删掉一段永远为假的防御检查（`dword_index() != before + 2`），理由是变异测试无法对永不为真的分支施压。
+- **诚实边界**：只复现机制，不复现 `cb_control_points` 那 9 个调用点的上层决策；解析是**单 cmdbuf 内**模型，跨 cmdbuf 倒序与 `SIMULTANEOUS_USE` 语义未建模（T2.9c 随队列层补）；Va64 无上游证据；patchpoint 从未上机；`patch_u32` 无线程安全契约。
+- **下一步**：T2.9c（`CP_WAIT_TIMESTAMP` / `CP_WAIT_REG_MEM` / `CP_MODIFY_TIMESTAMP` + 队列层跨 cmdbuf 解析）、T2.10（LRZ 启用路径）。
+- 证据：`evidence/T2-patchpoint/{patchpoint_oracle.cpp,patchpoint-golden.txt,run_cpp_tests.log,mutation-patchpoint.log}`、`docs/T2-patchpoint-20261231.md`。

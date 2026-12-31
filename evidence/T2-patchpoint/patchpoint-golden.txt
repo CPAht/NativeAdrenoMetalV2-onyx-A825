@@ -1,0 +1,60 @@
+case thread_br_patchpoint
+  as_emitted words=2
+    70970001 08000001
+  points points=1
+    type=0 idx=1 patch=00000001 original=08000001
+  resolved_cb_enabled words=2
+    70970001 00000001
+  report_cb_enabled patched=1 restored=0 untouched=0
+  resolved_cb_disabled_not_one_time words=2
+    70970001 08000001
+  report_cb_disabled_not_one_time patched=0 restored=1 untouched=0
+  resolved_cb_disabled_one_time words=2
+    70970001 08000001
+  report_cb_disabled_one_time patched=0 restored=0 untouched=1
+case thread_br_patchpoint_force_disable
+  as_emitted words=2
+    70970001 08000001
+  points points=0
+case patchable_region_disabled_by_default
+  as_emitted words=4
+    70108003 70970001 00000003 70268000
+  points points=1
+    type=0 idx=0 patch=70108000 original=70108003
+  resolved_cb_enabled words=4
+    70108000 70970001 00000003 70268000
+  report_cb_enabled patched=1 restored=0 untouched=0
+case patchable_region_enabled_by_default
+  as_emitted words=4
+    70108000 70970001 00000003 70268000
+  enable_patch=70108000 disable_patch=70108003
+case cb_barrier_info_pop
+  before_info points=4
+    type=0 idx=1 patch=00000001 original=08000001
+    type=2 idx=0 patch=00000000 original=00000000
+    type=0 idx=3 patch=00000001 original=08000001
+    type=0 idx=5 patch=00000001 original=08000001
+  after_info points=3
+    type=0 idx=1 patch=00000001 original=08000001
+    type=2 idx=0 patch=00000000 original=00000000
+    type=1 idx=0 patch=00000000 original=00000000
+  resolved_from_disabled words=6
+    70970001 00000001 70970001 08000001
+    70970001 08000001
+  report_from_disabled patched=1 restored=0 untouched=0
+case barrier_before_cb_enabled
+  points points=4
+    type=0 idx=1 patch=00000001 original=08000001
+    type=1 idx=0 patch=00000000 original=00000000
+    type=0 idx=3 patch=00000001 original=08000001
+    type=2 idx=0 patch=00000000 original=00000000
+  resolved_from_disabled words=4
+    70970001 08000001 70970001 00000001
+  report_from_disabled patched=1 restored=1 untouched=0
+case va64_backfill_extension
+  as_emitted words=5
+    70980004 00000001 eadb0001 0000000d
+    00000000
+  backfilled words=5
+    70980004 00000001 c0ffee01 00000002
+    00000000

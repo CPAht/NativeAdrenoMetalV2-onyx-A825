@@ -1,0 +1,23 @@
+baseline: PASS pm4_a825_patchpoint_test: 205 checks
+M01_patchpoint_index_off_by_one: KILLED
+M02_patch_value_keeps_cb_disable: KILLED
+M03_original_value_drops_cb_disable: KILLED
+M04_records_when_force_disable: KILLED
+M05_one_time_submit_branch_removed: KILLED
+M06_patch_and_original_swapped: KILLED
+M07_cb_enabled_does_not_raise_flag: KILLED
+M08_barrier_does_not_clear_flag: KILLED
+M09_barrier_info_pops_through_cb_enabled: KILLED
+M10_barrier_info_appends_nothing: KILLED
+M11_va64_high_limb_reuses_low: KILLED
+M12_va64_high_limb_unchecked: KILLED
+M13_disable_header_declares_zero_payload: KILLED
+M14_enabled_by_default_ignored: KILLED
+M15_region_dwords_off_by_one: KILLED
+M16_region_overrun_allowed: KILLED
+M17_zero_reserve_allowed: KILLED
+M18_empty_region_allowed: KILLED
+M19_barrier_counted_as_patchpoint: KILLED
+M20_patch_u32_bounds_unchecked: KILLED
+M21_patchpoint_width_changed: KILLED
+# 21/21 mutations KILLED
