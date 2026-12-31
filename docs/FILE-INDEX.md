@@ -31,12 +31,13 @@
 
 - `README.md` — 27,393 B
 
-## `docs` (17 个文件)
+## `docs` (18 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
+- `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,460 B
 - `BENCHMARKS.md` — 6,468 B
-- `FILE-INDEX.md` — 43,079 B
+- `FILE-INDEX.md` — 43,131 B
 - `GAP-ANALYSIS.md` — 45,256 B
 - `STATUS.md` — 28,525 B
 - `T0-live-capture-20261230.md` — 9,154 B
@@ -1211,4 +1212,4 @@
 
 ---
 
-**合计：807 个文件**（不含 `.git`）。
+**合计：808 个文件**（不含 `.git`）。
