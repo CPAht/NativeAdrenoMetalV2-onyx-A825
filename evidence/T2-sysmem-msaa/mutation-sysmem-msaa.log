@@ -1,0 +1,29 @@
+# T2.5b mutation test: sysmem_emit_a825.cpp vs tests/pm4_a825_sysmem_msaa_test.cpp
+# 27/27 mutations KILLED
+M01_msaa_samples_plus1: KILLED FAIL msaa_1x msaa: dword[2] got=00000001 exp=00000000
+M02_msaa_1x_no_force_disable: KILLED FAIL msaa_1x msaa: dword[4] got=00000000 exp=00000004
+M03_msaa_gras_dest_disable_dropped: KILLED FAIL msaa_1x msaa: dword[8] got=00000000 exp=00000004
+M04_update_msaa_zero_to_2x: KILLED FAIL update_msaa_zero msaa: dword[2] got=00000001 exp=00000000
+M05_binsize_gras_mode_binning: KILLED FAIL sysmem_bin_size binsize: dword[1] got=30000800 exp=30000000
+M06_binsize_lrz_feedback_none: KILLED FAIL sysmem_bin_size binsize: dword[1] got=00000000 exp=30000000
+M07_binsize_rb_lrz_feedback_other: KILLED FAIL sysmem_bin_size binsize: dword[3] got=20000000 exp=30000000
+M08_ccu_prev_gmem_cleans_too: KILLED FAIL ccu_sysmem_prev_gmem ccu: word count got=33 exp=29
+M09_ccu_prev_sysmem_not_early_out: KILLED FAIL ccu_sysmem_prev_sysmem ccu: word count got=33 exp=0
+M10_ccu_clean_color_event_wrong: KILLED FAIL ccu_sysmem_prev_unknown ccu: dword[1] got=00000020 exp=00000021
+M11_ccu_cache_cntl_offsets_swapped: KILLED FAIL ccu_sysmem_prev_gmem ccu: dword[5] got=01180018 exp=00180118
+M12_vpc_attr_crb_8_pairs: KILLED FAIL ccu_sysmem_prev_gmem ccu: word count got=27 exp=29
+M13_vpc_pos_base_wrong_offset: KILLED FAIL ccu_sysmem_prev_gmem ccu: dword[18] got=001c8000 exp=00198000
+M14_thread_br_drop_cb_disable: KILLED FAIL ccu_sysmem_prev_gmem ccu: dword[28] got=00000001 exp=08000001
+M15_render_mode_uses_gmem: KILLED FAIL sysmem_begin_prev_gmem all: dword[55] got=00000081 exp=00000001
+M16_skip_ib2_enabled: KILLED FAIL sysmem_begin_prev_gmem all: dword[57] got=00000001 exp=00000000
+M17_render_begin_rb_foveat_dropped: KILLED FAIL sysmem_begin_prev_gmem all: word count got=93 exp=95
+M18_render_begin_clear_target_gmem: KILLED FAIL sysmem_begin_prev_gmem all: dword[53] got=00000001 exp=00000000
+M19_render_begin_scissor_off_by_one: KILLED FAIL sysmem_begin_prev_gmem all: dword[2] got=0ad30500 exp=0ad304ff
+M20_render_end_flags_drop_clear: KILLED FAIL sysmem_end all: dword[9] got=09000001 exp=09040001
+M21_render_end_onchip_addr_4: KILLED FAIL sysmem_end all: dword[10] got=00000004 exp=00000005
+M22_resolve_begin_ds_condition_inverted: KILLED FAIL resolve_begin_color resolve_begin: word count got=7 exp=5
+M23_unresolve_end_ds_order_swapped: KILLED FAIL unresolve_end_ds unresolve_end: dword[5] got=00000018 exp=00000020
+M24_render_begin_vpc_flag_ignored: KILLED FAIL sysmem_begin_novpc_prev_gmem all: word count got=95 exp=72
+M25_render_begin_budget_short: KILLED FAIL cap begin refusal writes nothing: condition false got=0 exp=1
+M26_msaa_validation_allows_3: KILLED FAIL msaa samples=3: status got=0 exp=1
+M27_render_cntl_skips_open_check: KILLED FAIL no_open render_cntl: condition false got=0 exp=1

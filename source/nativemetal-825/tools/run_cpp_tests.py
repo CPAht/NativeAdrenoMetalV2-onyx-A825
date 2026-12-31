@@ -861,6 +861,20 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_blit_vsc)], check=True)
 
+        if (a825_dir / "src/sysmem_emit_a825.cpp").is_file():
+            bin_sysmem_msaa = Path(td) / "pm4_a825_sysmem_msaa_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/sysmem_emit_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_sysmem_msaa_test.cpp"),
+                    "-o", str(bin_sysmem_msaa),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_sysmem_msaa)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

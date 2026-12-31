@@ -87,8 +87,8 @@
 
 ## 5. 下一步（T2 续）
 
-1. **`sysmem_3d`**：`tu6_sysmem_render_begin`/`end` 余项（复用 `gmem_emit_a825` 的 `emit_a825_sysmem_render_begin_regs`；window scissor/offset、sysmem bin_size（`RENDERING_PASS`/tile 0×0/`SYSMEM`/`lrz_feedback`）、`RM6_DIRECT_RENDER`、`CP_SET_VISIBILITY_OVERRIDE 1`、`CP_SET_MODE 0`、FOVEAT 复位、`CP_SKIP_IB2_ENABLE_GLOBAL 0`、`tu_emit_cache_flush_ccu(TU_CMD_CCU_SYSMEM)`、sysmem resolves/unresolves、`CP_EVENT_WRITE7(CLEAR_RENDER_RESOURCE…)`）。
-2. **MSAA / MRT 状态接线**：`tu6_emit_msaa` CRB 6 对 TPL1/GRAS/RB 的 `DEST_MSAA_CNTL`/`RAS_*`、`tu6_update_msaa`/`msaa_disable`、MRT UBWC 标志在 A7XX+ 的接线、`RB_CCU_CNTL`/`RB_CCU_CACHE_CNTL`、`RB_RENDER_CNTL` A7XX+ 空实现路径。
+1. **`sysmem_3d`**：已由 T2 第五步（下）落地（`sysmem_emit_a825`：`sysmem_render_begin` 95/99/66/72、`render_end` 13、CCU 切换 29/33/0/6、sysmem bin size 33、resolves/unresolves 前导收尾，见 [`T2-sysmem-msaa-20261231.md`](T2-sysmem-msaa-20261231.md)）；仍缺 `resolve_sysmem` 的 2D copy 载荷、并发 binning 握手、autotune/FDM。
+2. **MSAA / MRT 状态接线**：`tu6_emit_msaa` CRB 6 对 TPL1/GRAS/RB、`tu6_update_msaa`/`msaa_disable`、空 `tu6_emit_render_cntl` 与 `RB_CCU_CACHE_CNTL` 已由 T2 第五步（下）落地（见 [`T2-sysmem-msaa-20261231.md`](T2-sysmem-msaa-20261231.md)）；仍缺 MRT 格式/UBWC 标志在 A7XX+ 的接线（`descriptors_a825` → `RB_MRT_*`）、MSAA sample position 与其余 draw state。
 3. **LRZ 启用路径**（非 NULL view）与 `CP_COND_REG_EXEC` 谓词（store/load、`tu_lrz_after_bv`、`tu_lrz_before_tiles`）。
 4. **描述符 → PM4 状态接线**（`descriptors_a825` → `SET_*_BUF` / bindless，`ubwc_a825` → 描述符字段）。
 5. **`cffdump` 校验 + 真机 `[NM-V2]` 原生栈闭环**（T3 的 `NmV2Device` + 120 Hz GOP）。
