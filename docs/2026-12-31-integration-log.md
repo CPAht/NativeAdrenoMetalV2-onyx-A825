@@ -384,3 +384,50 @@ payload 内 kernel/ramdisk/cmdline 三段 sha256 全部对上；cmdline 504 字�
 **本轮没有屏幕/内核日志证据，S5-b 仍 🔴。** 下一步按证据分叉：菜单→点 iOS；黑屏→回 Android 读
 `boot_b` 93 MiB 的 `IOSHLOG2`；进桌面→立刻取 `[NM-V2]`/`FENCE-DONE`，并注意 24B119 首启的 `cc_fips_test`
 （`fips26.py` 的 STORED/COMPUTED 还是 23G90 的值）。
+
+## 23. 2026-12-31 深夜：24B119 起机日志的两次对照（黑屏降级为 FIPS）
+
+**做了什么**：把 A2 第 4 步的黑屏读完、定位、并给出两处处置。
+
+1. **v8 loader 的 `cluster-type` 判死**：`ios-onyx-24b119-v1`（`loader-menu-mi8-v8-dt.bin`）日志只有
+   `hakios: early exception esr=0x96000005 far=0x1a0 pc=0xfffffff007d6f4f0 x20=0xf200bffc x21=0x15`；
+   反汇编 `_sleh_synchronous` 确认 `x22 = current_thread()`（`bl _current_thread` → `cbz` 分支），
+   即异常入口自己踩空、内核一行输出都没有。参考线 v4 同位置 `esr=0x96000004 far=0x40000a55a00601
+   pc=0xfffffff00758c698`，三方同向 ⇒ 共同改动就是 v8 新增的 4 个 DT 属性，其中只有 `cluster-type`
+   被内核 `ml_topology_init` 真读，而 onyx 的 `small-cores=0x7f` 让 7 核全 `'E'`。
+2. **换 v7 loader 复测（单变量）**：`boot_b-24b119-v2-avb.img`（sha256 `2ec164cf…`，label
+   `ios-onyx-24b119-v2-loader-v7`），内核/root/系统卷/cmdline 全不动 → 151,065 B 内核日志、40 s+ 存活、
+   launchd 起来、14 个 boot task、GPU `362/763/1025 MHz`、`MiniIOMobileFramebuffer 880x1912 on 1280x2772`、
+   `novatek … touch is live`、`wcn6750` 射频拉起、`ornbtfw10.tlv` 下发、`SM8735 CamSS 980 ready`、
+   `modem's state 0x6 READY HANDOVER`、`ramfs-flash commit 762`、`** Stackshot Succeeded **`。
+3. **死因 = FIPS**：`fipspost_post_integrity: FAILED: -74`（`A9D4D65E…` vs `85E15D1B…`）→
+   `FIPS_POST failed!` → `panic(cpu 0 caller 0xfffffff007d94670): cc_fips_test[13] exited`。
+   内核侧 `bsd/kern/kern_exit.c:1868 proc_should_trigger_panic` 有 tunable `panic_on_crash_disabled`，
+   但 launchd 的 `fips` boot task 是 `RequireSuccess`，盖住 panic 也过不去 ⇒ 必须修值。
+4. **修值与重打包**：`PACSTRIP=…/pacstrip fips26.py <image-tree 的 com.apple.dyld> 85E15D1B… A9D4D65E…`
+   → 唯一命中 `dyld_shared_cache_arm64e.21`（130,957,312 B），`stored HMAC replaced @0x3546ef8`、
+   `7977 page hashes made again`，逐 4 KB 比对**只有 2 页变化**（`0x3546000` / `0x7cbe000`）；
+   镜像里这 5.8 GB 缓存按 `-z` 压缩存，原始页搜不到，所以走重打 `mkapfs.py -z`（同参数），
+   不做「稀疏包里改两页」的捷径。
+5. **loader v9（二分用，未刷）**：`src/run.c` 去掉 `cluster-type`（只留 `small-core`），
+   `LOADER_CFLAGS=-DPAYLOAD_BASE=0xA8000000ULL` → `loader.efi` 3,635,712 B / sha256 `f8d1254f…`；
+   `mkpayload.py --menu 0f100000:101:8 --autoboot boot_b` → `loader-menu-mi9-dt3.bin` 3,635,848 B / `9c15d27c…`。
+
+**认知修正**：此前参考文档说「24B119 的 `libimage4`/`cryptexd` 需要 `crypto-hash-method`/`security-domain`/
+`manifest-properties` 否则启动即挂」——v2 完全没写这 3 条，24B119 的 launchd 照样跑到 `fips` 任务。
+该说法在本机 24B119 上**未复现**，降级为未验证假设；loader v9 保留 3 条、只去 `cluster-type`，
+正好用下一次起机把它证实或证伪。
+
+**诚实边界**：v2 的 v7 loader 自带更长默认 cmdline（多 `ufs_write/vbat/cam=5/ssc=3/spk/voice_audio/
+cpu_live/gpu8_*/touch_spi/fb_pcc`），所以「只差 4 个 DT 属性」还没压到纯单变量；`system27.2-fips.apfs`
+重打完成后仍需一次 `flash ios` + 起机才能判 FIPS 是否真是唯一拦路石。桌面未到，**S5-b 仍 🔴**。
+
+6. **重打与「7 块原地补丁」**：`mkapfs.py -z System=image-tree` 重打得到 `system27.2-fips.apfs`
+   7,694,745,600 B（与旧镜像字节数相同，1,878,600 blocks / 256 free，sha256 `8aabcb83…`）。
+   逐 4 KB 比对：**新旧只差 7 块**（`0x0`/`0x2000`/`0x1646000`/`0x7d154000`/`0x7d155000`/`0x7d159000`/`0x7ee84000`）。
+   据此不走 189 s 的 `flash ios`，改块级原地补丁：先读手机 `by-name/ios` 那 7 块与本地旧镜像比对（7/7 一致
+   ⇒ 手机就是这份镜像），`dd bs=4096 count=1 seek=N conv=fsync` 写入 28 KB，读回 7/7 与新镜像一致，
+   另抽 4 块随机偏移也一致 ⇒ 手机 `ios` 分区现逐块等于 `system27.2-fips.apfs`，`boot_b` 一字未动。
+
+证据：`evidence/A2-24B119/boot-log-v2.md`。
+

@@ -34,14 +34,14 @@
 ## `docs` (39 个文件)
 
 - `2026-12-30-defixoff-hakios-onyx-27.2-gpu-analysis.md` — 15,857 B
-- `2026-12-31-integration-log.md` — 38,331 B
+- `2026-12-31-integration-log.md` — 42,542 B
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,696 B
 - `BENCHMARKS.md` — 6,779 B
-- `FILE-INDEX.md` — 51,205 B
+- `FILE-INDEX.md` — 51,237 B
 - `FW-onyx-OS4.0.4.0-20261231.md` — 26,779 B
-- `GAP-ANALYSIS.md` — 104,461 B
-- `STATUS.md` — 53,765 B
+- `GAP-ANALYSIS.md` — 105,796 B
+- `STATUS.md` — 54,266 B
 - `T0-live-capture-20261230.md` — 9,154 B
 - `T1-mesa-gen8-a825-ir3-20261230.md` — 8,125 B
 - `T2-a8xx-descriptors-20261230.md` — 15,762 B
@@ -67,7 +67,7 @@
 - `T2.21-lrz-slow-chain-20261231.md` — 4,929 B
 - `T2.22-lrz-end-20261231.md` — 8,909 B
 - `T2.23-lrz-sysmem-br-20261231.md` — 8,220 B
-- `TARGET.md` — 7,295 B
+- `TARGET.md` — 8,335 B
 - `TRUTH.md` — 9,595 B
 - `UPSTREAM-PR-AUDIT-20261231.md` — 36,574 B
 - `iOS-27.2-24B119-audit-20261231.md` — 11,816 B
@@ -94,9 +94,10 @@
 - `kernel-version-truth.txt` — 4,096 B
 - `userland-truth.txt` — 4,089 B
 
-## `evidence/A2-24B119` (3 个文件)
+## `evidence/A2-24B119` (4 个文件)
 
 - `boot-image.txt` — 8,267 B
+- `boot-log-v2.md` — 14,610 B
 - `root-build.txt` — 6,556 B
 - `system-image.txt` — 5,113 B
 
@@ -1477,4 +1478,4 @@
 
 ---
 
-**合计：995 个文件**（不含 `.git`）。
+**合计：996 个文件**（不含 `.git`）。
