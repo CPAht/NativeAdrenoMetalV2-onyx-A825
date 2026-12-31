@@ -58,3 +58,10 @@ $ strings -a system27-v10.sparse.img | grep -o -E "2023\.[0-9]+\.[0-9]+" | sort 
 => 27.2 体系里**新增 `air64_v29-apple-ios27.2.0`**（26.0 的 v28 仍作为旧 metallib 保留在同一镜像里）。
    这对 T1 是实质影响：T1 只验证过 26.6.2 时代的 AIR（且当时没有记录 triple），
    **v29 是否被 Mesa 的 AIR 前端吃下，尚未测**。
+
+### 6.1 勘误（同日补测）
+
+上面 §6 的 `v28 + v29` 是从 `system27-v10.sparse.img`（那台「26 根 + 合成 ios27」的镜像）读到的，
+含 26 旧件残留，**不代表 24B119 本身**。拿到真 24B119 SystemOS 后复核：其 dyld 共享缓存里**只有
+`air64_v29-apple-ios27.2.0`（65 处）**，且 Metal.framework `CFBundleVersion = 383.1.2`。
+详见 [`userland-truth.txt`](userland-truth.txt) §3。

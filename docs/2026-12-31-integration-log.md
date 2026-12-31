@@ -284,3 +284,22 @@
 2. 24B119 系统卷是 **AEA 加密**（`…dmg.aea`），要先用 `aea.py`/`aea-key.py` 解密才能挂载。
 
 **状态**：A1 完成；A2 阻塞在上述两点，未刷机、未改内核、未碰手机。
+
+## 19. A2 素材侧打通：24B119 用户态解密挂载 + T1 在 AIR v29 复验（2026-12-31 晚）
+
+**输入**：用户放入 `~/Downloads/iPhone18,3_27.2_24B119_Restore (1).ipsw`（13,070,375,798 B，真包）。
+
+**做法（零自研密码学）**
+1. `ipsw fw aea <dmg.aea> -k` 取存档密钥（HPKE RFC9180 解封装 + wkms-public 取私钥）
+2. macOS 自带 `aea decrypt -i … -o … -key-value base64:…`
+3. `hdiutil attach -readonly` 只读挂载
+
+**结果**
+- `SystemOS-24B119.dmg` 6,322,913,280 B → 挂载后 `SystemVersion = iPhone OS 27.2 / 24B119`（一手）
+- `FileSystem-24B119.dmg` 10,561,257,472 B → 完整根（Applications/Developer/private/var/…），`Metal.framework 383.1.2`
+- 24B119 的 DSC 里 AIR **只有 `air64_v29-apple-ios27.2.0`**（65 处，无 v28）；Metal 编译器 `2023.922`
+- **T1 复验**：同一函数 `convert_rgb8_to_rgba8_texture`，26.6.2(v28) 与 24B119(v29) 都是 **896 B / 117 指令**，
+  IR3 文本 186 行一致 ⇒ AIR 版本跳变不破坏 T1（限此函数）
+
+**仍没做的**：把用户态做成可启动根（`inj26.sh` → `root26-darwin.sh` → `flashboot.apfs`/`root26-darwin.apfs`）、
+内核采用混合构建、刷 `boot_b`、真机进桌面取 G-3。本轮**未刷机、未改内核**。

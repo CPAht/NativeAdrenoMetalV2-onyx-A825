@@ -432,6 +432,7 @@
 | 33.10 | 目标侧落地顺序未定义，容易被「先把发射器写完再说」带偏 | 定 6 步依赖链 A1→A6，**A3（旧 K90 通路在 24B119 复现）是分水岭**：A3 之前任何 24B119 的 GPU 结论都是猜 | 审计 §4、`docs/TARGET.md` §4 G-1..G-4 |
 
 | 33.11 | 24B119 的内核标签此前「待取证」 | **已取证并证伪旧配对**：`24B119` = `Darwin 27.2.0 / xnu-13432.42.3~28`（kernelcache 一手），`12377` 属 Darwin 25；24A446(27.0.1)=`xnu-13432.2.10~2` 作为第二点验证「27 线 = 13432」 | [`evidence/A1-24B119/kernel-version-truth.txt`](../evidence/A1-24B119/kernel-version-truth.txt)、`docs/TRUTH.md` |
-| 33.12 | 24B119 用户态多出 `air64_v29-apple-ios27.2.0`（26.0 是 v28） | T1 的 117/516 指令是 26.6.2 时代 AIR 的产物且当时没记录 triple ⇒ **v29 兼容性未测**，登记为 T1 复验项；`TARGET.md` G-2 部分取证 | `TARGET.md` §4、`evidence/A1-24B119/…` §6 |
-| 33.13 | 24B119 的系统卷是 **AEA 加密**（`141-08279-215.dmg.aea` / `141-10128-227.dmg.aea`） | A2 比 26.x 多一道解密：本地已有 `aea.py` + `aea-key.py`（纯 Python，复刻 `aea decrypt -key-value`，支持 LZFSE 段），先验工具再谈挂载 | `evidence/A1-24B119/…` §5 |
+| 33.12 | 24B119 用户态 AIR 只有 `air64_v29-apple-ios27.2.0`（DSC 65 处，无 v28） | **已实测通过**：用 T1 的 `ir3_compiler` 编两侧同一函数 `convert_rgb8_to_rgba8_texture`，26.6.2 与 24B119 都是 896 B / 117 指令，IR3 文本 186 行除指针外一致 ⇒ v28→v29 不改变此函数结果。仍只测了 1 个函数，SwiftUI/SceneKit/ImageIO 三类未测 | `evidence/A1-24B119/userland-truth.txt` §4 |
+| 33.13 | 24B119 系统卷 AEA 加密 | **已解**：`KEY=$(ipsw fw aea X.dmg.aea -k)` + `/usr/bin/aea decrypt -key-value $KEY`，SystemOS/FileSystem 全部解出并挂载；不需要自写密码学代码 | `evidence/A1-24B119/userland-truth.txt` §1 |
 | 33.14 | 真 27.2 内核源码是 `xnu-13432`，本仓/参考仓都用 `12377` 源码 | 明确记为**混合构建**（Darwin 25 内核 + Darwin 27 用户态）；是否把内核切到 `13432` 是独立决策，登记 `TARGET.md` G-5 | `TARGET.md` §1/§4 |
+| 33.15 | 用户视角「24B119 用户态拿不到」 | **不成立**：iPhone18,3 的 24B119 整包已在本机，SystemOS/FileSystem 均已解密挂载（`SystemVersion = 27.2 / 24B119` 一手确认）。A2 的真实剩余工作是把用户态做成可启动根（`inj26.sh` → `root26-darwin.sh` → boot_b），不是再去找包 | `evidence/A1-24B119/userland-truth.txt`、`docs/TARGET.md` §5 |

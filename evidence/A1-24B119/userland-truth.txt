@@ -1,0 +1,72 @@
+# A2 前置：24B119 用户态实物落到本机（2026-12-31 晚）
+
+## 0. 输入包（用户提供，真包不是残档）
+
+/Users/ht/Downloads/iPhone18,3_27.2_24B119_Restore (1).ipsw
+  13,070,375,798 B（12.17 GiB）
+  `ipsw info`：Version 27.2 / Build 24B119 / iPhone18,3_V57AP（A19 Pro t8150）
+  FileSystem = 141-08876-216.dmg.aea（**AEA 加密**）
+  SystemOS   = 141-09724-226.dmg.aea（**AEA 加密**）
+  AppOS      = 141-08824-244.dmg
+  ExclaveOS  = 141-08904-238.dmg.aea
+  RestoreRamDisk = [141-10399-240.dmg 141-09491-242.dmg]
+  注：这是 iPhone18,3 的包；本机伪装机型是 iPhone18,2，但 24B119 是同一 build，
+      用户态（SystemOS/FileSystem）按 build 共享，够用。
+
+## 1. AEA 解密链（26.x 以后系统卷加密，26.6.2 那套直接挂 dmg 的做法失效）
+
+不写一行密码学代码，全部用现成工具（都验过）：
+
+  # 1) 取存档密钥：ipsw CLI 自己做 HPKE(RFC9180) 解封装，向 wkms-public.apple.com 取私钥
+  KEY=$(ipsw fw aea 141-09724-226.dmg.aea -k | tail -1)
+  # → base64:SN6iJqVqGATlCB0o2OKLkLF46DoneTg84htO/STd0FI=   (SystemOS)
+  # → base64:+y/m7vi8ar9XDoVgVLca+mto3RGEBzqPorAG9EQdogE=   (FileSystem)
+
+  # 2) 解密：用 macOS 自带 /usr/bin/aea（等价 aea decrypt -key-value）
+  aea decrypt -i 141-09724-226.dmg.aea -o SystemOS-24B119.dmg   -key-value "$KEY"
+  aea decrypt -i 141-08876-216.dmg.aea -o FileSystem-24B119.dmg -key-value "$KEY"
+
+  # 3) 挂载（普通 APFS，可读）
+  hdiutil attach -readonly -noverify -nobrowse -mountpoint /tmp/sys24b SystemOS-24B119.dmg
+  hdiutil attach -readonly -noverify -nobrowse -mountpoint /tmp/fs24b FileSystem-24B119.dmg
+
+产物
+  SystemOS-24B119.dmg    6,322,913,280 B  → /tmp/sys24b   （System 卷：框架骨架 + dyld 共享缓存）
+  FileSystem-24B119.dmg 10,561,257,472 B  → /tmp/fs24b   （完整根：Applications/Developer/private/var/System…）
+
+## 2. 一手确认：这就是 27.2 24B119
+
+  /usr/libexec/PlistBuddy -c Print /tmp/sys24b/System/Library/CoreServices/SystemVersion.plist
+  ProductName        = iPhone OS
+  ProductVersion     = 27.2
+  ProductBuildVersion= 24B119
+  ProductCopyright   = 1983-2026
+
+## 3. G-2 定案：Metal / AIR
+
+  Metal.framework CFBundleVersion = **383.1.2**（FileSystem 卷 Info.plist）
+  24B119 的 dyld 共享缓存里 AIR triple：**只有 `air64_v29-apple-ios27.2.0`（65 处）**
+  Metal 编译器版本串：`Apple metal version 3 2023.922`
+  （上一轮从 `system27-v10.sparse.img` 看到的 `v28 + v29` 混合，属那台镜像里 26 旧件残留，**不是** 24B119 本身）
+
+## 4. T1 在 v29 上的复验（本轮实测，不是推断）
+
+工具：T1 树 `build-host/src/gallium/drivers/freedreno/ir3_compiler`（Mesa 85fda3b + AIR 前端）
+样本：同一函数 `convert_rgb8_to_rgba8_texture`，分别来自 26.6.2 与 24B119 的
+      `System/Library/Frameworks/CoreImage.framework/default.metallib`
+
+  26.6.2 (v28)：390,636 B 的 metallib → 896 B / **117 指令**
+  24B119 (v29)：391,276 B 的 metallib → 896 B / **117 指令**
+  两份 IR3 文本 dump 186 行，除 `bin=` 指针地址外**完全一致**（diff -q 通过）
+
+结论：AIR v28 → v29 的版本跳变**没有**改变这个计算函数的 IR3 结果，T1 对 24B119 继续成立（至少此函数）。
+诚实边界：只测了 1 个函数；T1 原本就失败的 SwiftUI/SceneKit/ImageIO 三类结构在 v29 上未测。
+
+## 5. 对 A2（进桌面）的意义
+
+用户态素材已齐：SystemOS（System 卷）+ FileSystem（完整根）都能在 Mac 上只读挂载。
+剩下的不再是「拿不到 24B119 用户态」，而是**把它做成能启动的根**：
+  1) `inj26.sh` 产 arm64e 库（我们的 libhakios 等）
+  2) `root26-darwin.sh`（IOS 指向 24B119 树）→ `root26-darwin.apfs` + `flashboot.apfs` + `jobs26`（jobs 取自 24B119 自己的 plist）
+  3) 内核走混合构建（12377 源码，见 TARGET.md G-5）+ 现有 loader → boot_b → 进桌面取 G-3
+b2b0013346fffc739d222309a323fc66799e6d7f3b698486170b43525d793c50  /tmp/sys24b/System/Library/CoreServices/SystemVersion.plist

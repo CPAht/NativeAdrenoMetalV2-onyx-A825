@@ -9,7 +9,7 @@
 |---|---|
 | 目标系统 | **iOS 27.2 `24B119`** |
 | 目标机型 | `onyx` — Redmi Turbo 4 Pro / POCO F7（SM8735，Adreno 825 `0x44030000` / Gen8.6.0，1280×2772@120 Hz） |
-| 目标用户态来源 | 27.2 `24B119` 的 Restore/系统卷（**不是** 26.6.2 的 23G90 系统卷） |
+| 目标用户态来源 | 27.2 `24B119` 的 Restore/系统卷（**不是** 26.6.2 的 23G90 系统卷）。已到手：`iPhone18,3_27.2_24B119_Restore (1).ipsw`（12.17 GiB，用户提供）；用户态按 build 共享，机型差异不影响 SystemOS/FileSystem |
 | 目标内核（Apple 官方） | **`Darwin 27.2.0 / xnu-13432.42.3~28`**（24B119 kernelcache 一手，已取证） |
 | 本项目内核源码基线 | XNU `12377.121.6`（HackiOS 树，**Darwin 25**）。它与目标内核**不是同一代**，本项目的实际形态是「Darwin 25 内核 + Darwin 27 用户态」的混合构建；要不要切到 `13432` 见 §4 G-5 |
 
@@ -49,9 +49,9 @@
 |---|---|---|---|
 | **G-1** | 24B119 的内核版本标签 | kernelcache / 真机 `uname -a` | ✅ **已取：Darwin 27.2.0 / xnu-13432.42.3~28** |
 | **G-1b** | Darwin 大版本 ↔ xnu 主编号的对应 | 三个 build 的 kernelcache | ✅ 25→`12377`、27→`13432`（24A446 与 24B119 两点验证） |
-| **G-2** | 24B119 的 AIR / Metal 框架版本 | 系统卷 `/System/Library/Frameworks` | 🟡 **部分取**：`air64_v29-apple-ios27.2.0`（26.0 的 v28 仍在），Metal 编译器 `2023.922.4`；来自本机 27.2 系统卷只读 strings，待挂载确认 |
+| **G-2** | 24B119 的 AIR / Metal 框架版本 | 系统卷 `/System/Library/Frameworks` | ✅ **已取（挂载确认）**：Metal.framework `383.1.2`；AIR **只有 `air64_v29-apple-ios27.2.0`**（DSC 65 处，无 v28）；Metal 编译器 `2023.922`。并已实测 **T1 对 v29 继续成立**（`convert_rgb8_to_rgba8_texture` 两侧同为 896 B / 117 指令，IR3 文本 186 行一致） |
 | **G-3** | 24B119 上 `[NM-V2]` 通路是否仍然成立（K90 路径） | 真机 diag 系列 | ❌ 未做（需能进桌面） |
-| **G-4** | 24B119 系统卷/数据卷挂载链 | 真机 | ❌ 未做；且 24B119 系统卷是 **AEA 加密**（`141-08279-215.dmg.aea`），比 26.x 多一道解密 |
+| **G-4** | 24B119 系统卷/数据卷挂载链 | 真机 | 🟡 **素材侧已通**：AEA 解密链打通（`ipsw fw aea -k` + `aea decrypt`），SystemOS 6.32 GB 与 FileSystem 10.56 GB 都已解密并在 Mac 只读挂载；**真机挂载仍 ❌** |
 | **G-5** | 内核源码要不要从 `12377`（Darwin 25）切到 `13432`（Darwin 27） | 决策 | ❓ 待拍板：真 27.2 内核 = `13432`；现在走的是「Darwin 25 内核 + Darwin 27 用户态」的混合构建（参考项目 `defixoff/hakios-onyx-27.2` 的 `kernel/UPSTREAM` 也是 12377，同样混合） |
 
 ## 5. 阶段 5（S5）在目标侧的定义与判据
