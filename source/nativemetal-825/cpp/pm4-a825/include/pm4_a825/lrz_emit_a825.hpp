@@ -34,7 +34,8 @@ namespace nm::pm4::a825 {
 enum class A825LrzDir : uint32_t { Unknown = 0, Le = 1, Ge = 2, Invalid = 3 };
 
 // The three FD_LRZ_* events that matter to the enable path.
-enum class A825LrzEvent : uint8_t { Clear, Flip, CacheFlush };
+// CacheClean = FD_CACHE_CLEAN (tu_lrz.cc:766, the before_sysmem_br errata workaround).
+enum class A825LrzEvent : uint8_t { Clear, Flip, CacheFlush, CacheClean };
 
 struct A825LrzCntlPlan {
     bool enable = false;

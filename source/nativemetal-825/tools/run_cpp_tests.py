@@ -1147,6 +1147,30 @@ def run_pm4_a825_tests(repo_root: Path) -> None:
             )
             subprocess.run([str(bin_lrz_end)], check=True)
 
+        if (a825_dir / "src/lrz_sysmem_br_a825.cpp").is_file():
+            # T2.23: tu_lrz_before_sysmem_br -- the first-frame errata bypass. Reuse of the previous
+            # LRZ state means the clear value has to be read back out of the fast-clear buffer
+            # (CACHE_CLEAN + WFI + CP_WAIT_FOR_ME + CP_COND_EXEC + CP_MEM_TO_REG x2 around a CP_NOP),
+            # because BV's clear value can be replaced by the register value when LRZ writes are off.
+            # The four goldens come from evidence/T2-sysmem-br/sysmem_br_oracle.cpp; the same test also
+            # re-derives the fd_lrzfc_layout<A8XX> field offsets from a local replica whose method is
+            # pinned by Mesa's own A7XX static_asserts.
+            bin_lrz_br = Path(td) / "pm4_a825_lrz_sysmem_br_test"
+            subprocess.run(
+                cc + [
+                    f"-I{mesa_gen}",
+                    f"-I{a825_dir / 'tests'}",
+                    str(a825_dir / "src/ib_writer_a825.cpp"),
+                    str(a825_dir / "src/lrz_emit_a825.cpp"),
+                    str(a825_dir / "src/vsc_state_emit_a825.cpp"),
+                    str(a825_dir / "src/lrz_sysmem_br_a825.cpp"),
+                    str(a825_dir / "tests/pm4_a825_lrz_sysmem_br_test.cpp"),
+                    "-o", str(bin_lrz_br),
+                ],
+                check=True,
+            )
+            subprocess.run([str(bin_lrz_br)], check=True)
+
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]

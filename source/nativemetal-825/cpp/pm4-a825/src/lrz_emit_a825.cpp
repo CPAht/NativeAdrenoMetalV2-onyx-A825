@@ -37,6 +37,8 @@ uint32_t lrz_event_raw(A825LrzEvent event) {
         return LRZ_FLIP_BUFFER;
     case A825LrzEvent::CacheFlush:
         return LRZ_CACHE_FLUSH;
+    case A825LrzEvent::CacheClean:
+        return CACHE_CLEAN;
     }
     return 0xFFFFFFFFu; // unreachable for a valid enum
 }
@@ -130,7 +132,7 @@ EmitStatus emit_a825_lrz_buffer(IbWriter &writer, const A825LrzBufferPlan &plan)
 EmitStatus emit_a825_lrz_event(IbWriter &writer, A825LrzEvent event) {
     if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
     if (event != A825LrzEvent::Clear && event != A825LrzEvent::Flip &&
-        event != A825LrzEvent::CacheFlush) {
+        event != A825LrzEvent::CacheFlush && event != A825LrzEvent::CacheClean) {
         return EmitStatus::InvalidArgument;
     }
     return emit_event_seq(writer, event);

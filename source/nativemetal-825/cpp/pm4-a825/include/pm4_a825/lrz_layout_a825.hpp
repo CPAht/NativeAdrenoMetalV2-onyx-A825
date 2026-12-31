@@ -33,9 +33,30 @@ namespace nm::pm4::a825 {
 
 // fd_lrzfc_layout<A8XX>::FC_SIZE — per-buffer fast-clear bitmap limit.
 constexpr uint32_t kA825LrzFcSizeLimit = 2048u;
-// sizeof(fd_lrzfc_layout<A8XX>): fc1(2x2048) + fc2(2x2048) + metadata(4096) + wrdisbuf(2x2048)
-// + compmaskidx(2x8096) = 32576. Sized for the larger gen8 layout on purpose (Mesa comment).
-constexpr uint32_t kA825LrzFcLayoutBytes = 32576u;
+// sizeof(fd_lrzfc_layout<A8XX>) = 32584 (0x7F48), which is what Mesa adds to `lrz_size`
+// (freedreno_lrz_layout.h:230 `lrz_size += sizeof(fd_lrzfc_layout<CHIP>)`).
+//
+// This was 32576 until T2.23 and that was *wrong*: 4096(fc1) + 4096(fc2) + metadata + 4096
+// (wrdisbuf) + 16192 (compmaskidx). The metadata part is not 4096 but 4104, because the anonymous
+// struct inside it is 8 bytes wider than the `metadata[4096]` union member it aliases:
+//   buffer[2] = 2 x 1028 (each: dir 4 + pad 47 + pad-to-4 + view 4 + view_2 1 + pad 3 +
+//   depth_clear_val 4 + pad 4 + 960) = 2056, + bv(4)+60+960 + br(4)+60+960 = 4104.
+// (The extra byte per buffer comes from `uint32_t gras_lrz_depth_view` needing 4-byte alignment
+// *inside the nested, non-packed struct* -- `PACKED` on the outer struct does not pack the inner
+// type.) Verified by reproducing fd_lrzfc_layout<A7XX> with the same method and checking it against
+// Mesa's own static_asserts: sizeof == 0x1800 and fc2 @ 0x1000 both hold.
+constexpr uint32_t kA825LrzFcLayoutBytes = 32584u;
+
+// Field offsets inside that layout (bytes). Only these four are consumed by the emitters:
+// tu_lrz.cc:766-795 reads `br_cur_buffer` and both `buffer[i].depth_clear_val`, and
+// tu6_dirty_lrz_fc writes `fc1`/`fc2` at their own base.
+constexpr uint32_t kA825LrzFcOffsetFc1 = 0u;
+constexpr uint32_t kA825LrzFcOffsetFc2 = 4096u;
+constexpr uint32_t kA825LrzFcOffsetMetadata = 8192u;
+constexpr uint32_t kA825LrzFcOffsetDepthClearVal0 = 8252u;
+constexpr uint32_t kA825LrzFcOffsetDepthClearVal1 = 9280u;
+constexpr uint32_t kA825LrzFcOffsetBvCurBuffer = 10248u;
+constexpr uint32_t kA825LrzFcOffsetBrCurBuffer = 11272u;
 // LRZ buffers are double-buffered from A7XX on (A8XX included): `CHIP >= A7XX ? 2 : 1`.
 constexpr uint32_t kA825LrzBufferCount = 2u;
 // "For simplicity bail out if LRZ cannot be cleared in one go" — ((h - 1) >> 14) > 0.

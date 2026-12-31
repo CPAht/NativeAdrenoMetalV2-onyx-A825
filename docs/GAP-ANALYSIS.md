@@ -396,3 +396,17 @@
 | 31.6 | `lrz_track_quirk` 为真时 `tu6_write_lrz_reg` 会把每个 `GRAS_LRZ_*` 写改成 `CP_REG_WRITE(TRACK_LRZ)`；本仓一律 pkt4 | 等价于假设 quirk = false，**未验证**；登记为诚实边界，不硬猜 | `docs/T2.22-…md §6.1`、`lrz_end_a825.hpp` 头注 |
 | 31.7 | oracle 里 `GRAS_LRZ_BUFFER_BASE(A8XX, .qword=…)` 展开为 `(reg), {.reg=0}` **两个元素** | 必须 `fd_reg_pair base[2] = {GRAS_LRZ_BUFFER_BASE(...)};` 再取 `base[0].reg/value`；否则编译不过或取到第二个元素 | `evidence/T2-lrz-end/lrz_end_oracle.cpp` |
 | 31.8 | 事件/reg 写入不能落到 T2.21 oracle 里那个全局 `g_out`（会被 dirty-fc 段吃掉） | end oracle 自带 `chain_pkt4/pkt7/event7` 与 `dump()`，每个数组独立 `clear()` | 同上 |
+
+## 32. 2026-12-31 T2 第二十三步裁决（`tu_lrz_before_sysmem_br` 首帧 errata 绕过，T2.23）
+
+| # | 发现 | 裁决 | 落到哪 |
+|---|---|---|---|
+| 32.1 | `fd_lrzfc_layout<A8XX>` 真实尺寸 **32584**，旧常量 **32576** 少 8 字节：内层匿名 struct 里 `enum dir_track`(4)+`pad[47]`=51，后接 `uint32_t gras_lrz_depth_view` 需 4 字节对齐 → 补 1 字节 → 单槽 1028（非 1024）；`PACKED` 不 pack 嵌套类型，于是 `metadata` union 取 4104 而非 4096 | 改 `kA825LrzFcLayoutBytes=32584` + 新增 7 个 `kA825LrzFcOffset*`；`lrz_layout_test` 12 处 `total` 同步 +8。**这是上游一致性偏差，不是风格问题**：少算 8 字节会让 `wrdisbuf`/`compmaskidx` 落进 ubo/ibo 地址 | `docs/T2.23-…md §3`、`lrz_layout_a825.hpp`、`tests/pm4_a825_lrz_layout_test.cpp` |
+| 32.2 | A8XX 上游**没有** `static_assert` 钉布局，A7XX 有（`sizeof==0x1800`、`fc2@0x1000`） | 用「同构复刻 + A7XX 自证」：把方法套到 A7XX 上必须精确复现那两条 assert，clang/g++ 双编译器一致后，A8XX 数字才可用；该自证固化进测试的 `replica::fd_lrzfc_layout<7>` static_assert | `tests/pm4_a825_lrz_sysmem_br_test.cpp`、`evidence/T2-sysmem-br/fc_layout_offsets_a7xx_proof.cpp` |
+| 32.3 | `CP_COND_EXEC`(68) 的 6 dword 载荷**xml 里没有字段定义**（`adreno_pm4.xml` 只给 opcode） | 按 Mesa 字节复刻 `(br_cur_buffer, br_cur_buffer, 2, if_dwords+1)`，**不声称**知道第 3/4 dword 与 `REF=2` 的语义，登记为诚实边界 | `lrz_sysmem_br_a825.hpp` 头注、`docs/T2.23-…md §7.1` |
+| 32.4 | reuse 分支**不 flip**（flip 由 `sysmem_begin` 配对，BR 再翻会多翻一格），与 `before_tile` 的 flip 语义相反 | 分支各自建模，`reuse` 只走 errata 序列；lint F6 只判「flip 之后还有东西」，**不再**把「flip 无清值」当错（非快清镜像本来就不写清值） | `src/lrz_sysmem_br_a825.cpp`、§32.5 |
+| 32.5 | 首版 lint「flip 必须有 depth clear」把自己发射器的**合法** trace（`fast_clear=false`）判成 fatal | F6 改语义为 `FlipNotTerminal`：flip 之后只允许 `DepthClear`（再往后即 fatal）；并补「flip 无清值必须 PASS」的正例 | `tests/pm4_a825_lrz_sysmem_br_test.cpp`（lint 段） |
+| 32.6 | `emit_a825_lrz_event` 的白名单没收 `CacheClean`，reuse 分支一进去就 `InvalidArgument` 静默退 23 dword | 白名单加 `A825LrzEvent::CacheClean`；`A825LrzEvent` 早已有该枚举但发射器不放行——**枚举存在 ≠ 路径可用** | `src/lrz_emit_a825.cpp:132-138` |
+| 32.7 | 变异脚本的 `-I td` 放在真 include 之后，**变异头根本没生效**（首轮 14 个 header 变异全存活） | `flags(td)` 把 `-I td` 放最前；header 变异写进镜像 `td/pm4_a825/...` 影子树，跑完 `unlink` 还原；同时补「dword 常量字面 pin」的 static_assert（这些常量一变，计数与发射同步变，只有字面 pin 抓得住） | `tools/mutate_lrz_sysmem_br.py` |
+| 32.8 | `M34_view_mip_unchecked` 存活 | **等价变异**（不是覆盖缺口）：`emit_a825_lrz_view_info()` 内部 `view_fields_fit()` 再查同一字段（`src/lrz_emit_a825.cpp:18-21`），手工编该变异体仍 122/122 PASS。记入脚本 `EQUIVALENT` 表并输出证明文本 | 同上、`evidence/T2-sysmem-br/mutations.txt` |
+| 32.9 | `A825LrzBrFinding::FlipWithoutDepthClear` 是**计划相关**的，lint 拿不到 plan 就无法判 | 该枚举项删除，改为 `FlipNotTerminal`；`GRAS_LRZ_DEPTH_CLEAR` 字段名是 `.gras_lrz_depth_clear`（不是 `.depth`） | `lrz_sysmem_br_a825.hpp` |

@@ -270,6 +270,14 @@ EmitStatus emit_a825_lrz_after_bv(IbWriter &writer) {
     return seq_lrz_after_bv(writer);
 }
 
+EmitStatus emit_a825_lrz_clear_resource(IbWriter &writer, uint64_t fc_iova) {
+    if (!writer.segment_open()) return EmitStatus::NoOpenSegment;
+    if (fc_iova == 0u) return EmitStatus::InvalidArgument;
+    EmitStatus st = writer.ensure_budget(kA825LrzClearResourceDwords);
+    if (st != EmitStatus::Ok) return st;
+    return seq_lrz_clear_resource(writer, fc_iova);
+}
+
 EmitStatus emit_a825_lrz_before_tiles(IbWriter &writer, bool has_lrz_image, bool use_cb,
                                       uint64_t fc_iova) {
     if (!writer.segment_open()) return EmitStatus::NoOpenSegment;

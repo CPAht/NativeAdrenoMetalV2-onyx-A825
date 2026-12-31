@@ -183,6 +183,11 @@ EmitStatus emit_a825_lrz_after_bv(IbWriter &writer);
 //   CP_REG_TEST(FIRST_TILE = true); if !has_lrz_image return; if use_cb ->
 //   CP_EVENT_WRITE7(3)[EVENT(DUMMY_EVENT) | CLEAR_LRZ_RESOURCE, fc_iova lo, hi].
 // fc_iova is only validated/emitted when has_lrz_image && use_cb.
+// tu_lrz.cc:624-637 tu_lrz_clear_resource on its own: CP_EVENT_WRITE7(CLEAR_LRZ_RESOURCE) + the
+// fast-clear iova (4 dword). Used by tu_lrz_before_sysmem_br, which clears the resource without the
+// FIRST_TILE predicate that before_tiles wraps around it.
+EmitStatus emit_a825_lrz_clear_resource(IbWriter &writer, uint64_t fc_iova);
+
 EmitStatus emit_a825_lrz_before_tiles(IbWriter &writer, bool has_lrz_image, bool use_cb,
                                       uint64_t fc_iova);
 

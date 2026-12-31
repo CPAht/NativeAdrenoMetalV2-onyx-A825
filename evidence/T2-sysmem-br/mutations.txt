@@ -1,0 +1,143 @@
+== source mutations (44) ==
+  KILLED M01_reuse_branch_inverted
+  KILLED M02_reuse_branch_never
+  KILLED M03_flip_uses_clear_event
+  KILLED M04_flip_uses_cache_flush
+  KILLED M05_flip_when_reuse
+  KILLED M06_cache_clean_dropped
+  KILLED M07_cache_clean_is_flip
+  KILLED M08_wfi_dropped
+  KILLED M09_wfi_is_wait_for_me
+  KILLED M10_wait_for_me_dropped
+  KILLED M11_cond_exec_ref_wrong
+  KILLED M12_cond_exec_if_dwords_short
+  KILLED M13_cond_exec_payload_short
+  KILLED M14_cond_exec_compares_value
+  KILLED M15_nop_skip_short
+  KILLED M16_nop_is_wait_for_idle
+  KILLED M17_cond_exec_reads_else_slot
+  KILLED M18_cond_exec_compares_else_slot
+  KILLED M19_else_read_uses_if_slot
+  KILLED M20_else_read_dropped
+/var/folders/gt/ft2tvfc14w356rj0h_56fvkw0000gn/T/tmp1096dca8/M21_br_iova_ignores_offset_src.cpp:291:66: error: no member named 'bv_cur_buffer' in 'nm::pm4::a825::A825LrzFcOffsets'; did you mean 'br_cur_buffer'?
+  291 |         const uint64_t br_iova = plan.lrz_fc_iova + plan.offsets.bv_cur_buffer;
+      |                                                                  ^~~~~~~~~~~~~
+      |                                                                  br_cur_buffer
+cpp/pm4-a825/include/pm4_a825/lrz_sysmem_br_a825.hpp:48:14: note: 'br_cur_buffer' declared here
+   48 |     uint32_t br_cur_buffer = 0;
+      |              ^
+1 error generated.
+  KILLED (compile) M21_br_iova_ignores_offset
+  KILLED M22_counts_ignore_depth_clear
+  KILLED M23_counts_ignore_cache_clean
+  KILLED M24_counts_ignore_wait_for_me
+  KILLED M25_counts_drop_nop
+  KILLED M26_counts_only_one_read
+  KILLED M27_counts_null_is_zero
+  KILLED M28_counts_ignore_flip
+  KILLED M29_null_branch_dropped
+  KILLED M30_va_alignment_dropped
+  KILLED M31_va_size_dropped
+  KILLED M32_fc_zero_accepted
+  KILLED M33_no_budget_check
+  EQUIVALENT (proved) M34_view_mip_unchecked_equivalent
+  KILLED M34b_everything_is_fatal_off
+  KILLED M35_lint_ignores_missing_clean
+  KILLED M36_lint_ignores_read_before_sync
+  KILLED M37_lint_ignores_missing_cond
+  KILLED M38_lint_ignores_missing_nop
+  KILLED M39_lint_ignores_single_read
+  KILLED M40_lint_ignores_flip_tail
+  KILLED M41_lint_ignores_second_flip
+  KILLED M42_lint_ignores_null_image
+  KILLED M43_lint_ignores_depth_after_flip
+== header mutations (14) ==
+  KILLED H01_br_offsets_fc2_unused
+  KILLED H02_br_offsets_depth_clear_val0
+  KILLED H03_br_offsets_depth_clear_val1
+  KILLED H04_br_offsets_br_cur_buffer
+  KILLED H05_br_offsets_metadata
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:138:15: error: static assertion failed due to requirement 'sizeof(replica::fd_lrzfc_layout<8>) == kA825LrzFcLayoutBytes': FC block size
+  138 | static_assert(sizeof(fd_lrzfc_layout<8>) == kA825LrzFcLayoutBytes, "FC block size");
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:138:42: note: expression evaluates to '32584 == 32576'
+  138 | static_assert(sizeof(fd_lrzfc_layout<8>) == kA825LrzFcLayoutBytes, "FC block size");
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+  KILLED (compile) H06_layout_fc_block_size_old_value
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:130:15: error: static assertion failed due to requirement '__builtin_offsetof(replica::fd_lrzfc_layout<8>, buffer[0].depth_clear_val) == kA825LrzFcOffsetDepthClearVal0': buffer[0].depth_clear_val
+  130 | static_assert(offsetof(fd_lrzfc_layout<8>, buffer[0].depth_clear_val) ==
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  131 |                   kA825LrzFcOffsetDepthClearVal0,
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/ht/Desktop/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/17/include/__stddef_offsetof.h:16:24: note: expanded from macro 'offsetof'
+   16 | #define offsetof(t, d) __builtin_offsetof(t, d)
+      |                        ^
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:130:71: note: expression evaluates to '8252 == 9280'
+  130 | static_assert(offsetof(fd_lrzfc_layout<8>, buffer[0].depth_clear_val) ==
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+  131 |                   kA825LrzFcOffsetDepthClearVal0,
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+  KILLED (compile) H07_layout_depth_clear_val0
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:137:15: error: static assertion failed due to requirement '__builtin_offsetof(replica::fd_lrzfc_layout<8>, br_cur_buffer) == kA825LrzFcOffsetBrCurBuffer': br
+  137 | static_assert(offsetof(fd_lrzfc_layout<8>, br_cur_buffer) == kA825LrzFcOffsetBrCurBuffer, "br");
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/ht/Desktop/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/17/include/__stddef_offsetof.h:16:24: note: expanded from macro 'offsetof'
+   16 | #define offsetof(t, d) __builtin_offsetof(t, d)
+      |                        ^
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:137:59: note: expression evaluates to '11272 == 10248'
+  137 | static_assert(offsetof(fd_lrzfc_layout<8>, br_cur_buffer) == kA825LrzFcOffsetBrCurBuffer, "br");
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+  KILLED (compile) H08_layout_br_cur_buffer
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:145:15: error: static assertion failed due to requirement 'kA825LrzBrFlipDwords == 2U': CP_EVENT_WRITE7(1): hdr + event value
+  145 | static_assert(kA825LrzBrFlipDwords == 2u, "CP_EVENT_WRITE7(1): hdr + event value");
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:145:36: note: expression evaluates to '3 == 2'
+  145 | static_assert(kA825LrzBrFlipDwords == 2u, "CP_EVENT_WRITE7(1): hdr + event value");
+      |               ~~~~~~~~~~~~~~~~~~~~~^~~~~
+1 error generated.
+  KILLED (compile) H09_flip_dwords
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:146:15: error: static assertion failed due to requirement 'kA825LrzBrDepthClearDwords == 2U': pkt4 GRAS_LRZ_DEPTH_CLEAR
+  146 | static_assert(kA825LrzBrDepthClearDwords == 2u, "pkt4 GRAS_LRZ_DEPTH_CLEAR");
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:146:42: note: expression evaluates to '1 == 2'
+  146 | static_assert(kA825LrzBrDepthClearDwords == 2u, "pkt4 GRAS_LRZ_DEPTH_CLEAR");
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+1 error generated.
+  KILLED (compile) H10_depth_clear_dwords
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:147:15: error: static assertion failed due to requirement 'kA825LrzBrCacheCleanDwords == 2U': CP_EVENT_WRITE7(1) CACHE_CLEAN
+  147 | static_assert(kA825LrzBrCacheCleanDwords == 2u, "CP_EVENT_WRITE7(1) CACHE_CLEAN");
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:147:42: note: expression evaluates to '1 == 2'
+  147 | static_assert(kA825LrzBrCacheCleanDwords == 2u, "CP_EVENT_WRITE7(1) CACHE_CLEAN");
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+1 error generated.
+  KILLED (compile) H11_cache_clean_dwords
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:150:15: error: static assertion failed due to requirement 'kA825LrzBrCondExecDwords == 7U': CP_COND_EXEC: hdr + 6 payload
+  150 | static_assert(kA825LrzBrCondExecDwords == 7u, "CP_COND_EXEC: hdr + 6 payload");
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:150:40: note: expression evaluates to '6 == 7'
+  150 | static_assert(kA825LrzBrCondExecDwords == 7u, "CP_COND_EXEC: hdr + 6 payload");
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+1 error generated.
+  KILLED (compile) H12_cond_exec_dwords
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:151:15: error: static assertion failed due to requirement 'kA825LrzBrMemToRegDwords == 4U': CP_MEM_TO_REG: hdr + reg/cnt + qword
+  151 | static_assert(kA825LrzBrMemToRegDwords == 4u, "CP_MEM_TO_REG: hdr + reg/cnt + qword");
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:151:40: note: expression evaluates to '3 == 4'
+  151 | static_assert(kA825LrzBrMemToRegDwords == 4u, "CP_MEM_TO_REG: hdr + reg/cnt + qword");
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+1 error generated.
+  KILLED (compile) H13_mem_to_reg_dwords
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:152:15: error: static assertion failed due to requirement 'kA825LrzBrNopSkipDwords == 5U': CP_NOP(4): hdr + 4 payload
+  152 | static_assert(kA825LrzBrNopSkipDwords == 5u, "CP_NOP(4): hdr + 4 payload");
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cpp/pm4-a825/tests/pm4_a825_lrz_sysmem_br_test.cpp:152:39: note: expression evaluates to '4 == 5'
+  152 | static_assert(kA825LrzBrNopSkipDwords == 5u, "CP_NOP(4): hdr + 4 payload");
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+1 error generated.
+  KILLED (compile) H14_nop_skip_dwords
+# 57/58 mutations KILLED, 1 proved equivalent
+# equivalent: M34_view_mip_unchecked_equivalent -- emit_a825_lrz_view_info() re-checks the same field via view_fields_fit() (src/lrz_emit_a825.cpp:18-21), so the outer guard is redundant defence in depth; hand-compiled mutant still passes 122/122.

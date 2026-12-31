@@ -217,3 +217,18 @@
 | 方法论 | 变异脚本改为"依赖 TU/测试 TU 预编一次 + 每条只重编被测 TU"，29 条从 >3 min 降到 ~60 s（GAP §31.5） |
 | 认知修正 | flip 是**双层**谓词、外层长度写 5；Mesa **先 flip 后清 `FIRST_TILE`**（lint E6 语义据此改写）；`tiling_end` 的分支决定"写不写 buffer 寄存器"而非"清不清" |
 | 未做（登记） | `tu_lrz_before_sysmem_br`（首帧 errata 绕过，需 `CP_COND_EXEC`/`CP_MEM_TO_REG`）、`sysmem_begin/end`、`tu_disable_lrz`、`tu_lrz_clear_depth_image`、`lrz_track_quirk` 建模 |
+
+## 16. 2026-12-31 增补：`tu_lrz_before_sysmem_br` 首帧 errata 绕过（T2.23）
+
+| 项 | 内容 |
+|---|---|
+| 新增模块 | `include/pm4_a825/lrz_sysmem_br_a825.hpp` + `src/lrz_sysmem_br_a825.cpp`：`a825_lrz_before_sysmem_br_dwords`（17 / 27 / 25 / 47）、`emit_a825_lrz_before_sysmem_br`、`a825_check_lrz_sysmem_br_order`（F1–F7 全 fatal）、`kA825LrzFcOffsets` |
+| 真值锚 | Mesa `85fda3b` `src/freedreno/vulkan/tu_lrz.cc:735-806`（before_sysmem_br）、`:624-637`（clear_resource）、`src/freedreno/common/freedreno_lrz.h:112-190`（A8XX 快清布局）、`src/freedreno/fdl/freedreno_lrz_layout.h:230`（`lrz_size += sizeof(fd_lrzfc_layout<CHIP>)`） |
+| 上游一致性修正 | `kA825LrzFcLayoutBytes` **32576 → 32584**（嵌套 struct 未 pack ⇒ 单槽 1028、`metadata` union 取 4104）；`lrz_layout_test` 12 处 `total` 同步 +8 |
+| golden | `evidence/T2-sysmem-br/sysmem_br_oracle.cpp` 独立复算 4 组：17 / 27 / 25 / 47，落 `tests/lrz_sysmem_br_golden_a825.hpp` |
+| 布局证据 | `evidence/T2-sysmem-br/fc_layout_offsets_a8xx.cpp`（逐字段打印 32584 / 8252 / 9280 / 10248 / 11272 / 12296 / 16392）、`…_a7xx_proof.cpp`（同法复现 Mesa 自己的两条 static_assert，证明方法本身可信） |
+| 测试 | `tests/pm4_a825_lrz_sysmem_br_test.cpp` **122 checks**；`run_cpp_tests.py` 注册后全套 **62 项 PASS** |
+| 变异 | `tools/mutate_lrz_sysmem_br.py` 44 源码 + 14 头文件，**57/58 KILLED + 1 已证等价**（M34 被 `view_fields_fit()` 二次校验挡住） |
+| 方法论修正 | 变异脚本 `-I td` 必须放**最前**（首轮放最后导致 14 个 header 变异全存活、实际没生效）；dword 常量另需**字面 pin** 的 static_assert，否则常量一变则计数与发射同步变、自洽通过 |
+| 认知修正 | reuse 分支**不 flip**（flip 由 `sysmem_begin` 配对）；lint「flip 必须带清值」是**计划相关**的，改为 `FlipNotTerminal`；`GRAS_LRZ_DEPTH_CLEAR` 字段名是 `.gras_lrz_depth_clear`；`emit_a825_lrz_event` 白名单曾漏 `CacheClean`（枚举存在 ≠ 路径可用） |
+| 未做（登记） | `tu_lrz_sysmem_begin/end`、`tu_disable_lrz`（`CP_THREAD_CONTROL`+`CP_MODIFY_TIMESTAMP`+onchip wait+`CP_RESOURCE_LIST`）、`tu_lrz_clear_depth_image`、`lrz_track_quirk`（`CP_REG_WRITE(TRACK_LRZ)`）建模 |
