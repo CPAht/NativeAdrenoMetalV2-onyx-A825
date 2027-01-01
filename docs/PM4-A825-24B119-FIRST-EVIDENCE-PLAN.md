@@ -9,15 +9,18 @@
 
 | 通路 | 状态 | 内容 |
 |---|---|---|
-| 23G90 真机 NativeAdrenoMetalV2 | 已跑通 | `[NM-V2 pid=...]` 提交 + `FENCE-DONE`，走 **K90 的 `annibalemetal.m` 用户态 + 内核 `adreno8`/`AnnibaleGPU` 通路**，**不含本仓 pm4-a825 发射器** |
-| 本仓 pm4-a825 发射器 | 仅主机侧 | `cpp/pm4-a825/`（include/src/tests）：描述符打包、UBWC5 布局、GMEM planner、gmem/blit/sysmem/resolve_sysmem/VSC/pred/LRZ 钩子/resource-list/patchpoint/IB 校验发射——**真机证据为零** |
-| 24B119 硬件事实 | 无 GPU 证据 | 内核标签 xnu-13432.42.3~28（Darwin 27.2）≠ 项目内核源码基线 12377.121.6（Darwin 25）；AnnibaleGPU kext 的 IOKit 面是按 12377 树写的 |
+| 23G90 真机 NativeAdrenoMetalV2 | 已跑通 | `[NM-V2 pid=...]` 提交 + `FENCE-DONE`，走 **K90 的 `annibalemetal.m` 用户态 + 内核 `adreno8`/`AnnibaleGPU` 通路**，**不含本仓 pm4-a825 发射器**；注意 47d9960 已撤销 FENCE-DONE 作为 S5 验收 |
+| 本仓 pm4-a825 发射器 | 仅主机侧 | `cpp/pm4-a825/`（include/src/tests）：描述符打包、UBWC5 布局、GMEM planner、gmem/blit/sysmem/resolve_sysmem/VSC/pred/LRZ 链（T2.19-T2.23 begin/end/errata bypass）、resource-list/patchpoint、IB 校验、**T2.12 描述符→PM4 状态发射（bindless/SP_UPDATE_CNTL/CP_LOAD_STATE6+SS6_BINDLESS）也已主机侧落地**——但全部**真机证据为零** |
+| 24B119 硬件事实 | A2 已推进 | A1（3de5687）官方内核 = **Darwin 27.2.0 / xnu-13432.42.3~28 确认**（证伪"=12377"）；A2 第 1-3 步用户态素材侧打通（31 个 arm64e 库 + 7.17 GiB 系统镜像）；第 4 步 v7 loader 已起用户态到 **launchd**，死于 `cc_fips_test(FIPS -74)`（fips26 七块已按 24B119 实测值原地补进 ios 分区，8354036）；v8 loader 的 cluster-type 判死内核（v9 补丁已备）；dd 写 boot_b 触发 ABL "Failed to Find an Operating System"，已回滚 v5 参考线恢复 Android（9988b23） |
 
 关键结论：**"24B119 用户态走到发射器"的必经之路不是 Metal 框架自动分发，而是
 把发射器接进 NativeAdrenoMetalV2 插件 → `annibale_transport.rs` 的 NTNL 隧道
 （`IOConnectCallStructMethod`，`fClientType=0x4147`，`'NTNL'+method+payload`）
 → AnnibaleGPU kext 提交。** Metal 用户态里没有任何入口会"自然地"调到我们的
-发射器——除非我们先在插件层插桩路由。这决定了下面 ① 的选择面。
+发射器——除非我们先在插件层插桩路由。这决定了下面 ① 的选择面。另外首证的
+前置闸门是 A2 启动链本身：目前 24B119 死在 launchd 后的 FIPS 自检，用户态
+Metal 尚未起——本计划的第 1-2 级门禁（kext 加载 + NTNL probe）可在内核态
+先行，第 3 级起全部排在 FIPS 通过之后。
 
 ## 1. ① 最有可能首次走到发射器的 Metal 入口
 
@@ -29,9 +32,9 @@
    描述符状态发射（那是硬缺口）。第一次调用形态：把一张 64×64 BGRA 小纹理
    copy 到另一张同尺寸纹理（或 `fillBuffer`）。
 2. **单三角形 `MTLRenderCommandEncoder` draw + loadOp=Clear（次选）**——对应
-   T2.5 `sysmem_emit_a825`（render begin/end、MSAA、CCU 切换已发射）。但 draw
-   需要描述符→PM4 状态发射（**未做**），bind 任何资源就会踩硬缺口，所以只在
-   blit 证据到手后做，且第一步是"空绑定 draw"。
+   T2.5 `sysmem_emit_a825`（render begin/end、MSAA、CCU 切换已发射）。T2.12
+   的描述符→PM4 状态发射也已主机侧落地，bind 资源不再必然踩"未发射"——但
+   该路径同样从未上机，所以 draw 仍排在 blit 证据之后做单变量验证。
 3. **不选**：FDM/GMEM binning 全路径（LRZ 启用路径、并发 binning 握手是硬缺
    口，走非 binning/`sysmem` 形态绕开）、compute dispatch（描述符缺口同上）、
    任何 MRT/MSAA 组合（状态接线虽发射但依赖描述符）。
@@ -96,10 +99,10 @@
 
 | 冻结项 | 为什么 |
 |---|---|
-| LRZ 启用路径（非 NULL 图） | 已发射的部分只是钩子/禁用路径；启用路径的 CRB 语义只有真机才能验证，先上会与首个证据的失败面混叠 |
+| LRZ 启用路径扩展（T2.20-T2.23 begin/end 链已主机落地，但从未上机） | 链越长真机失败面越大；先让门禁 3-4（最小 blit IB）过去，LRZ 链作为第二个单变量上机项 |
 | 并发 binning 握手（`CP_RESOURCE_LIST` 双缓冲扩展） | T2.9 已发 1BV/1BR 两形态但**从未上机**；它是唯一握手手段，真机行为未知，扩展它等于在未验证地基上加层 |
-| blit 2D/3D 慢路径（3D store/load、`RB_CLEAR_TARGET` 切换） | 依赖描述符状态发射（硬缺口），上了也会以"缺状态"失败，信号被污染、归因不到发射器 |
-| 描述符→PM4 状态发射 | 这是①里 draw 入口的前置，且体量最大；在 blit 证据确认 IB 提交链路健康前开工，任何问题都无法区分"链路坏"还是"状态发射错" |
+| blit 2D/3D 慢路径（3D store/load、`RB_CLEAR_TARGET` 切换） | 依赖描述符状态发射；T2.12 虽已主机落地但同样零真机证据，两个未验证层叠一起，失败无法归因 |
+| 描述符→PM4 状态发射的**扩展**（新资源类型/新 stage） | T2.12 已发 15 项状态表，但首证（门禁 3-4）还没跑——先把已发射的状态在真机上验一次，再谈扩展 |
 | 120 Hz GOP 对接、autotune/FDM、性能类工作 | 与本命题无关的独立变量；单变量原则下先排空 |
 
 一句话理由：**首条证据要回答的唯一问题是"这条提交链路（插件→NTNL→kext→
