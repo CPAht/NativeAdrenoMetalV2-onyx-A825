@@ -38,7 +38,7 @@
 - `2026-12-31-peer-projects-survey.md` — 15,165 B
 - `AI-PROMPTS.md` — 7,696 B
 - `BENCHMARKS.md` — 6,779 B
-- `FILE-INDEX.md` — 51,287 B
+- `FILE-INDEX.md` — 51,339 B
 - `FW-onyx-OS4.0.4.0-20261231.md` — 26,779 B
 - `GAP-ANALYSIS.md` — 106,903 B
 - `STATUS.md` — 54,814 B
@@ -94,14 +94,16 @@
 - `kernel-version-truth.txt` — 4,096 B
 - `userland-truth.txt` — 4,089 B
 
-## `evidence/A2-24B119` (6 个文件)
+## `evidence/A2-24B119` (8 个文件)
 
 - `boot-b-v3-attempt-and-rollback.md` — 5,727 B
 - `boot-image.txt` — 8,267 B
 - `boot-log-v2.md` — 14,610 B
+- `dualboot-geometry-and-var-240g.md` — 4,980 B
 - `loader-v9-remove-cluster-type.patch` — 3,188 B
 - `root-build.txt` — 6,556 B
 - `system-image.txt` — 5,113 B
+- `var-apfs-240g.tmpl` — 1,339,464 B
 
 ## `evidence/FW-onyx-OS4.0.4.0` (11 个文件)
 
@@ -1480,4 +1482,4 @@
 
 ---
 
-**合计：998 个文件**（不含 `.git`）。
+**合计：1000 个文件**（不含 `.git`）。
